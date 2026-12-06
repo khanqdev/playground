@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Worker chỉ phục vụ file tĩnh trong dist (không có code Worker).
+  "name": "playground-tictactoe",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+  },
+}

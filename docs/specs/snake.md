@@ -153,13 +153,13 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: rắn di chuyển th
 - **Supabase**: không đổi bảng hay RLS. Dùng bảng `scores` có sẵn với `game_id = "snake"`.
 - **Manifest** (thêm vào cả hai file):
   - `apps/shell/public/manifest.local.json`: `{ "id": "snake", "name": "Rắn săn mồi", "description": "Điều khiển rắn ăn mồi, đừng đâm vào tường hay chính mình.", "remote": "snake", "entry": "http://localhost:5175/remoteEntry.js" }`
-  - `apps/shell/public/manifest.json`: như trên, `entry` là `https://hunting-snake.pages.dev/remoteEntry.js` (Cloudflare Pages project `hunting-snake`).
+  - `apps/shell/public/manifest.json`: như trên, `entry` là `https://hunting-snake.khanq-dev.workers.dev/remoteEntry.js` (Cloudflare Worker `hunting-snake`).
 - **localStorage**: key `playground:snake:best` (số nguyên dạng chuỗi). Dữ liệu cục bộ theo trình duyệt, không đồng bộ giữa thiết bị.
 
 ## Tech decisions
 
 - **Nơi đặt code**: app mới `apps/game-snake` (package `@playground/game-snake`), copy cấu trúc `apps/game-tictactoe`: `src/game.tsx` (mount/unmount qua `createRoot` + `WeakMap`), `src/standalone.tsx` (gameId `"snake"`, user/supabase null, log mọi event kể cả `auth:login`), `src/Snake.tsx` (UI React), `src/logic.ts` (logic thuần), `src/logic.test.ts` (vitest), `src/styles.css` (không preflight, import `@playground/ui/theme.css`), `public/_headers` (CORS như tictactoe).
-- **Tên**: Cloudflare Pages project là `hunting-snake` (chỉ là tên deploy, quyết định URL production). Package, thư mục, federation `name`, manifest `id`/`remote` và `game_id` giữ là `snake`: `game_id` lưu trong bảng `scores` và URL `/games/snake` nên ổn định, độc lập với tên hosting. README phần deploy ghi rõ project `hunting-snake`.
+- **Tên**: Cloudflare Worker là `hunting-snake` (chỉ là tên deploy, quyết định URL production). Package, thư mục, federation `name`, manifest `id`/`remote` và `game_id` giữ là `snake`: `game_id` lưu trong bảng `scores` và URL `/games/snake` nên ổn định, độc lập với tên hosting. README phần deploy ghi rõ project `hunting-snake`.
 - **Federation**: `name: "snake"`, `exposes: { "./game": "./src/game.tsx" }`, `shared` giữ nguyên `react`/`react-dom` singleton như tictactoe. Không đổi `shared`.
 - **Cổng dev**: 5175, `strictPort`, `cors: true`, `base` tuyệt đối khi dev và `./` khi build (giống tictactoe).
 - **Event mới `auth:login` (sdk) + xử lý ở shell**: CLAUDE.md quy định game không xử lý auth, nên game chỉ báo ý định, shell lo điều hướng. Payload `{ gameId }` để shell biết quay lại game nào, đồng dạng với `game:exit`. Event chung, game khác (tictactoe) dùng lại được sau này.
@@ -208,7 +208,7 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: rắn di chuyển th
 
 1. Đâm tường là thua, không xuyên tường.
 2. Không gửi điểm 0.
-3. Cloudflare Pages project `hunting-snake`, entry `https://hunting-snake.pages.dev/remoteEntry.js`; tên code/federation/`game_id` giữ `snake`.
+3. Cloudflare Worker `hunting-snake`, entry `https://hunting-snake.khanq-dev.workers.dev/remoteEntry.js`; tên code/federation/`game_id` giữ `snake`.
 4. Âm thanh, dark mode, bảng xếp hạng để giai đoạn sau.
 5. Thoát là icon ở góc trên bên phải, bên phải icon Tạm dừng; ở màn kết thúc, nút Thoát nằm dưới cùng.
 6. Nút Đăng nhập (nút phụ) chỉ ở màn mở đầu và màn kết thúc; mobile nằm dưới nút chính, tablet đến desktop nằm cùng hàng bên phải nút chính.

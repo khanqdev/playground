@@ -42,7 +42,7 @@ Key constraints when touching federation config:
 
 - `react` / `react-dom` are shared as singletons in both host and remotes — keep these in sync when adding a remote.
 - The manifest `remote` field must equal the federation `name` in the game's `vite.config.ts`.
-- Remote `base` is an absolute `http://localhost:<port>/` in dev and `./` in build, because assets are loaded from the shell's origin. Each remote needs its own port and `cors: true`; production CORS comes from `public/_headers` (Cloudflare Pages).
+- Remote `base` is an absolute `http://localhost:<port>/` in dev and `./` in build, because assets are loaded from the shell's origin. Each remote needs its own port and `cors: true`; production CORS comes from `public/_headers` (served by Cloudflare Workers static assets).
 - Game CSS imports `tailwindcss/theme` and `tailwindcss/utilities` only (no preflight) so it doesn't reset the shell's styles.
 
 ## Environment / Supabase
@@ -51,7 +51,7 @@ Key constraints when touching federation config:
 
 ## Adding a game
 
-Follow the README's "Thêm một game mới" section: copy `apps/game-tictactoe`, rename package and federation `name`, pick a new port, add entries to both `apps/shell/public/manifest.local.json` and `manifest.json`. Each app deploys as a separate Cloudflare Pages project (see README).
+Follow the README's "Thêm một game mới" section: copy `apps/game-tictactoe`, rename package and federation `name`, pick a new port, add entries to both `apps/shell/public/manifest.local.json` and `manifest.json`. Each app deploys as a separate Cloudflare Worker with static assets: add an `apps/<app>/wrangler.jsonc` whose `name` is the Worker name (see README).
 
 ## Agent workflow
 

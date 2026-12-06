@@ -4,13 +4,13 @@
     "name": "Tic-tac-toe",
     "description": "Cờ ca-rô 3x3 đấu với máy.",
     "remote": "tictactoe",
-    "entry": "https://playground-tictactoe.pages.dev/remoteEntry.js"
+    "entry": "https://playground-tictactoe.khanq-dev.workers.dev/remoteEntry.js"
   },
   {
     "id": "snake",
     "name": "Rắn săn mồi",
     "description": "Điều khiển rắn ăn mồi, đừng đâm vào tường hay chính mình.",
     "remote": "snake",
-    "entry": "https://hunting-snake.pages.dev/remoteEntry.js"
+    "entry": "https://hunting-snake.khanq-dev.workers.dev/remoteEntry.js"
   }
 ]
