@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY", "VITE_MANIFEST_URL"],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "typecheck": {},
+    "test": {},
+    "dev": { "cache": false, "persistent": true },
+    "preview": { "cache": false, "persistent": true, "dependsOn": ["build"] }
+  }
+}

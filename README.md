@@ -1,1 +1,88 @@
 # Playground
+
+Ứng dụng học microfrontend: một **shell** (React) chứa nhiều game độc lập, dùng chung một tài khoản.
+Mỗi game là một remote **Module Federation**, build và deploy riêng, shell nạp game lúc chạy dựa vào `manifest.json`.
+
+```
+apps/
+  shell/            # App chính: layout, danh sách game, đăng nhập (React + React Router)
+  game-tictactoe/   # Game mẫu, expose "./game" với mount/unmount
+packages/
+  sdk/              # Type GameContext/GameModule, event bus, tạo client Supabase
+  ui/               # Token Tailwind + component dùng chung (Button)
+supabase/schema.sql # Bảng scores có Row Level Security
+```
+
+Công nghệ: TypeScript, pnpm workspaces + Turborepo, Vite + `@module-federation/vite`, React, Tailwind CSS v4, Supabase, Vitest, GitHub Actions, Cloudflare Pages.
+
+## Chạy ở máy
+
+Cần Node 22+ và pnpm (`corepack enable`).
+
+```bash
+pnpm install
+cp .env.example .env   # tuỳ chọn, xem phần Supabase
+pnpm dev
+```
+
+- Shell: http://localhost:5173
+- Tic-tac-toe chạy riêng: http://localhost:5174
+
+Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174`).
+Không có `.env` thì vẫn chơi được ở chế độ khách, chỉ là không đăng nhập và không lưu điểm.
+
+Các lệnh khác: `pnpm build`, `pnpm test`, `pnpm typecheck`.
+
+## Cấu hình Supabase (miễn phí)
+
+1. Tạo project ở https://supabase.com.
+2. Mở **SQL Editor**, chạy nội dung `supabase/schema.sql`.
+3. Vào **Project Settings > API**, chép `Project URL` và `anon public key` vào `.env`.
+4. (Tuỳ chọn) Tắt **Confirm email** trong **Authentication > Sign In / Providers** để tạo tài khoản là đăng nhập được ngay.
+
+Anon key là key công khai, dữ liệu được bảo vệ bằng RLS: mỗi người chỉ đọc và ghi được điểm của chính mình.
+
+## Cách các phần nói chuyện với nhau
+
+- Shell đăng nhập, rồi gọi `game.mount(el, ctx)`. `ctx` (type `GameContext` trong `packages/sdk`) gồm `user`, `supabase` (client đã có session) và `bus`.
+- Game báo về shell qua event bus: `score:submit` (shell lưu điểm vào bảng `scores`) và `game:exit` (shell quay về trang chủ). Thêm sự kiện mới trong `packages/sdk/src/events.ts`.
+- Game không import lẫn nhau và không tự xử lý đăng nhập.
+- `react` và `react-dom` được share dạng singleton, nên game React không tải React lần hai.
+
+## Thêm một game mới
+
+1. Copy `apps/game-tictactoe` thành `apps/game-<ten>`, đổi `name` trong `package.json`.
+2. Trong `vite.config.ts` của game: đổi `name` của federation (ví dụ `"snake"`) và chọn một cổng mới (ví dụ `5175`).
+3. Viết game trong `src/`. File `src/game.tsx` phải `export default` một object `{ mount(el, ctx), unmount(el) }`.
+   Game không dùng React (Phaser, PixiJS, JS thuần...) cũng được, miễn là có hai hàm này.
+4. Thêm một mục vào `apps/shell/public/manifest.local.json` (dev) và `manifest.json` (production):
+
+   ```json
+   { "id": "snake", "name": "Rắn săn mồi", "description": "...", "remote": "snake", "entry": "http://localhost:5175/remoteEntry.js" }
+   ```
+
+   `remote` phải trùng với `name` trong cấu hình federation của game.
+5. `pnpm install` rồi `pnpm dev`. Shell không cần sửa code.
+
+Lưu ý CSS: game import `tailwindcss/theme` và `tailwindcss/utilities` (không có preflight) để không reset CSS của shell.
+
+## Deploy lên Cloudflare Pages (miễn phí)
+
+Mỗi app là một project Pages riêng, nối với repo GitHub này (**Workers & Pages > Create > Pages > Connect to Git**):
+
+| Project | Build command | Output directory |
+|---|---|---|
+| `playground-shell` | `pnpm turbo run build --filter=@playground/shell` | `apps/shell/dist` |
+| `playground-tictactoe` | `pnpm turbo run build --filter=@playground/game-tictactoe` | `apps/game-tictactoe/dist` |
+
+- Để Root directory trống. Thêm biến môi trường `NODE_VERSION=22`.
+- Project shell cần thêm `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY`.
+- Dùng **Build watch paths** (ví dụ `apps/game-tictactoe/*`, `packages/*`) để chỉ build lại app có thay đổi.
+- Sau khi deploy game, sửa `entry` trong `apps/shell/public/manifest.json` thành URL thật của game.
+  Muốn thêm game mà không deploy lại shell thì đặt manifest ở nơi khác và trỏ `VITE_MANIFEST_URL` tới đó.
+- File `apps/game-tictactoe/public/_headers` bật CORS để shell (khác domain) tải được `remoteEntry.js`.
+- Trong Supabase, thêm URL của shell vào **Authentication > URL Configuration**.
+
+## CI
+
+`.github/workflows/ci.yml` chạy `typecheck`, `test`, `build`. Trên pull request chỉ chạy cho phần bị ảnh hưởng (`turbo --affected`).

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "tictactoe",
+    "name": "Tic-tac-toe",
+    "description": "Cờ ca-rô 3x3 đấu với máy.",
+    "remote": "tictactoe",
+    "entry": "http://localhost:5174/remoteEntry.js"
+  }
+]

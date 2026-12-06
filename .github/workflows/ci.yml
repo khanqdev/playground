@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # turbo --affected cần lịch sử để so với nhánh gốc
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Trên PR chỉ chạy cho các app/package bị ảnh hưởng; trên main chạy tất cả.
+      - run: pnpm turbo run typecheck test build ${{ github.event_name == 'pull_request' && '--affected' || '' }}
