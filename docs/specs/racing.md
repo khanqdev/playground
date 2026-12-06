@@ -220,6 +220,6 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: xe trượt sang là
 
 ## Câu hỏi mở
 
-2. **Tên game và tên Worker?** Đề xuất tên hiển thị "Đua xe vượt làn", mã `racing` (URL `/games/racing`, `game_id`), Worker `playground-racing`. Kam có thể đặt tên Worker khác như đã làm với `hunting-snake`.
-3. **Tốc độ và độ khó**: đề xuất tăng dần tới 200 điểm rồi giữ nguyên, sau đó độ khó chỉ đến từ việc đổi góc nhìn. Kam muốn tăng mãi thì nói để bỏ giới hạn.
-4. **Chuyển góc nhìn**: đề xuất mờ tối 0,5 s và game đứng yên trong lúc đó (không bị đâm lúc không nhìn thấy). Phương án khác là camera xoay/bay mượt sang góc mới khoảng 1 s, đẹp hơn nhưng dễ chóng mặt và khó điều khiển trong lúc xoay.
+1. **Tên game và tên Worker?** Đề xuất tên hiển thị "Đua xe vượt làn", mã `racing` (URL `/games/racing`, `game_id`), Worker `playground-racing`. Kam có thể đặt tên Worker khác như đã làm với `hunting-snake`.
+2. **Tốc độ và độ khó**: đề xuất tăng dần tới 200 điểm rồi giữ nguyên, sau đó độ khó chỉ đến từ việc đổi góc nhìn. Kam muốn tăng mãi thì nói để bỏ giới hạn.
+3. **Chuyển góc nhìn**: đề xuất mờ tối 0,5 s và game đứng yên trong lúc đó (không bị đâm lúc không nhìn thấy). Phương án khác là camera xoay/bay mượt sang góc mới khoảng 1 s, đẹp hơn nhưng dễ chóng mặt và khó điều khiển trong lúc xoay.
