@@ -344,7 +344,7 @@ export function Racing({ ctx }: { ctx: GameContext }) {
                     <li>
                       Vượt xe 4 chỗ <b>+1</b>, xe 8 chỗ <b>+2</b>
                     </li>
-                    <li>Mỗi 100 điểm đổi góc nhìn</li>
+                    <li>Đổi góc nhìn sau mỗi 20–50 điểm (ngẫu nhiên)</li>
                   </ul>
                 </>
               )}

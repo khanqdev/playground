@@ -30,6 +30,9 @@ export const VAN_RATE = 0.3;
 export const ENEMY_COLORS = 5;
 export const STEER_TIME = 0.15;
 export const SWITCH_FREEZE = 0.5;
+/** Khoảng điểm tới lần đổi góc nhìn kế tiếp: số nguyên ngẫu nhiên trong [MIN, MAX]. */
+export const SWITCH_MIN = 20;
+export const SWITCH_MAX = 50;
 /** Mỗi cạnh hộp va chạm thu nhỏ chừng này để sượt nhẹ không tính. */
 export const SHRINK = 0.2;
 
@@ -55,6 +58,8 @@ export interface GameState {
   /** Quãng đường xe địch còn phải đi trước khi được tạo xe mới. */
   gapLeft: number;
   view: View;
+  /** Điểm cần đạt (>=) để đổi góc nhìn lần tới. */
+  nextSwitch: number;
   /** Thời gian còn lại của lúc chuyển góc nhìn (logic đứng yên). */
   freeze: number;
   crashed: boolean;
@@ -62,7 +67,11 @@ export interface GameState {
 
 export type Rng = () => number;
 
-export function createGame(): GameState {
+export function switchGap(rng: Rng): number {
+  return SWITCH_MIN + Math.floor(rng() * (SWITCH_MAX - SWITCH_MIN + 1));
+}
+
+export function createGame(rng: Rng = Math.random): GameState {
   return {
     lane: 0,
     x: 0,
@@ -72,6 +81,7 @@ export function createGame(): GameState {
     enemies: [],
     gapLeft: 0,
     view: "top",
+    nextSwitch: switchGap(rng),
     freeze: 0,
     crashed: false,
   };
@@ -136,7 +146,6 @@ export function step(g: GameState, dt: number, rng: Rng): void {
     }
   }
 
-  const before = g.score;
   for (const e of g.enemies) {
     if (!e.passed && e.z + SIZE[e.kind].l / 2 < -p.l / 2) {
       e.passed = true;
@@ -144,8 +153,9 @@ export function step(g: GameState, dt: number, rng: Rng): void {
       g.passed++;
     }
   }
-  if (Math.floor(before / 100) < Math.floor(g.score / 100)) {
+  if (g.score >= g.nextSwitch) {
     g.view = pickNextView(g.view, rng);
+    g.nextSwitch = g.score + switchGap(rng);
     g.freeze = SWITCH_FREEZE;
   }
 
