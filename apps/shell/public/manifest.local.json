@@ -16,7 +16,7 @@
   {
     "id": "racing",
     "name": "Đua xe vượt làn",
-    "description": "Đổi làn vượt xe trên đường 3 làn, mỗi 100 điểm đổi góc nhìn.",
+    "description": "Đổi làn vượt xe trên đường 3 làn, đổi góc nhìn ngẫu nhiên sau mỗi 20–50 điểm.",
     "remote": "racing",
     "entry": "http://localhost:5176/remoteEntry.js"
   }

@@ -4,6 +4,8 @@ import {
   MAX_ENEMIES,
   MIN_GAP,
   SWITCH_FREEZE,
+  SWITCH_MAX,
+  SWITCH_MIN,
   createGame,
   pickNextView,
   speed,
@@ -127,11 +129,22 @@ describe("góc nhìn", () => {
     }
   });
 
-  it("đổi góc khi nhảy 99 lên 101 và đứng yên 0,5 s", () => {
-    const g = quiet({ score: 99, enemies: [enemy(-4.8, { kind: "van" })] });
+  it("mục tiêu đầu tiên là số nguyên ngẫu nhiên trong 20..50", () => {
+    expect(createGame(constant(0)).nextSwitch).toBe(SWITCH_MIN);
+    expect(createGame(constant(0.999)).nextSwitch).toBe(SWITCH_MAX);
+    for (let i = 0; i < 200; i++) {
+      const n = createGame().nextSwitch;
+      expect(Number.isInteger(n) && n >= SWITCH_MIN && n <= SWITCH_MAX).toBe(true);
+    }
+  });
+
+  it("đổi góc khi điểm >= mục tiêu (nhảy 19 lên 21), mục tiêu mới = điểm + khoảng mới, đứng yên 0,5 s", () => {
+    const g = quiet({ score: 19, nextSwitch: 20, enemies: [enemy(-4.8, { kind: "van" })] });
     step(g, 0.05, constant(0.9));
-    expect(g.score).toBe(101);
+    expect(g.score).toBe(21);
     expect(g.view).toBe("cockpit");
+    // rng 0.9 -> khoảng 20 + floor(0.9 * 31) = 47
+    expect(g.nextSwitch).toBe(21 + 47);
     expect(g.freeze).toBe(SWITCH_FREEZE);
     const z = g.enemies.map((e) => e.z);
     step(g, 0.3, constant(0.5));
@@ -142,11 +155,20 @@ describe("góc nhìn", () => {
     expect(g.freeze).toBe(0);
   });
 
-  it("không đổi góc khi chưa qua mốc 100", () => {
-    const g = quiet({ score: 98, enemies: [enemy(-4.6)] });
+  it("không đổi góc khi chưa đạt mục tiêu", () => {
+    const g = quiet({ score: 48, nextSwitch: 50, enemies: [enemy(-4.6)] });
     step(g, 0.05, constant(0.5));
-    expect(g.score).toBe(99);
+    expect(g.score).toBe(49);
     expect(g.view).toBe("top");
+    expect(g.nextSwitch).toBe(50);
+  });
+
+  it("ví dụ của Kam: mục tiêu 20, đổi ở 20, khoảng 30 thì lần sau đổi ở 50", () => {
+    const g = quiet({ score: 19, nextSwitch: 20, enemies: [enemy(-4.6)] });
+    step(g, 0.05, constant(0.33)); // khoảng = 20 + floor(0.33 * 31) = 30
+    expect(g.score).toBe(20);
+    expect(g.view).not.toBe("top");
+    expect(g.nextSwitch).toBe(50);
   });
 });
 

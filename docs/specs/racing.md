@@ -6,7 +6,7 @@ Status: approved Mockup: docs/design/racing.html
 
 - **Vì sao:** game 3D đầu tiên của playground. Kiểm tra một remote dùng WebGL (three.js) cắm vào shell chỉ bằng manifest, và dọn sạch GPU (renderer, geometry, material, listener) khi unmount, việc mà game 2D (Rắn) chưa phải lo.
 - **Cho ai:** người chơi desktop (bàn phím) và điện thoại/tablet (nút bấm trên màn hình), cả khách lẫn người đã đăng nhập.
-- **Mục tiêu:** xe người chơi chạy trên đường 3 làn, chuyển làn để vượt xe phía trước. Vượt xe 4 chỗ +1 điểm, xe 8 chỗ +2 điểm. Cứ mỗi 100 điểm, góc nhìn đổi ngẫu nhiên giữa 3 góc. Đâm xe là thua. Điểm gửi về shell qua `score:submit`, thoát bằng `game:exit`, khách có nút Đăng nhập (`auth:login`), giống game Rắn.
+- **Mục tiêu:** xe người chơi chạy trên đường 3 làn, chuyển làn để vượt xe phía trước. Vượt xe 4 chỗ +1 điểm, xe 8 chỗ +2 điểm. Sau mỗi khoảng 20–50 điểm (ngẫu nhiên), góc nhìn đổi ngẫu nhiên giữa 3 góc. Đâm xe là thua. Điểm gửi về shell qua `score:submit`, thoát bằng `game:exit`, khách có nút Đăng nhập (`auth:login`), giống game Rắn.
 - **Ngoài phạm vi:** âm thanh, dark mode riêng, bảng xếp hạng, file model 3D (`.glb`, `.gltf`), texture ảnh, đổ bóng (shadow map), nhiều người chơi, nitro/vật phẩm, xe địch đổi làn, đổi schema/RLS, giữ điểm ván khách sau khi đăng nhập.
 - **Thay đổi ngoài game:** không có. Event `auth:login`, xử lý ở `Play.tsx` và `Login.tsx?next=` đã có từ game Rắn. Chỉ thêm game vào hai file manifest.
 
@@ -23,7 +23,7 @@ flowchart TD
   R -- Enter / Space / nút Bắt đầu --> P[Đang chơi]
   P -- Space / P / Esc / icon Tạm dừng / tab ẩn / mất focus --> Z[Tạm dừng]
   Z -- Space / P / Esc / icon hoặc nút Tiếp tục --> P
-  P -- điểm vượt mốc 100, 200, ... --> V[Đổi góc nhìn: mờ tối 0,5 s, đổi camera, báo tên góc mới]
+  P -- điểm >= mục tiêu đổi góc --> V[Đổi góc nhìn: mờ tối 0,5 s, đổi camera, báo tên góc mới]
   V --> P
   P -- đâm xe --> C[Va chạm: cảnh dừng 0,6 s]
   C --> O[Thua]
@@ -41,7 +41,7 @@ flowchart TD
 2. Game tạo `WebGLRenderer`. Nếu lỗi (trình duyệt/máy không có WebGL), hiện màn **Không hỗ trợ** với nút Thoát, không chạy gì thêm.
 3. Màn **Sẵn sàng**: đường 3 làn đứng yên, xe người chơi ở làn giữa, góc nhìn **Từ trên xuống**, chưa có xe địch. Bắt đầu bằng Enter, Space hoặc nút "Bắt đầu".
 4. **Đang chơi**: đường cuộn về phía người chơi, xe địch xuất hiện phía trước (tối đa 3 xe cùng lúc). Người chơi chuyển làn để không đâm. Mỗi xe địch bị vượt qua cộng điểm theo loại xe.
-5. **Đổi góc nhìn** mỗi khi điểm vượt qua một mốc 100 (100, 200, 300...). Góc mới chọn ngẫu nhiên trong **hai góc còn lại**, không lặp góc đang dùng.
+5. **Đổi góc nhìn** mỗi khi điểm đạt mục tiêu đổi góc. Mục tiêu đầu tiên là số nguyên ngẫu nhiên trong **20..50**, random khi người chơi bấm bắt đầu. Mỗi lần đổi góc, random khoảng mới trong 20..50 và mục tiêu mới = điểm hiện tại + khoảng mới (ví dụ: mục tiêu 20, đổi góc ở 20, random ra 30 thì lần sau đổi ở 50). Góc mới chọn ngẫu nhiên trong **hai góc còn lại**, không lặp góc đang dùng.
 6. **Tạm dừng** thủ công hoặc tự động khi tab ẩn (`visibilitychange`) hoặc cửa sổ mất focus (`blur`). Không tự tiếp tục.
 7. **Va chạm** với xe địch: cảnh dừng lại, xe người chơi đổi màu đỏ 0,6 s, rồi sang màn **Thua**. Nếu `score > 0` thì emit `score:submit` đúng một lần cho ván đó. Kỷ lục cá nhân lưu ở `localStorage`.
 8. **Khách / Đăng nhập / Thoát** giống hệt game Rắn: nút "Đăng nhập" chỉ khi `!ctx.user && ctx.supabase`, chỉ ở màn Sẵn sàng và Thua; điểm ván khách không được lưu sau khi đăng nhập (chấp nhận như Rắn).
@@ -96,7 +96,7 @@ flowchart TD
 | `cockpit`  | Buồng lái     | Góc thứ nhất: mắt người lái (cao 1,1 m, trong xe), nhìn thẳng về trước, theo `x` của xe. Sương mù (`Fog`) từ 35 m tới 60 m che chỗ xe địch xuất hiện. | ẩn (camera ở trong xe) |
 
 - Mỗi ván mới bắt đầu ở `top`.
-- Đổi góc khi `floor(prevScore / 100) < floor(score / 100)` (bắt cả trường hợp nhảy 99 lên 101 nhờ xe 8 chỗ). Mỗi lần cộng điểm chỉ tăng tối đa 2 nên mỗi lần chỉ qua tối đa một mốc.
+- State giữ `nextSwitch`. Ván mới: `nextSwitch = randomInt(20, 50)`. Đổi góc khi `score >= nextSwitch` (bắt cả trường hợp nhảy qua mục tiêu nhờ xe 8 chỗ, ví dụ 19 lên 21), rồi `nextSwitch = score + randomInt(20, 50)`. Khoảng tối thiểu 20 nên mỗi lần cộng điểm chỉ đổi góc tối đa một lần.
 - Góc mới = ngẫu nhiên đều trong 2 góc khác góc hiện tại (`rng` truyền vào để test được).
 - **Chuyển cảnh**: khung game mờ tối dần 250 ms, đổi camera ở lúc tối nhất, sáng lại 250 ms. Trong 0,5 s đó logic **đứng yên** (xe không chạy, không va chạm, input bỏ qua) để người chơi không bị đâm lúc không nhìn thấy. Sau đó hiện thông báo "Góc nhìn: <tên>" giữa khung 1,5 s (không chặn chơi). Với `prefers-reduced-motion`, bỏ hiệu ứng mờ, vẫn đứng yên 0,5 s.
 - Ánh xạ điều khiển theo góc mới có hiệu lực ngay khi đổi camera.
@@ -108,7 +108,7 @@ flowchart TD
 | `ready`          | `playing`                    | Enter / Space / nút Bắt đầu                        |
 | `playing`        | `paused`                     | Space/P/Esc, icon Tạm dừng, tab ẩn, mất focus      |
 | `paused`         | `playing`                    | Space/P/Esc, icon hoặc nút Tiếp tục                |
-| `playing`        | `switching`                  | điểm vượt mốc 100 (chuyển cảnh 0,5 s)              |
+| `playing`        | `switching`                  | điểm >= mục tiêu đổi góc (chuyển cảnh 0,5 s)       |
 | `switching`      | `playing`                    | hết 0,5 s                                          |
 | `switching`      | `paused`                     | tab ẩn / mất focus / tạm dừng (góc mới giữ nguyên) |
 | `playing`        | `crashed`                    | va chạm                                            |
@@ -138,7 +138,7 @@ Ngoài `playing`, `switching`, `crashed` thì vòng lặp `requestAnimationFrame
 Game nằm trong card nội dung của shell (max-w-3xl, `p-4`). Khung game dọc tỉ lệ **3:4**, rộng bằng container nhưng tối đa 480 px, căn giữa. Breakpoint: mobile < 640 px, tablet trở lên >= 640 px. Designer vẽ ở 360 px và khoảng 768 px. Cảnh 3D trong mockup minh hoạ bằng CSS/SVG (không cần đúng phối cảnh), đủ để thấy bố cục, màu và kích thước tương đối.
 
 1. **HUD** (một hàng phía trên khung game): trái là "Điểm N", "Kỷ lục N" và nhãn nhỏ tên góc nhìn hiện tại (Badge). Phải là icon Tạm dừng/Tiếp tục rồi Thoát (`Button variant="ghost" size="icon"`, có `aria-label` và `title`), vùng bấm >= 44 x 44 px trên mobile. Đúng thứ tự và vị trí như Rắn.
-2. **Sẵn sàng** (`ready`), góc `top`: đường 3 làn, xe người chơi ở làn giữa, không có xe địch. Overlay mờ: tiêu đề "Đua xe vượt làn", hướng dẫn ("Mũi tên trái/phải hoặc A/D để đổi làn. Space để tạm dừng." / cảm ứng: "Bấm nút Sang trái/Sang phải để đổi làn."), luật điểm ngắn (xe 4 chỗ +1, xe 8 chỗ +2, mỗi 100 điểm đổi góc nhìn), nút "Bắt đầu". Hai biến thể nút như Rắn: có/không có "Đăng nhập" (outline, dưới "Bắt đầu" ở mobile, cùng hàng bên phải ở tablet trở lên).
+2. **Sẵn sàng** (`ready`), góc `top`: đường 3 làn, xe người chơi ở làn giữa, không có xe địch. Overlay mờ: tiêu đề "Đua xe vượt làn", hướng dẫn ("Mũi tên trái/phải hoặc A/D để đổi làn. Space để tạm dừng." / cảm ứng: "Bấm nút Sang trái/Sang phải để đổi làn."), luật điểm ngắn (xe 4 chỗ +1, xe 8 chỗ +2, đổi góc nhìn sau mỗi 20–50 điểm ngẫu nhiên), nút "Bắt đầu". Hai biến thể nút như Rắn: có/không có "Đăng nhập" (outline, dưới "Bắt đầu" ở mobile, cùng hàng bên phải ở tablet trở lên).
 3. **Đang chơi, góc Từ trên xuống**: xe người chơi (màu `primary`/`brand`) ở 1/4 dưới, 2 đến 3 xe địch phía trên, có cả xe 4 chỗ và xe 8 chỗ phân biệt rõ (to hơn, dài hơn, nóc cao hơn). Vạch chia làn đứt khúc, lề, cỏ.
 4. **Đang chơi, góc Lật ngược**: cùng cảnh xoay 180 độ, xe người chơi ở 1/4 trên, xe địch đến từ dưới lên.
 5. **Đang chơi, góc Buồng lái**: phối cảnh từ trong xe, đường hội tụ về điểm xa, sương mù ở cuối, xe địch phía trước to dần. Thêm **chỉ báo làn** nhỏ (3 ô, ô hiện tại tô đậm) ở cạnh dưới khung, vì không thấy xe mình. Có thể vẽ mép nắp capo ở đáy khung nếu designer thấy dễ nhận biết hơn.
@@ -163,7 +163,7 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: xe trượt sang là
 - **Event có sẵn**, không thêm event mới: `score:submit` `{ gameId, score }` (một lần mỗi ván khi `score > 0`), `game:exit` `{ gameId }`, `auth:login` `{ gameId }`.
 - **Supabase**: không đổi bảng hay RLS. Dùng bảng `scores` với `game_id = "racing"`.
 - **Manifest** (thêm vào cả hai file):
-  - `manifest.local.json`: `{ "id": "racing", "name": "Đua xe vượt làn", "description": "Đổi làn vượt xe trên đường 3 làn, mỗi 100 điểm đổi góc nhìn.", "remote": "racing", "entry": "http://localhost:5176/remoteEntry.js" }`
+  - `manifest.local.json`: `{ "id": "racing", "name": "Đua xe vượt làn", "description": "Đổi làn vượt xe trên đường 3 làn, đổi góc nhìn ngẫu nhiên sau mỗi 20–50 điểm.", "remote": "racing", "entry": "http://localhost:5176/remoteEntry.js" }`
   - `manifest.json`: như trên, `entry` là `https://playground-racing.khanq-dev.workers.dev/remoteEntry.js` (Worker `playground-racing`).
 - **localStorage**: `playground:racing:best`.
 
@@ -195,7 +195,7 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: xe trượt sang là
 6. Ở góc Lật ngược, bấm trái thì xe đi về bên trái **màn hình** (tức sang phải người lái); ở hai góc còn lại, trái là trái màn hình và trái người lái.
 7. Không bao giờ có quá 3 xe địch cùng lúc (kiểm tra bằng test và quan sát).
 8. Vượt xe 4 chỗ +1, xe 8 chỗ +2, mỗi xe chỉ tính một lần; xe 8 chỗ nhìn to và cao hơn xe 4 chỗ rõ ràng ở mọi góc.
-9. Khi điểm vượt qua 100, 200, 300... (kể cả nhảy 99 lên 101), góc nhìn đổi đúng một lần sang một trong hai góc khác góc hiện tại; khung mờ tối rồi sáng lại, xe không chạy và không va chạm trong 0,5 s đó, sau đó hiện "Góc nhìn: <tên>" khoảng 1,5 s.
+9. Khi điểm đạt mục tiêu đổi góc (kể cả nhảy từ mục tiêu - 1 lên mục tiêu + 1), góc nhìn đổi đúng một lần sang một trong hai góc khác góc hiện tại; khung mờ tối rồi sáng lại, xe không chạy và không va chạm trong 0,5 s đó, sau đó hiện "Góc nhìn: <tên>" khoảng 1,5 s.
 10. Ở góc Buồng lái không thấy xe người chơi, có chỉ báo làn đúng làn hiện tại, xe địch hiện ra từ sương mù.
 11. Ở đầu ván, mọi góc nhìn, một xe địch nhìn thấy được ít nhất 1,5 s trước khi tới ngang xe người chơi.
 12. Không bao giờ có 3 xe chặn cả 3 làn trong cùng một đoạn 20 m.
@@ -211,7 +211,7 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: xe trượt sang là
 22. Mobile 360 px: khung 3:4 vừa chiều rộng, không cuộn ngang; hai nút Sang trái/Sang phải hiện trên thiết bị cảm ứng, cao >= 56 px, có hiệu ứng nhấn; icon HUD >= 44 x 44 px.
 23. Ở tốc độ tối đa: DevTools Performance không có long task > 50 ms, khoảng 60 fps trên laptop phổ thông; `renderer.info.render.calls` < 60 và `triangles` < 20.000.
 24. `localStorage` không dùng được thì game vẫn chạy, kỷ lục hiển thị 0.
-25. `logic.test.ts` có test cho: đổi làn và chặn ở làn ngoài cùng, đảo chiều ở góc Lật ngược, tối đa 3 xe, khoảng cách tối thiểu khi tạo xe, cộng +1/+2 đúng một lần mỗi xe, va chạm (cả khi đang trượt), sượt nhẹ không tính, đổi góc khi qua mốc 100 kể cả 99 lên 101, góc mới khác góc cũ, tăng tốc và giới hạn tốc độ, logic đứng yên khi chuyển cảnh.
+25. `logic.test.ts` có test cho: đổi làn và chặn ở làn ngoài cùng, đảo chiều ở góc Lật ngược, tối đa 3 xe, khoảng cách tối thiểu khi tạo xe, cộng +1/+2 đúng một lần mỗi xe, va chạm (cả khi đang trượt), sượt nhẹ không tính, mục tiêu đổi góc là số nguyên trong 20..50, đổi góc khi điểm >= mục tiêu kể cả nhảy qua mục tiêu, mục tiêu mới = điểm + khoảng mới, góc mới khác góc cũ, tăng tốc và giới hạn tốc độ, logic đứng yên khi chuyển cảnh.
 26. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` đều qua.
 
 ## Quyết định đã chốt với Kam
