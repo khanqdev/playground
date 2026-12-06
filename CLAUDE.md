@@ -10,10 +10,10 @@ pnpm workspaces + Turborepo (Node 22+, `corepack enable`). Run from the repo roo
 
 ```bash
 pnpm install
-pnpm dev          # shell on :5173, tictactoe on :5174 (strictPort)
+pnpm dev          # shell on :5173, tictactoe :5174, snake :5175, racing :5176 (strictPort)
 pnpm build
 pnpm typecheck    # tsc -p . in every package
-pnpm test         # vitest run (only packages/sdk, apps/game-tictactoe and apps/game-snake have tests)
+pnpm test         # vitest run (only packages/sdk, apps/game-tictactoe, apps/game-snake and apps/game-racing have tests)
 pnpm lint         # ESLint (flat config: eslint.config.mjs)
 pnpm format       # Prettier write; `pnpm format:check` to verify
 ```

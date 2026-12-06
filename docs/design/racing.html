@@ -1,0 +1,1793 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đua xe vượt làn - mockup</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      :root {
+        --radius: 0.625rem;
+        --background: oklch(1 0 0);
+        --foreground: oklch(0.145 0 0);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.145 0 0);
+        --popover: oklch(1 0 0);
+        --popover-foreground: oklch(0.145 0 0);
+        --primary: #4f46e5; /* brand-600 */
+        --primary-foreground: oklch(0.985 0 0);
+        --secondary: oklch(0.97 0 0);
+        --secondary-foreground: oklch(0.205 0 0);
+        --muted: oklch(0.97 0 0);
+        --muted-foreground: oklch(0.556 0 0);
+        --accent: oklch(0.97 0 0);
+        --accent-foreground: oklch(0.205 0 0);
+        --destructive: oklch(0.577 0.245 27.325);
+        --border: oklch(0.922 0 0);
+        --input: oklch(0.922 0 0);
+        --ring: #6366f1; /* brand-500 */
+      }
+      @theme {
+        --color-brand-50: #eef2ff;
+        --color-brand-500: #6366f1;
+        --color-brand-600: #4f46e5;
+        --color-brand-700: #4338ca;
+        --font-sans: "Inter", system-ui, sans-serif;
+      }
+      @theme inline {
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+      }
+      /* Giống shell: base style chỉ có ở shell */
+      @layer base {
+        * {
+          border-color: var(--border);
+        }
+        body {
+          background: var(--muted);
+          color: var(--foreground);
+          font-family: var(--font-sans);
+        }
+      }
+      /*
+        Chỉ để mockup đỡ lặp: các class dưới đây là @utility của đúng class trong
+        packages/ui/src/components/button.tsx. Khi chuyển sang React dùng <Button variant size>,
+        không tạo các class này.
+      */
+      @utility btn {
+        @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50;
+      }
+      @utility btn-default {
+        @apply btn h-9 bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90;
+      }
+      @utility btn-outline {
+        @apply btn h-9 border bg-background px-4 py-2 shadow-xs hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-ghost {
+        @apply btn h-9 px-4 py-2 hover:bg-accent hover:text-accent-foreground;
+      }
+      /* icon HUD: size-9 (36px) từ sm; mobile size-11 (44px) */
+      @utility btn-icon {
+        @apply btn size-9 hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50;
+      }
+      @utility btn-icon-m {
+        @apply btn size-11 hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50;
+      }
+      @utility frame-m {
+        @apply w-[360px] max-w-full shrink-0 rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility frame-w {
+        @apply w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility inner {
+        @apply mx-auto flex w-full max-w-[480px] flex-col gap-3;
+      }
+      @utility tag {
+        @apply mb-2 inline-block rounded-full bg-foreground px-2.5 py-0.5 text-xs font-medium text-background;
+      }
+      /* Khung game dọc 3:4, chứa <canvas> của three.js. */
+      @utility stage {
+        @apply relative aspect-[3/4] w-full touch-none overflow-hidden rounded-lg border bg-emerald-600 select-none;
+      }
+      @utility overlay {
+        @apply absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/85 p-4 text-center;
+      }
+      /* Nút đổi làn trên cảm ứng: cùng kiểu nhấn chìm với D-pad của Rắn. */
+      @utility steer {
+        @apply btn h-14 flex-1 bg-secondary text-base text-secondary-foreground shadow-[0_4px_0_var(--border)] hover:bg-secondary/80;
+      }
+      @utility steer-pressed {
+        @apply btn h-14 flex-1 translate-y-1 bg-secondary/70 text-base text-secondary-foreground shadow-none;
+      }
+      @utility badge {
+        @apply inline-flex w-fit shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground;
+      }
+    </style>
+  </head>
+  <body class="p-4 sm:p-8">
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="fog-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.27" class="[stop-color:var(--background)]" stop-opacity="0" />
+          <stop offset="0.36" class="[stop-color:var(--background)]" stop-opacity="0.9" />
+          <stop offset="0.5" class="[stop-color:var(--background)]" stop-opacity="0" />
+        </linearGradient>
+        <symbol id="ic-pause" viewBox="0 0 24 24">
+          <path
+            d="M8 5v14M16 5v14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="ic-play" viewBox="0 0 24 24">
+          <path
+            d="M7 4.5v15l12-7.5z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-exit" viewBox="0 0 24 24">
+          <path
+            d="M18 6 6 18M6 6l12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="ic-left" viewBox="0 0 24 24">
+          <path
+            d="M15 6l-6 6 6 6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-right" viewBox="0 0 24 24">
+          <path
+            d="M9 6l6 6-6 6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-warn" viewBox="0 0 24 24">
+          <path
+            d="M12 4 2.5 20h19zM12 10v4M12 17v.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <!-- Nền góc trên: đường hẹp dần lên trên vì camera nghiêng 25 độ -->
+        <symbol id="bg-top" viewBox="0 0 300 400">
+          <rect width="300" height="400" class="fill-emerald-600" />
+          <path d="M62 0h176l22 400H40z" class="fill-zinc-500" />
+          <path d="M70 0h160l25 400H45z" class="fill-zinc-700" />
+          <path d="M73 0 49 400M227 0l24 400" class="stroke-zinc-100" stroke-width="3" />
+          <path
+            d="M123.3 0 115 400M176.7 0l8.3 400"
+            class="stroke-zinc-100"
+            stroke-width="3"
+            stroke-dasharray="22 20"
+          />
+        </symbol>
+
+        <!-- Xe 4 chỗ nhìn từ trên, đầu xe hướng lên; màu thân = currentColor -->
+        <symbol id="car-top" viewBox="0 0 36 84">
+          <rect x="0" y="12" width="4" height="14" rx="1.5" class="fill-slate-800" />
+          <rect x="32" y="12" width="4" height="14" rx="1.5" class="fill-slate-800" />
+          <rect x="0" y="58" width="4" height="14" rx="1.5" class="fill-slate-800" />
+          <rect x="32" y="58" width="4" height="14" rx="1.5" class="fill-slate-800" />
+          <rect x="2" y="0" width="32" height="84" rx="9" fill="currentColor" />
+          <rect x="6" y="2" width="6" height="3" rx="1.5" class="fill-amber-100" />
+          <rect x="24" y="2" width="6" height="3" rx="1.5" class="fill-amber-100" />
+          <path d="M7 24h22l-2 10H9z" class="fill-slate-800" opacity="0.85" />
+          <rect x="8" y="34" width="20" height="24" rx="3" fill="currentColor" />
+          <rect x="8" y="34" width="20" height="24" rx="3" class="fill-slate-900" opacity="0.12" />
+          <path d="M9 58h18l2 8H7z" class="fill-slate-800" opacity="0.85" />
+          <rect x="5" y="80" width="7" height="3" rx="1.5" class="fill-red-500" />
+          <rect x="24" y="80" width="7" height="3" rx="1.5" class="fill-red-500" />
+        </symbol>
+
+        <!-- Xe 8 chỗ nhìn từ trên: dài, rộng hơn, nóc dài có thanh giá -->
+        <symbol id="van-top" viewBox="0 0 40 104">
+          <rect x="0" y="14" width="4" height="15" rx="1.5" class="fill-slate-800" />
+          <rect x="36" y="14" width="4" height="15" rx="1.5" class="fill-slate-800" />
+          <rect x="0" y="74" width="4" height="15" rx="1.5" class="fill-slate-800" />
+          <rect x="36" y="74" width="4" height="15" rx="1.5" class="fill-slate-800" />
+          <rect x="2" y="0" width="36" height="104" rx="7" fill="currentColor" />
+          <rect x="6" y="2" width="7" height="3" rx="1.5" class="fill-amber-100" />
+          <rect x="27" y="2" width="7" height="3" rx="1.5" class="fill-amber-100" />
+          <path d="M7 15h26l-2 10H9z" class="fill-slate-800" opacity="0.85" />
+          <rect x="7" y="26" width="26" height="66" rx="3" class="fill-slate-900" opacity="0.12" />
+          <path
+            d="M11 30v58M29 30v58"
+            class="stroke-slate-700"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <rect x="8" y="93" width="24" height="7" rx="2" class="fill-slate-800" opacity="0.85" />
+          <rect x="4" y="100" width="7" height="3" rx="1.5" class="fill-red-500" />
+          <rect x="29" y="100" width="7" height="3" rx="1.5" class="fill-red-500" />
+        </symbol>
+
+        <symbol id="crash" viewBox="0 0 50 40">
+          <path
+            d="M25 2l5 11 12-5-6 11 12 5-13 3 4 11-11-6-8 9-2-12-13 2 9-9-10-8 13-1z"
+            class="fill-amber-300 stroke-destructive"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <!-- Góc buồng lái: điểm tụ (150,140), làn giữa là làn của người chơi -->
+        <symbol id="bg-cockpit" viewBox="0 0 300 400">
+          <rect width="300" height="140" class="fill-sky-200" />
+          <rect y="140" width="300" height="260" class="fill-emerald-600" />
+          <path d="M146 140h8l196 260H-50z" class="fill-zinc-700" />
+          <path d="M147 140-40 400M153 140l187 260" class="stroke-zinc-100" stroke-width="3" />
+          <path
+            d="M149 140 30 400M151 140l119 260"
+            class="stroke-zinc-100"
+            stroke-width="3"
+            stroke-dasharray="26 22"
+          />
+        </symbol>
+        <symbol id="fog" viewBox="0 0 300 400">
+          <rect width="300" height="400" fill="url(#fog-g)" />
+        </symbol>
+        <symbol id="hood" viewBox="0 0 300 400">
+          <path d="M-10 400c20-34 80-46 160-46s140 12 160 46z" class="fill-brand-700" />
+          <path
+            d="M40 392c30-22 70-28 110-28s80 6 110 28"
+            fill="none"
+            class="stroke-brand-500"
+            stroke-width="2"
+          />
+        </symbol>
+
+        <!-- Xe nhìn từ phía sau (góc buồng lái) -->
+        <symbol id="car-rear" viewBox="0 0 60 40">
+          <rect x="4" y="32" width="10" height="8" rx="2" class="fill-slate-800" />
+          <rect x="46" y="32" width="10" height="8" rx="2" class="fill-slate-800" />
+          <path d="M14 4h32l6 14H8z" fill="currentColor" />
+          <path d="M17 7h26l4 10H13z" class="fill-slate-800" opacity="0.85" />
+          <rect x="0" y="17" width="60" height="18" rx="4" fill="currentColor" />
+          <rect x="3" y="21" width="10" height="4" rx="1.5" class="fill-red-500" />
+          <rect x="47" y="21" width="10" height="4" rx="1.5" class="fill-red-500" />
+          <rect x="22" y="27" width="16" height="5" rx="1" class="fill-zinc-100" />
+        </symbol>
+        <symbol id="van-rear" viewBox="0 0 66 58">
+          <rect x="4" y="50" width="11" height="8" rx="2" class="fill-slate-800" />
+          <rect x="51" y="50" width="11" height="8" rx="2" class="fill-slate-800" />
+          <rect x="0" y="0" width="66" height="53" rx="6" fill="currentColor" />
+          <path d="M8 1h50" class="stroke-slate-700" stroke-width="2" />
+          <rect x="7" y="7" width="52" height="18" rx="3" class="fill-slate-800" opacity="0.85" />
+          <rect x="3" y="30" width="7" height="12" rx="1.5" class="fill-red-500" />
+          <rect x="56" y="30" width="7" height="12" rx="1.5" class="fill-red-500" />
+          <rect x="25" y="42" width="16" height="6" rx="1" class="fill-zinc-100" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!--
+      Cách đọc: mỗi <section> là một trạng thái trong spec docs/specs/racing.md, mục "Screens and states" (số trong ngoặc).
+      Cảnh 3D ở đây là SVG minh hoạ bố cục, màu và kích thước tương đối; bản thật là <canvas> do three.js vẽ.
+      Frame "Mobile" = viewport < 640px, "Tablet/desktop" = >= 640px. Class .btn-*, .stage, .overlay, .steer, .badge
+      chỉ là rút gọn của mockup (xem <style>); khi làm React dùng <Button>, <Badge> của @playground/ui.
+    -->
+    <main class="mx-auto flex max-w-5xl flex-col gap-12">
+      <header>
+        <h1 class="text-2xl font-bold">Đua xe vượt làn: mockup</h1>
+        <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+          Khung game dọc 3:4, rộng tối đa 480 px, nằm trong card của shell. HUD và vị trí nút giống
+          game Rắn: điểm và kỷ lục bên trái, icon Tạm dừng rồi Thoát bên phải. Nhãn nhỏ cạnh điểm
+          cho biết góc nhìn hiện tại.
+        </p>
+      </header>
+      <section aria-labelledby="s1">
+        <h2 id="s1" class="mb-1 text-lg font-semibold">
+          1. Sẵn sàng, khách có Supabase: Mobile và Tablet/Desktop (spec mục 2)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Chưa có xe địch, góc Từ trên xuống. Mobile: "Đăng nhập" dưới "Bắt đầu", cả hai full width;
+          tablet trở lên: cùng hàng. Icon Tạm dừng vô hiệu (giữ chỗ), nút đổi làn vô hiệu.
+        </p>
+        <!-- note: thật dùng "flex flex-col gap-2 sm:flex-row"; mỗi nút "w-full sm:w-auto". Overlay hiện/ẩn tối đa 150 ms fade. -->
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile 360 px, cảm ứng</span>
+            <div class="frame-m">
+              <div class="inner">
+                <div class="flex h-11 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon disabled (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      disabled
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Đường 3 làn nhìn từ trên xuống, xe người chơi ở làn giữa"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                  <div class="overlay">
+                    <h3 class="text-xl font-bold">Đua xe vượt làn</h3>
+                    <p class="max-w-[16rem] text-sm text-muted-foreground">
+                      Bấm nút Sang trái/Sang phải để đổi làn.
+                    </p>
+                    <ul class="mb-1 space-y-0.5 text-sm">
+                      <li>Vượt xe 4 chỗ <b>+1</b>, xe 8 chỗ <b>+2</b></li>
+                      <li>Mỗi 100 điểm đổi góc nhìn</li>
+                    </ul>
+                    <div class="flex w-full flex-col gap-2">
+                      <!-- ui: Button variant=default --><button class="btn-default w-full">
+                        Bắt đầu</button
+                      ><!-- ui: Button variant=outline --><button class="btn-outline w-full">
+                        Đăng nhập
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <!-- ui: Button variant=secondary (2 nút, mỗi nút flex-1, h-14), chỉ khi (pointer: coarse) -->
+                <div class="flex gap-2">
+                  <button disabled aria-label="Sang trái" class="steer disabled:opacity-50">
+                    <svg class="size-6"><use href="#ic-left" /></svg>Sang trái</button
+                  ><button disabled aria-label="Sang phải" class="steer disabled:opacity-50">
+                    Sang phải<svg class="size-6"><use href="#ic-right" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet/Desktop, bàn phím</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon disabled (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      disabled
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Đường 3 làn nhìn từ trên xuống, xe người chơi ở làn giữa"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                  <div class="overlay">
+                    <h3 class="text-xl font-bold">Đua xe vượt làn</h3>
+                    <p class="max-w-[16rem] text-sm text-muted-foreground">
+                      Mũi tên trái/phải hoặc A/D để đổi làn. Space để tạm dừng.
+                    </p>
+                    <ul class="mb-1 space-y-0.5 text-sm">
+                      <li>Vượt xe 4 chỗ <b>+1</b>, xe 8 chỗ <b>+2</b></li>
+                      <li>Mỗi 100 điểm đổi góc nhìn</li>
+                    </ul>
+                    <div class="flex w-full flex-row justify-center gap-2">
+                      <!-- ui: Button variant=default --><button class="btn-default">Bắt đầu</button
+                      ><!-- ui: Button variant=outline --><button class="btn-outline">
+                        Đăng nhập
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s2">
+        <h2 id="s2" class="mb-1 text-lg font-semibold">
+          2. Sẵn sàng, người đã đăng nhập hoặc khách không có Supabase (spec mục 2)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">Chỉ có nút "Bắt đầu".</p>
+        <div class="grid items-start gap-6">
+          <div>
+            <span class="tag">Tablet/Desktop</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon disabled (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      disabled
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Đường 3 làn nhìn từ trên xuống, xe người chơi ở làn giữa"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                  <div class="overlay">
+                    <h3 class="text-xl font-bold">Đua xe vượt làn</h3>
+                    <p class="max-w-[16rem] text-sm text-muted-foreground">
+                      Mũi tên trái/phải hoặc A/D để đổi làn. Space để tạm dừng.
+                    </p>
+                    <ul class="mb-1 space-y-0.5 text-sm">
+                      <li>Vượt xe 4 chỗ <b>+1</b>, xe 8 chỗ <b>+2</b></li>
+                      <li>Mỗi 100 điểm đổi góc nhìn</li>
+                    </ul>
+                    <div class="flex w-full flex-row justify-center gap-2">
+                      <!-- ui: Button variant=default --><button class="btn-default">
+                        Bắt đầu
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s3">
+        <h2 id="s3" class="mb-1 text-lg font-semibold">
+          3. Đang chơi, góc Từ trên xuống (spec mục 3)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Đường chạy từ dưới lên, xe người chơi (brand-600) ở 1/4 dưới khung. Tối đa 3 xe địch: xe 4
+          chỗ (vàng, hồng) và xe 8 chỗ (xanh, dài và rộng hơn, nóc có thanh giá). Đường hơi hẹp dần
+          phía trên vì camera nghiêng 25 độ.
+        </p>
+        <!-- note: vạch làn cuộn liên tục; đổi làn trượt 150 ms, thân xe nghiêng nhẹ theo hướng rẽ. -->
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile</span>
+            <div class="frame-m">
+              <div class="inner">
+                <div class="flex h-11 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">42</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc từ trên xuống: xe người chơi ở làn giữa, ba xe phía trước"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="74.1"
+                        y="133.8"
+                        width="31.1"
+                        height="72.5"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="136.0"
+                        y="-2.8"
+                        width="28.1"
+                        height="65.5"
+                        class="text-rose-400"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                </div>
+                <!-- ui: Button variant=secondary (2 nút, mỗi nút flex-1, h-14), chỉ khi (pointer: coarse) -->
+                <div class="flex gap-2">
+                  <button aria-label="Sang trái" class="steer">
+                    <svg class="size-6"><use href="#ic-left" /></svg>Sang trái</button
+                  ><button aria-label="Sang phải" class="steer">
+                    Sang phải<svg class="size-6"><use href="#ic-right" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet/Desktop</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">42</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc từ trên xuống: xe người chơi ở làn giữa, ba xe phía trước"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="74.1"
+                        y="133.8"
+                        width="31.1"
+                        height="72.5"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="136.0"
+                        y="-2.8"
+                        width="28.1"
+                        height="65.5"
+                        class="text-rose-400"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s4">
+        <h2 id="s4" class="mb-1 text-lg font-semibold">4. Đang chơi, góc Lật ngược (spec mục 4)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Cùng cảnh xoay 180 độ: xe người chơi ở 1/4 trên, xe địch đến từ dưới lên. Nút "Sang trái"
+          vẫn đưa xe sang trái màn hình.
+        </p>
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile</span>
+            <div class="frame-m">
+              <div class="inner">
+                <div class="flex h-11 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">137</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">137</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Lật ngược</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc lật ngược: xe người chơi ở phía trên, xe địch đến từ dưới lên"
+                  >
+                    <g transform="rotate(180 150 200)">
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="74.1"
+                        y="133.8"
+                        width="31.1"
+                        height="72.5"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="136.0"
+                        y="-2.8"
+                        width="28.1"
+                        height="65.5"
+                        class="text-rose-400"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                </div>
+                <!-- ui: Button variant=secondary (2 nút, mỗi nút flex-1, h-14), chỉ khi (pointer: coarse) -->
+                <div class="flex gap-2">
+                  <button aria-label="Sang trái" class="steer">
+                    <svg class="size-6"><use href="#ic-left" /></svg>Sang trái</button
+                  ><button aria-label="Sang phải" class="steer">
+                    Sang phải<svg class="size-6"><use href="#ic-right" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet/Desktop</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">137</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">137</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Lật ngược</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc lật ngược: xe người chơi ở phía trên, xe địch đến từ dưới lên"
+                  >
+                    <g transform="rotate(180 150 200)">
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="74.1"
+                        y="133.8"
+                        width="31.1"
+                        height="72.5"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="136.0"
+                        y="-2.8"
+                        width="28.1"
+                        height="65.5"
+                        class="text-rose-400"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s5">
+        <h2 id="s5" class="mb-1 text-lg font-semibold">5. Đang chơi, góc Buồng lái (spec mục 5)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Nhìn từ mắt người lái, không thấy thân xe mình, chỉ thấy mép nắp capo ở đáy. Sương mù ở
+          cuối đường che chỗ xe địch xuất hiện. Chỉ báo làn (3 vạch, vạch sáng là làn hiện tại) ở
+          cạnh dưới.
+        </p>
+        <!-- note: chỉ báo làn trượt cùng lúc với xe (150 ms). Xe địch to dần khi lại gần. -->
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile</span>
+            <div class="frame-m">
+              <div class="inner">
+                <div class="flex h-11 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">268</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">268</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Buồng lái</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc buồng lái: nhìn từ trong xe ra phía trước, ba xe phía trước"
+                  >
+                    <use href="#bg-cockpit" width="300" height="400" />
+                    <use
+                      href="#car-rear"
+                      x="39.1"
+                      y="250.6"
+                      width="74.1"
+                      height="49.4"
+                      class="text-amber-400"
+                    />
+                    <use
+                      href="#van-rear"
+                      x="166.3"
+                      y="186.6"
+                      width="55.1"
+                      height="48.4"
+                      class="text-sky-500"
+                    />
+                    <use
+                      href="#car-rear"
+                      x="136.0"
+                      y="156.4"
+                      width="27.9"
+                      height="18.6"
+                      class="text-rose-400"
+                    />
+                    <use href="#fog" width="300" height="400" />
+                    <use href="#hood" width="300" height="400" />
+                  </svg>
+                  <div
+                    class="absolute inset-x-0 bottom-2 flex justify-center gap-1"
+                    aria-hidden="true"
+                  >
+                    <span class="h-1.5 w-6 rounded-full bg-white/50"></span
+                    ><span class="h-1.5 w-6 rounded-full bg-white"></span
+                    ><span class="h-1.5 w-6 rounded-full bg-white/50"></span>
+                  </div>
+                </div>
+                <!-- ui: Button variant=secondary (2 nút, mỗi nút flex-1, h-14), chỉ khi (pointer: coarse) -->
+                <div class="flex gap-2">
+                  <button aria-label="Sang trái" class="steer">
+                    <svg class="size-6"><use href="#ic-left" /></svg>Sang trái</button
+                  ><button aria-label="Sang phải" class="steer">
+                    Sang phải<svg class="size-6"><use href="#ic-right" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet/Desktop</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">268</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">268</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Buồng lái</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc buồng lái: nhìn từ trong xe ra phía trước, ba xe phía trước"
+                  >
+                    <use href="#bg-cockpit" width="300" height="400" />
+                    <use
+                      href="#car-rear"
+                      x="39.1"
+                      y="250.6"
+                      width="74.1"
+                      height="49.4"
+                      class="text-amber-400"
+                    />
+                    <use
+                      href="#van-rear"
+                      x="166.3"
+                      y="186.6"
+                      width="55.1"
+                      height="48.4"
+                      class="text-sky-500"
+                    />
+                    <use
+                      href="#car-rear"
+                      x="136.0"
+                      y="156.4"
+                      width="27.9"
+                      height="18.6"
+                      class="text-rose-400"
+                    />
+                    <use href="#fog" width="300" height="400" />
+                    <use href="#hood" width="300" height="400" />
+                  </svg>
+                  <div
+                    class="absolute inset-x-0 bottom-2 flex justify-center gap-1"
+                    aria-hidden="true"
+                  >
+                    <span class="h-1.5 w-6 rounded-full bg-white/50"></span
+                    ><span class="h-1.5 w-6 rounded-full bg-white"></span
+                    ><span class="h-1.5 w-6 rounded-full bg-white/50"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s6">
+        <h2 id="s6" class="mb-1 text-lg font-semibold">
+          6. Chuyển góc nhìn khi qua mốc 100 (spec mục 6)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Trái: giữa lúc chuyển, khung tối 60%, xe đứng yên. Phải: góc mới đã hiện, thông báo ở giữa
+          khung 1,5 s, không chặn chơi.
+        </p>
+        <!-- note: tối dần 250 ms, đổi camera, sáng lại 250 ms; logic đứng yên 0,5 s. prefers-reduced-motion: đổi ngay, không mờ. Thông báo cũng đọc qua aria-live. -->
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile, đang tối</span>
+            <div class="frame-m">
+              <div class="inner">
+                <div class="flex h-11 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">100</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Đang chuyển góc nhìn"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="74.1"
+                        y="133.8"
+                        width="31.1"
+                        height="72.5"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="136.0"
+                        y="-2.8"
+                        width="28.1"
+                        height="65.5"
+                        class="text-rose-400"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                  <div class="absolute inset-0 bg-foreground/60"></div>
+                </div>
+                <!-- ui: Button variant=secondary (2 nút, mỗi nút flex-1, h-14), chỉ khi (pointer: coarse) -->
+                <div class="flex gap-2">
+                  <button aria-label="Sang trái" class="steer">
+                    <svg class="size-6"><use href="#ic-left" /></svg>Sang trái</button
+                  ><button aria-label="Sang phải" class="steer">
+                    Sang phải<svg class="size-6"><use href="#ic-right" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet/Desktop, vừa đổi xong</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">101</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Lật ngược</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc lật ngược: xe người chơi ở phía trên, xe địch đến từ dưới lên"
+                  >
+                    <g transform="rotate(180 150 200)">
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="74.1"
+                        y="133.8"
+                        width="31.1"
+                        height="72.5"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="136.0"
+                        y="-2.8"
+                        width="28.1"
+                        height="65.5"
+                        class="text-rose-400"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                  <div class="absolute inset-x-0 top-1/3 flex justify-center" role="status">
+                    <p
+                      class="rounded-full bg-background/90 px-4 py-2 text-sm font-semibold shadow-sm"
+                    >
+                      Góc nhìn: Lật ngược
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s7">
+        <h2 id="s7" class="mb-1 text-lg font-semibold">7. Tạm dừng (spec mục 7)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          HUD đổi sang icon Tiếp tục. Không có nút Đăng nhập. Nút đổi làn vô hiệu.
+        </p>
+        <div class="grid items-start gap-6">
+          <div>
+            <span class="tag">Mobile</span>
+            <div class="frame-m">
+              <div class="inner">
+                <div class="flex h-11 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">42</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Tiếp tục", title="Tiếp tục") --><button
+                      aria-label="Tiếp tục"
+                      title="Tiếp tục"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-play" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon-m"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Góc từ trên xuống: xe người chơi ở làn giữa, ba xe phía trước"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="74.1"
+                        y="133.8"
+                        width="31.1"
+                        height="72.5"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="136.0"
+                        y="-2.8"
+                        width="28.1"
+                        height="65.5"
+                        class="text-rose-400"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-brand-600"
+                      />
+                    </g>
+                  </svg>
+                  <div class="overlay">
+                    <h3 class="text-xl font-bold">Tạm dừng</h3>
+                    <!-- ui: Button variant=default --><button class="btn-default">Tiếp tục</button>
+                    <p class="text-xs text-muted-foreground">Nhấn Space để tiếp tục</p>
+                  </div>
+                </div>
+                <!-- ui: Button variant=secondary (2 nút, mỗi nút flex-1, h-14), chỉ khi (pointer: coarse) -->
+                <div class="flex gap-2">
+                  <button disabled aria-label="Sang trái" class="steer disabled:opacity-50">
+                    <svg class="size-6"><use href="#ic-left" /></svg>Sang trái</button
+                  ><button disabled aria-label="Sang phải" class="steer disabled:opacity-50">
+                    Sang phải<svg class="size-6"><use href="#ic-right" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s8">
+        <h2 id="s8" class="mb-1 text-lg font-semibold">8. Va chạm (spec mục 8)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Xe người chơi đổi màu destructive, dấu va chạm ở chỗ chạm, viền khung đỏ. Không có
+          overlay. Hai icon HUD: Tạm dừng vô hiệu, Thoát dùng được.
+        </p>
+        <!-- note: cảnh dừng 0,6 s rồi mới hiện màn Thua. -->
+        <div class="grid items-start gap-6">
+          <div>
+            <span class="tag">Tablet/Desktop</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">42</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                    <!-- ui: Badge variant=secondary --><span class="badge">Từ trên xuống</span>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon disabled (aria-label="Tạm dừng", title="Tạm dừng") --><button
+                      disabled
+                      aria-label="Tạm dừng"
+                      title="Tạm dừng"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-pause" /></svg></button
+                    ><!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") --><button
+                      aria-label="Thoát"
+                      title="Thoát"
+                      class="btn-icon"
+                    >
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Xe người chơi đâm vào xe phía trước"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="133.9"
+                        y="184.4"
+                        width="32.2"
+                        height="75.1"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-destructive"
+                      />
+                      <use href="#crash" x="125" y="232" width="50" height="40" />
+                    </g>
+                  </svg>
+                  <div
+                    class="pointer-events-none absolute inset-0 rounded-lg ring-4 ring-destructive ring-inset"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s9">
+        <h2 id="s9" class="mb-1 text-lg font-semibold">9. Thua (spec mục 9)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Trái: khách có Supabase, phá kỷ lục ("Đăng nhập" dưới "Chơi lại"). Phải: đã đăng nhập,
+          không phá kỷ lục. "Thoát" luôn dưới cùng; HUD ẩn icon; nút đổi làn ẩn. Dòng trên cùng là
+          thông báo của shell (shell sở hữu text).
+        </p>
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile, khách</span>
+            <div class="frame-m">
+              <div class="inner">
+                <p class="text-sm text-muted-foreground">Chơi khách: điểm không được lưu.</p>
+                <div class="flex h-11 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">57</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">57</span>
+                    </p>
+                  </div>
+                  <div class="h-11 sm:h-9"></div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Xe người chơi đâm vào xe phía trước"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="133.9"
+                        y="184.4"
+                        width="32.2"
+                        height="75.1"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-destructive"
+                      />
+                      <use href="#crash" x="125" y="232" width="50" height="40" />
+                    </g>
+                  </svg>
+                  <div class="overlay" aria-live="polite">
+                    <h3 class="text-xl font-bold">Đâm xe rồi!</h3>
+                    <p class="text-3xl font-bold tabular-nums">
+                      57 <span class="text-sm font-medium text-muted-foreground">điểm</span>
+                    </p>
+                    <span
+                      class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700"
+                      >Kỷ lục mới!</span
+                    >
+                    <p class="text-sm text-muted-foreground">Vượt 34 xe. Kỷ lục 57</p>
+                    <div class="flex w-full flex-col gap-2">
+                      <!-- ui: Button variant=default --><button class="btn-default w-full">
+                        Chơi lại</button
+                      ><!-- ui: Button variant=outline --><button class="btn-outline w-full">
+                        Đăng nhập
+                      </button>
+                    </div>
+                    <!-- ui: Button variant=ghost, luôn dưới cùng --><button
+                      class="btn-ghost w-full"
+                    >
+                      Thoát
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet/Desktop, đã đăng nhập</span>
+            <div class="frame-w">
+              <div class="inner">
+                <p class="text-sm text-muted-foreground">Đã lưu 57 điểm.</p>
+                <div class="flex h-9 items-center justify-between gap-2 text-sm">
+                  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <p>Điểm <span class="font-semibold tabular-nums">57</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold text-foreground tabular-nums">268</span>
+                    </p>
+                  </div>
+                  <div class="h-11 sm:h-9"></div>
+                </div>
+                <div class="stage">
+                  <svg
+                    viewBox="0 0 300 400"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Xe người chơi đâm vào xe phía trước"
+                  >
+                    <g>
+                      <use href="#bg-top" width="300" height="400" />
+                      <use
+                        href="#car-top"
+                        x="133.9"
+                        y="184.4"
+                        width="32.2"
+                        height="75.1"
+                        class="text-amber-400"
+                      />
+                      <use
+                        href="#van-top"
+                        x="190.9"
+                        y="52.4"
+                        width="32.7"
+                        height="85.1"
+                        class="text-sky-500"
+                      />
+                      <use
+                        href="#car-top"
+                        x="133.1"
+                        y="260.5"
+                        width="33.9"
+                        height="79.0"
+                        class="text-destructive"
+                      />
+                      <use href="#crash" x="125" y="232" width="50" height="40" />
+                    </g>
+                  </svg>
+                  <div class="overlay" aria-live="polite">
+                    <h3 class="text-xl font-bold">Đâm xe rồi!</h3>
+                    <p class="text-3xl font-bold tabular-nums">
+                      57 <span class="text-sm font-medium text-muted-foreground">điểm</span>
+                    </p>
+                    <p class="text-sm text-muted-foreground">Vượt 34 xe. Kỷ lục 268</p>
+                    <div class="flex w-full flex-row justify-center gap-2">
+                      <!-- ui: Button variant=default --><button class="btn-default">
+                        Chơi lại
+                      </button>
+                    </div>
+                    <!-- ui: Button variant=ghost, luôn dưới cùng --><button class="btn-ghost">
+                      Thoát
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s10">
+        <h2 id="s10" class="mb-1 text-lg font-semibold">10. Không hỗ trợ WebGL (spec mục 10)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Thay khung game bằng thông báo và nút Thoát. Không có HUD điểm.
+        </p>
+        <div class="grid items-start gap-6">
+          <div>
+            <span class="tag">Mobile</span>
+            <div class="frame-m">
+              <div class="inner">
+                <div
+                  class="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 rounded-lg border bg-muted p-6 text-center"
+                >
+                  <svg class="size-10 text-muted-foreground"><use href="#ic-warn" /></svg>
+                  <p class="max-w-[18rem] text-sm">
+                    Trình duyệt hoặc thiết bị này không hỗ trợ WebGL nên không chơi được game 3D.
+                  </p>
+                  <!-- ui: Button variant=outline --><button class="btn-outline">Thoát</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s11">
+        <h2 id="s11" class="mb-1 text-lg font-semibold">
+          11. Nút đổi làn khi nhấn, và focus bàn phím (spec mục 11, 13)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Trái: đang giữ "Sang trái" (chìm xuống 4 px, mất bóng). Phải: focus bàn phím trên nút Bắt
+          đầu và icon Thoát (ring theo token ring).
+        </p>
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile, đang nhấn</span>
+            <div class="frame-m">
+              <div class="inner">
+                <!-- ui: Button variant=secondary (2 nút, mỗi nút flex-1, h-14), chỉ khi (pointer: coarse) -->
+                <div class="flex gap-2">
+                  <button aria-label="Sang trái" class="steer-pressed">
+                    <svg class="size-6"><use href="#ic-left" /></svg>Sang trái</button
+                  ><button aria-label="Sang phải" class="steer">
+                    Sang phải<svg class="size-6"><use href="#ic-right" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Focus</span>
+            <div class="frame-w">
+              <div class="inner">
+                <div class="flex items-center gap-3">
+                  <button class="btn-default ring-[3px] ring-ring/50 border-ring">Bắt đầu</button
+                  ><button aria-label="Thoát" class="btn-icon ring-[3px] ring-ring/50">
+                    <svg class="size-5"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="s12">
+        <h2 id="s12" class="mb-1 text-lg font-semibold">12. Bảng màu cảnh 3D (cho scene.ts)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          three.js không đọc được màu oklch, nên frontend đặt các màu này thành hằng số hex trong
+          scene.ts. Màu giao diện (HUD, overlay, nút) vẫn dùng token như mọi game. Xe 8 chỗ dùng
+          chung bảng màu xe địch; phân biệt bằng kích thước và nóc cao.
+        </p>
+        <div class="grid items-start gap-6">
+          <div class="frame-w">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="text-muted-foreground">
+                  <th class="pb-1 font-medium">Phần</th>
+                  <th class="font-medium">Tailwind</th>
+                  <th class="font-medium">Hex</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Mặt đường</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-zinc-700 border align-middle"
+                    ></span>
+                    <code>zinc-700</code>
+                  </td>
+                  <td><code>#3f3f46</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Vạch làn, mép đường</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-zinc-100 border align-middle"
+                    ></span>
+                    <code>zinc-100</code>
+                  </td>
+                  <td><code>#f4f4f5</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Cỏ</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-emerald-600 border align-middle"
+                    ></span>
+                    <code>emerald-600</code>
+                  </td>
+                  <td><code>#059669</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Trời (Buồng lái)</td>
+                  <td class="pr-4">
+                    <span class="inline-block size-4 rounded bg-sky-200 border align-middle"></span>
+                    <code>sky-200</code>
+                  </td>
+                  <td><code>#bae6fd</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Sương mù</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-background border align-middle"
+                    ></span>
+                    <code>background</code>
+                  </td>
+                  <td><code>#ffffff</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Xe người chơi</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-brand-600 border align-middle"
+                    ></span>
+                    <code>brand-600</code>
+                  </td>
+                  <td><code>#4f46e5</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Xe người chơi khi va chạm</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-destructive border align-middle"
+                    ></span>
+                    <code>destructive</code>
+                  </td>
+                  <td><code>#e7000b</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Xe địch (4 hoặc 8 chỗ, ngẫu nhiên)</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-amber-400 border align-middle"
+                    ></span>
+                    <code>amber-400</code>
+                  </td>
+                  <td><code>#fbbf24</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4"></td>
+                  <td class="pr-4">
+                    <span class="inline-block size-4 rounded bg-sky-500 border align-middle"></span>
+                    <code>sky-500</code>
+                  </td>
+                  <td><code>#0ea5e9</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4"></td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-rose-400 border align-middle"
+                    ></span>
+                    <code>rose-400</code>
+                  </td>
+                  <td><code>#fb7185</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4"></td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-slate-300 border align-middle"
+                    ></span>
+                    <code>slate-300</code>
+                  </td>
+                  <td><code>#cbd5e1</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4"></td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-orange-500 border align-middle"
+                    ></span>
+                    <code>orange-500</code>
+                  </td>
+                  <td><code>#f97316</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Kính xe</td>
+                  <td class="pr-4">
+                    <span
+                      class="inline-block size-4 rounded bg-slate-800 border align-middle"
+                    ></span>
+                    <code>slate-800</code>
+                  </td>
+                  <td><code>#1e293b</code></td>
+                </tr>
+                <tr class="border-t">
+                  <td class="py-1.5 pr-4">Đèn hậu</td>
+                  <td class="pr-4">
+                    <span class="inline-block size-4 rounded bg-red-500 border align-middle"></span>
+                    <code>red-500</code>
+                  </td>
+                  <td><code>#fb2c36</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

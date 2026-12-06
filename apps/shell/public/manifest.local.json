@@ -12,5 +12,12 @@
     "description": "Điều khiển rắn ăn mồi, đừng đâm vào tường hay chính mình.",
     "remote": "snake",
     "entry": "http://localhost:5175/remoteEntry.js"
+  },
+  {
+    "id": "racing",
+    "name": "Đua xe vượt làn",
+    "description": "Đổi làn vượt xe trên đường 3 làn, mỗi 100 điểm đổi góc nhìn.",
+    "remote": "racing",
+    "entry": "http://localhost:5176/remoteEntry.js"
   }
 ]
