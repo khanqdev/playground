@@ -14,7 +14,7 @@ packages/
 supabase/schema.sql # Bảng scores có Row Level Security
 ```
 
-Công nghệ: TypeScript, shadcn/ui, pnpm workspaces + Turborepo, Vite + `@module-federation/vite`, React, Tailwind CSS v4, Supabase, Vitest, GitHub Actions, Cloudflare Pages.
+Công nghệ: TypeScript, shadcn/ui, pnpm workspaces + Turborepo, Vite + `@module-federation/vite`, React, Tailwind CSS v4, Supabase, Vitest, GitHub Actions, Cloudflare Workers (static assets).
 
 ## Chạy ở máy
 
@@ -75,24 +75,27 @@ Anon key là key công khai, dữ liệu được bảo vệ bằng RLS: mỗi n
 
 Lưu ý CSS: game import `tailwindcss/theme` và `tailwindcss/utilities` (không có preflight) để không reset CSS của shell.
 
-## Deploy lên Cloudflare Pages (miễn phí)
+## Deploy lên Cloudflare Workers (miễn phí)
 
-Mỗi app là một project Pages riêng, nối với repo GitHub này (**Workers & Pages > Create > Pages > Connect to Git**):
+Mỗi app là một Worker riêng chỉ phục vụ file tĩnh (Workers static assets), cấu hình trong `apps/<app>/wrangler.jsonc`. Tạo bằng **Workers & Pages > Create application > From Git repository > Continue with GitHub**, chọn repo này, rồi điền:
 
-| Project                | Build command                                              | Output directory           |
-| ---------------------- | ---------------------------------------------------------- | -------------------------- |
-| `playground-shell`     | `pnpm turbo run build --filter=@playground/shell`          | `apps/shell/dist`          |
-| `playground-tictactoe` | `pnpm turbo run build --filter=@playground/game-tictactoe` | `apps/game-tictactoe/dist` |
-| `hunting-snake`        | `pnpm turbo run build --filter=@playground/game-snake`     | `apps/game-snake/dist`     |
+| Project name (= `name` trong wrangler.jsonc) | Build command                                              | Deploy command                                              |
+| -------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
+| `hunting-snake`                              | `pnpm turbo run build --filter=@playground/game-snake`     | `npx wrangler deploy -c apps/game-snake/wrangler.jsonc`     |
+| `playground-tictactoe`                       | `pnpm turbo run build --filter=@playground/game-tictactoe` | `npx wrangler deploy -c apps/game-tictactoe/wrangler.jsonc` |
+| `playground-shell`                           | `pnpm turbo run build --filter=@playground/shell`          | `npx wrangler deploy -c apps/shell/wrangler.jsonc`          |
 
-- Để Root directory trống. Thêm biến môi trường `NODE_VERSION=22`.
-- Project shell cần thêm `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY`.
+- Để **Root directory** trống (gốc repo) để pnpm cài cả workspace. Thêm build variable `NODE_VERSION=22`.
+- Worker shell cần thêm build variables `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` (Vite nhúng lúc build, nên đặt ở **Build variables**, không phải runtime).
+- Tên project trên dashboard phải trùng `name` trong `wrangler.jsonc`.
 - Dùng **Build watch paths** (ví dụ `apps/game-tictactoe/*`, `packages/*`) để chỉ build lại app có thay đổi.
-- Sau khi deploy game, sửa `entry` trong `apps/shell/public/manifest.json` thành URL thật của game.
+- URL có dạng `https://<name>.<subdomain>.workers.dev`. `apps/shell/public/manifest.json` trỏ tới `https://hunting-snake.khanq-dev.workers.dev/remoteEntry.js` và `https://playground-tictactoe.khanq-dev.workers.dev/remoteEntry.js`; đổi subdomain thì sửa `entry` cho khớp.
   Muốn thêm game mà không deploy lại shell thì đặt manifest ở nơi khác và trỏ `VITE_MANIFEST_URL` tới đó.
-- Game rắn deploy ở project `hunting-snake` (entry `https://hunting-snake.pages.dev/remoteEntry.js`); tên project chỉ quyết định URL, code/manifest/`game_id` vẫn là `snake`.
+- Game rắn deploy ở Worker `hunting-snake`; tên Worker chỉ quyết định URL, code/manifest/`game_id` vẫn là `snake`.
 - File `apps/game-tictactoe/public/_headers` (mỗi game có một file tương tự) bật CORS để shell (khác domain) tải được `remoteEntry.js`.
-- Trong Supabase, thêm URL của shell vào **Authentication > URL Configuration**.
+- Shell dùng `not_found_handling: "single-page-application"` để tải lại `/login`, `/games/snake` không bị 404.
+- Kiểm tra ở máy: `pnpm build` rồi `pnpm exec wrangler deploy --dry-run -c apps/shell/wrangler.jsonc`.
+- Trong Supabase, thêm URL của shell (`https://playground-shell.khanq-dev.workers.dev`) vào **Authentication > URL Configuration**.
 
 ## CI
 

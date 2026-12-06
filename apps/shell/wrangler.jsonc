@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Worker chỉ phục vụ file tĩnh trong dist (không có code Worker).
+  "name": "playground-shell",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // SPA: /login, /games/snake... trả về index.html khi tải lại trang.
+    "not_found_handling": "single-page-application",
+  },
+}

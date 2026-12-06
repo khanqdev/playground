@@ -1,3 +1,3 @@
-# Cloudflare Pages: cho phép shell (khác origin) tải remoteEntry.js và các chunk.
+# Cloudflare Workers (static assets): cho phép shell (khác origin) tải remoteEntry.js và các chunk.
 /*
   Access-Control-Allow-Origin: *
