@@ -89,11 +89,11 @@ flowchart TD
 
 **Góc nhìn**
 
-| Mã         | Tên hiển thị  | Camera                                                                                                                                                 | Xe người chơi          |
-| ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
-| `top`      | Từ trên xuống | Phía trên đường, nhìn xuống, hơi nghiêng về trước 25 độ để thấy xa hơn (xem câu hỏi 1). Đường chạy từ dưới lên, xe người chơi ở khoảng 1/4 dưới khung. | hiện                   |
-| `reversed` | Lật ngược     | Như `top` nhưng xoay 180 độ: đường chạy từ trên xuống, xe người chơi ở khoảng 1/4 trên khung, xe địch đến từ dưới lên.                                 | hiện                   |
-| `cockpit`  | Buồng lái     | Góc thứ nhất: mắt người lái (cao 1,1 m, trong xe), nhìn thẳng về trước, theo `x` của xe. Sương mù (`Fog`) từ 35 m tới 60 m che chỗ xe địch xuất hiện.  | ẩn (camera ở trong xe) |
+| Mã         | Tên hiển thị  | Camera                                                                                                                                                | Xe người chơi          |
+| ---------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `top`      | Từ trên xuống | Phía trên đường, nhìn xuống, nghiêng về trước 25 độ để thấy xa hơn (Kam đã chốt). Đường chạy từ dưới lên, xe người chơi ở khoảng 1/4 dưới khung.      | hiện                   |
+| `reversed` | Lật ngược     | Như `top` nhưng xoay 180 độ: đường chạy từ trên xuống, xe người chơi ở khoảng 1/4 trên khung, xe địch đến từ dưới lên.                                | hiện                   |
+| `cockpit`  | Buồng lái     | Góc thứ nhất: mắt người lái (cao 1,1 m, trong xe), nhìn thẳng về trước, theo `x` của xe. Sương mù (`Fog`) từ 35 m tới 60 m che chỗ xe địch xuất hiện. | ẩn (camera ở trong xe) |
 
 - Mỗi ván mới bắt đầu ở `top`.
 - Đổi góc khi `floor(prevScore / 100) < floor(score / 100)` (bắt cả trường hợp nhảy 99 lên 101 nhờ xe 8 chỗ). Mỗi lần cộng điểm chỉ tăng tối đa 2 nên mỗi lần chỉ qua tối đa một mốc.
@@ -214,9 +214,12 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: xe trượt sang là
 25. `logic.test.ts` có test cho: đổi làn và chặn ở làn ngoài cùng, đảo chiều ở góc Lật ngược, tối đa 3 xe, khoảng cách tối thiểu khi tạo xe, cộng +1/+2 đúng một lần mỗi xe, va chạm (cả khi đang trượt), sượt nhẹ không tính, đổi góc khi qua mốc 100 kể cả 99 lên 101, góc mới khác góc cũ, tăng tốc và giới hạn tốc độ, logic đứng yên khi chuyển cảnh.
 26. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` đều qua.
 
+## Quyết định đã chốt với Kam
+
+1. Góc Từ trên xuống nghiêng về trước 25 độ (không nhìn thẳng đứng), để thấy khoảng 30 m phía trước.
+
 ## Câu hỏi mở
 
-1. **Góc "Từ trên xuống" có nghiêng không?** Nếu camera nhìn thẳng đứng 90 độ, khung dọc 3:4 chỉ thấy khoảng 15 m đường phía trước, xe địch hiện ra chưa tới 1 s là đã tới, rất khó né. Đề xuất: vẫn từ trên xuống nhưng **nghiêng về trước 25 độ** để thấy xa khoảng 30 m, đủ 1,5 s phản xạ. Spec viết theo đề xuất.
 2. **Tên game và tên Worker?** Đề xuất tên hiển thị "Đua xe vượt làn", mã `racing` (URL `/games/racing`, `game_id`), Worker `playground-racing`. Kam có thể đặt tên Worker khác như đã làm với `hunting-snake`.
 3. **Tốc độ và độ khó**: đề xuất tăng dần tới 200 điểm rồi giữ nguyên, sau đó độ khó chỉ đến từ việc đổi góc nhìn. Kam muốn tăng mãi thì nói để bỏ giới hạn.
 4. **Chuyển góc nhìn**: đề xuất mờ tối 0,5 s và game đứng yên trong lúc đó (không bị đâm lúc không nhìn thấy). Phương án khác là camera xoay/bay mượt sang góc mới khoảng 1 s, đẹp hơn nhưng dễ chóng mặt và khó điều khiển trong lúc xoay.
