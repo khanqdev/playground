@@ -69,25 +69,71 @@
           font-family: var(--font-sans);
         }
       }
+      /*
+        Chỉ để mockup đỡ lặp: các class dưới đây là @utility của đúng class trong
+        packages/ui/src/components/button.tsx. Khi chuyển sang React dùng <Button variant size>,
+        không tạo các class này.
+      */
+      @utility btn {
+        @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50;
+      }
+      @utility btn-default {
+        @apply btn h-9 bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90;
+      }
+      @utility btn-outline {
+        @apply btn h-9 border bg-background px-4 py-2 shadow-xs hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-ghost {
+        @apply btn h-9 px-4 py-2 hover:bg-accent hover:text-accent-foreground;
+      }
+      /* icon HUD: size-9 (36px) từ sm; mobile size-11 (44px) */
+      @utility btn-icon {
+        @apply btn size-9 hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50;
+      }
+      @utility btn-icon-m {
+        @apply btn size-11 hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50;
+      }
+      @utility dpad {
+        @apply btn size-12 bg-secondary text-secondary-foreground hover:bg-secondary/80;
+      }
+      @utility board {
+        @apply relative aspect-square w-full overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%];
+      }
+      @utility overlay {
+        @apply absolute inset-0 flex flex-col items-center justify-center bg-background/80 p-3 text-center;
+      }
+      @utility frame-m {
+        @apply w-[360px] max-w-full shrink-0 rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility frame-w {
+        @apply w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility inner-m {
+        @apply mx-auto flex w-[320px] flex-col gap-3;
+      }
+      @utility inner-w {
+        @apply mx-auto flex w-full max-w-[480px] flex-col gap-3;
+      }
+      @utility tag {
+        @apply mb-2 inline-block rounded-full bg-foreground px-2.5 py-0.5 text-xs font-medium text-background;
+      }
     </style>
   </head>
   <body class="p-4 sm:p-8">
     <!--
-      Cách đọc: mỗi <section> là một trạng thái trong spec "Screens and states".
-      Bảng rắn là SVG tĩnh 20x20 (viewBox 0 0 20 20, mỗi ô = 1 đơn vị); bản thật vẽ bằng <canvas>.
-      Màu rắn/mồi lấy từ token: thân fill-brand-500, đầu fill-brand-700 (có 2 mắt), mồi fill-destructive.
-      Nền ô xen kẽ: bg-muted / bg-background (checker 2x2 ô = 10% x 10%).
-      Button ở mọi nơi dùng đúng class của packages/ui/src/components/button.tsx.
+      Cách đọc: mỗi <section> là một trạng thái trong spec "Screens and states" (số trong ngoặc).
+      Bảng rắn là SVG tĩnh 20x20; bản thật vẽ bằng <canvas>. Rắn: thân brand-500, đầu brand-700, mồi destructive.
+      Frame "Mobile" = viewport < 640px, "Tablet/desktop" = >= 640px. Tailwind sm: theo viewport chứ không theo frame,
+      nên mockup này cố định bố cục từng frame (flex-col vs flex-row).
+      Class .btn-*, .board, .overlay chỉ là rút gọn của mockup, xem comment trong <style>.
     -->
 
-    <!-- Định nghĩa dùng chung cho các bảng (không hiển thị) -->
     <svg width="0" height="0" class="absolute" aria-hidden="true">
       <defs>
         <pattern id="cell" width="1" height="1" patternUnits="userSpaceOnUse">
           <rect width="1" height="1" class="fill-none stroke-background" stroke-width="0.12" />
         </pattern>
 
-        <!-- Sẵn sàng: dài 3, đầu ở (10,10), hướng phải -->
         <symbol id="board-ready" viewBox="0 0 20 20">
           <circle cx="15.5" cy="6.5" r="0.4" class="fill-destructive" />
           <circle cx="15.35" cy="6.35" r="0.1" class="fill-primary-foreground" />
@@ -98,7 +144,6 @@
           <circle cx="10.7" cy="10.7" r="0.1" class="fill-primary-foreground" />
         </symbol>
 
-        <!-- Đang chơi: dài 12, rẽ hai lần, hướng phải -->
         <symbol id="board-play" viewBox="0 0 20 20">
           <circle cx="16.5" cy="7.5" r="0.4" class="fill-destructive" />
           <circle cx="16.35" cy="7.35" r="0.1" class="fill-primary-foreground" />
@@ -120,7 +165,6 @@
           <circle cx="13.7" cy="11.7" r="0.1" class="fill-primary-foreground" />
         </symbol>
 
-        <!-- Thua: đầu đâm vào tường phải (x=19) -->
         <symbol id="board-over" viewBox="0 0 20 20">
           <circle cx="3.5" cy="4.5" r="0.4" class="fill-destructive" />
           <circle cx="3.35" cy="4.35" r="0.1" class="fill-primary-foreground" />
@@ -141,7 +185,6 @@
           <circle cx="19.7" cy="9.7" r="0.1" class="fill-primary-foreground" />
         </symbol>
 
-        <!-- Thắng: rắn lấp kín lưới, đầu ở góc dưới phải -->
         <symbol id="board-won" viewBox="0 0 20 20">
           <rect width="20" height="20" class="fill-brand-500" />
           <rect width="20" height="20" fill="url(#cell)" />
@@ -150,7 +193,6 @@
           <circle cx="19.7" cy="19.7" r="0.1" class="fill-primary-foreground" />
         </symbol>
 
-        <!-- Icon mũi tên (lucide-style) cho D-pad -->
         <symbol id="arrow" viewBox="0 0 24 24">
           <path
             d="M12 19V5M5 12l7-7 7 7"
@@ -161,605 +203,923 @@
             stroke-linejoin="round"
           />
         </symbol>
+        <!-- Icon HUD (SVG inline trong game, kiểu lucide) -->
+        <symbol id="ic-pause" viewBox="0 0 24 24">
+          <path
+            d="M8 5v14M16 5v14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="ic-play" viewBox="0 0 24 24">
+          <path
+            d="M7 4.5v15l12-7.5z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-exit" viewBox="0 0 24 24">
+          <path
+            d="M18 6 6 18M6 6l12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
       </defs>
     </svg>
 
-    <main class="mx-auto flex max-w-5xl flex-col gap-10">
+    <main class="mx-auto flex max-w-5xl flex-col gap-12">
       <header>
-        <h1 class="text-2xl font-bold">Rắn săn mồi: mockup</h1>
+        <h1 class="text-2xl font-bold">Rắn săn mồi: mockup (bản 2, sau góp ý của Kam)</h1>
         <p class="mt-1 text-sm text-muted-foreground">
-          Bản nháp cho docs/specs/snake.md. Mọi trạng thái xếp dọc theo thứ tự trong spec, "Screens
-          and states".
+          Bản nháp cho docs/specs/snake.md. Hai mục đầu là so sánh Mobile và Tablet/Desktop cho màn
+          Sẵn sàng và màn Thua, đúng chỗ Kam muốn xem. HUD: icon Tạm dừng rồi icon Thoát ở góc trên
+          bên phải. Nút Đăng nhập chỉ ở màn Sẵn sàng và màn Thua/Thắng; Thoát ở màn Thua/Thắng nằm
+          dưới cùng.
         </p>
       </header>
 
-      <!-- ===================================================== 1. Sẵn sàng -->
+      <!-- =============================================== 1. Sẵn sàng, khách: mobile vs wide -->
       <section aria-labelledby="s1">
-        <h2 id="s1" class="mb-3 text-lg font-semibold">
-          1. Sẵn sàng (ready) - desktop, trong card của shell
+        <h2 id="s1" class="mb-1 text-lg font-semibold">
+          1. Sẵn sàng (ready), khách có Supabase: Mobile so với Tablet/Desktop (spec mục 2)
         </h2>
-        <!-- note: card của shell (Play.tsx): rounded-xl border bg-white p-4, max-w-3xl. Game căn giữa, rộng tối đa 480px. Hai dòng hướng dẫn: desktop dùng dòng trên; thiết bị cảm ứng (pointer: coarse) dùng dòng dưới (xem mục 7). -->
-        <div class="max-w-3xl rounded-xl border border-slate-200 bg-white p-4">
-          <div class="mx-auto flex w-full max-w-[480px] flex-col gap-3 font-sans">
-            <!-- HUD -->
-            <div class="flex h-8 items-center justify-between text-sm">
-              <div class="flex gap-4">
-                <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
-                <p class="text-muted-foreground">
-                  Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
-                </p>
+        <p class="mb-4 text-sm text-muted-foreground">
+          Mobile: "Đăng nhập" nằm dưới "Bắt đầu", cả hai full width. Tablet trở lên: cùng hàng, bên
+          phải, cùng chiều cao. Icon Tạm dừng bị vô hiệu (giữ chỗ), icon Thoát dùng được.
+        </p>
+        <!-- note: thật dùng một cụm nút: class "flex flex-col gap-2 sm:flex-row" (mobile xếp dọc, từ 640px xếp ngang); mỗi nút "w-full sm:w-auto". Mockup cố định flex-col / flex-row cho từng frame vì sm: theo viewport, không theo frame. -->
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile 360 px (flex-col)</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <!-- ui: Button variant=ghost size=icon disabled (aria-label="Tạm dừng", title="Tạm dừng") -->
+                    <button disabled aria-label="Tạm dừng" title="Tạm dừng" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-pause" /></svg>
+                    </button>
+                    <!-- ui: Button variant=ghost size=icon (aria-label="Thoát", title="Thoát") -->
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board touch-none">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn 20 x 20: rắn dài 3 ô hướng phải, một mồi"
+                  >
+                    <use href="#board-ready" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-2">
+                    <h3 class="text-xl font-bold">Rắn săn mồi</h3>
+                    <p class="max-w-[14rem] text-sm text-muted-foreground">
+                      Vuốt hoặc dùng nút mũi tên.
+                    </p>
+                    <div class="flex w-full flex-col gap-2">
+                      <!-- ui: Button variant=default size=default (w-full) -->
+                      <button class="btn-default w-full">Bắt đầu</button>
+                      <!-- ui: Button variant=outline size=default (w-full) -->
+                      <button class="btn-outline w-full">Đăng nhập</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
+                  <span></span>
+                  <button aria-label="Lên" class="dpad">
+                    <svg class="size-6"><use href="#arrow" /></svg>
+                  </button>
+                  <span></span>
+                  <button aria-label="Trái" class="dpad">
+                    <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Xuống" class="dpad">
+                    <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Phải" class="dpad">
+                    <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                </div>
               </div>
             </div>
-            <!-- Lưới -->
-            <div
-              class="relative aspect-square w-full overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%]"
-            >
-              <svg
-                class="absolute inset-0 size-full"
-                role="img"
-                aria-label="Bảng rắn 20 x 20: rắn dài 3 ô đang hướng phải, một mồi ở phía trên bên phải"
-              >
-                <use href="#board-ready" width="100%" height="100%" />
-              </svg>
-              <!-- note: overlay hiện ngay, fade tối đa 150 ms -->
-              <div
-                class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 p-4 text-center"
-              >
-                <h3 class="text-xl font-bold">Rắn săn mồi</h3>
-                <p class="max-w-[16rem] text-sm text-muted-foreground">
-                  Dùng phím mũi tên hoặc WASD. Space để tạm dừng.
-                </p>
-                <!-- ui: Button variant=default size=default -->
-                <button
-                  class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  Bắt đầu
-                </button>
+          </div>
+
+          <div>
+            <span class="tag">Tablet / Desktop, từ 640 px (flex-row)</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <button disabled aria-label="Tạm dừng" title="Tạm dừng" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-pause" /></svg>
+                    </button>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn 20 x 20: rắn dài 3 ô hướng phải, một mồi"
+                  >
+                    <use href="#board-ready" width="100%" height="100%" />
+                  </svg>
+                  <!-- note: overlay hiện ngay, fade tối đa 150 ms -->
+                  <div class="overlay gap-3">
+                    <h3 class="text-xl font-bold">Rắn săn mồi</h3>
+                    <p class="max-w-[16rem] text-sm text-muted-foreground">
+                      Dùng phím mũi tên hoặc WASD. Space để tạm dừng.
+                    </p>
+                    <div class="flex flex-row gap-2">
+                      <button class="btn-default">Bắt đầu</button>
+                      <button class="btn-outline">Đăng nhập</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-            <!-- Thoát + dòng khách -->
-            <div class="flex flex-col items-center gap-2">
-              <!-- ui: Button variant=ghost size=default -->
-              <button
-                class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                Thoát
-              </button>
-              <p class="text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ===================================================== 2-5 desktop states side by side -->
-      <div class="grid gap-10 md:grid-cols-2">
-        <!-- 2. Đang chơi -->
-        <section aria-labelledby="s2">
-          <h2 id="s2" class="mb-3 text-lg font-semibold">2. Đang chơi (playing)</h2>
-          <!-- note: rắn đi theo bước 150 ms/ô, không nội suy mượt. Điểm trong HUD cập nhật bằng cách vẽ lại; vùng aria-live chỉ đọc khi hết ván. -->
-          <div class="rounded-xl border border-slate-200 bg-white p-4">
-            <div class="mx-auto flex w-full max-w-[480px] flex-col gap-3">
-              <div class="flex h-8 items-center justify-between text-sm">
-                <div class="flex gap-4">
-                  <p>Điểm <span class="font-semibold tabular-nums">9</span></p>
-                  <p class="text-muted-foreground">
-                    Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
-                  </p>
+      <!-- =============================================== 2. Thua, khách, kỷ lục mới: mobile vs wide -->
+      <section aria-labelledby="s2">
+        <h2 id="s2" class="mb-1 text-lg font-semibold">
+          2. Thua (over), khách có Supabase, "Kỷ lục mới!": Mobile so với Tablet/Desktop (spec mục
+          5)
+        </h2>
+        <p class="mb-4 text-sm text-muted-foreground">
+          Mobile: "Chơi lại", "Đăng nhập" xếp dọc, "Thoát" dưới cùng. Tablet trở lên: "Chơi lại" và
+          "Đăng nhập" cùng hàng (Đăng nhập bên phải), "Thoát" vẫn dưới cùng. HUD ẩn cả hai icon.
+        </p>
+        <!-- note: mỗi cụm nút gồm hàng chính "flex flex-col gap-2 sm:flex-row" (Chơi lại, Đăng nhập) và nút Thoát ghost bên dưới, luôn cuối. Enter/Space = Chơi lại, không kích hoạt Đăng nhập hay Thoát. Điểm nằm trong vùng aria-live="polite". -->
+        <div class="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile 360 px (flex-col)</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">8</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">8</span>
+                    </p>
+                  </div>
                 </div>
-                <!-- ui: Button variant=ghost size=sm (kèm icon Pause từ lucide, chữ "Tạm dừng") -->
-                <button
-                  class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
+                <div class="board touch-none">
                   <svg
-                    class="size-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    aria-hidden="true"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn đâm vào tường bên phải"
                   >
-                    <path d="M8 5v14M16 5v14" />
+                    <use href="#board-over" width="100%" height="100%" />
                   </svg>
-                  Tạm dừng
-                </button>
-              </div>
-              <div
-                class="relative aspect-square w-full overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%]"
-              >
-                <svg
-                  class="absolute inset-0 size-full"
-                  role="img"
-                  aria-label="Bảng rắn: rắn dài 12 ô, một mồi"
-                >
-                  <use href="#board-play" width="100%" height="100%" />
-                </svg>
-              </div>
-              <div class="flex flex-col items-center gap-2">
-                <!-- ui: Button variant=ghost size=default -->
-                <button
-                  class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  Thoát
-                </button>
-                <p class="text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 3. Tạm dừng -->
-        <section aria-labelledby="s3">
-          <h2 id="s3" class="mb-3 text-lg font-semibold">3. Tạm dừng (paused)</h2>
-          <!-- note: vào trạng thái này khi bấm Space/P/Esc, bấm nút, tab ẩn hoặc cửa sổ mất focus. Không tự tiếp tục. Nút Tạm dừng ở HUD đổi thành "Tiếp tục" (disabled không cần, overlay đã có nút). -->
-          <div class="rounded-xl border border-slate-200 bg-white p-4">
-            <div class="mx-auto flex w-full max-w-[480px] flex-col gap-3">
-              <div class="flex h-8 items-center justify-between text-sm">
-                <div class="flex gap-4">
-                  <p>Điểm <span class="font-semibold tabular-nums">9</span></p>
-                  <p class="text-muted-foreground">
-                    Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
-                  </p>
+                  <div class="overlay gap-2">
+                    <h3 class="text-xl font-bold text-destructive">Thua rồi!</h3>
+                    <!-- ui: new Badge (shadcn), hoặc một span đơn giản nếu không muốn thêm component -->
+                    <span
+                      class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700"
+                      >Kỷ lục mới!</span
+                    >
+                    <div aria-live="polite" class="flex gap-6 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm
+                        <span class="block text-2xl font-bold tabular-nums text-foreground">8</span>
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục
+                        <span class="block text-2xl font-bold tabular-nums text-brand-700">8</span>
+                      </p>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                      <button class="btn-default w-full">Chơi lại</button>
+                      <button class="btn-outline w-full">Đăng nhập</button>
+                      <!-- ui: Button variant=ghost size=default (w-full), luôn dưới cùng -->
+                      <button class="btn-ghost w-full">Thoát</button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div
-                class="relative aspect-square w-full overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%]"
-              >
-                <svg
-                  class="absolute inset-0 size-full"
-                  role="img"
-                  aria-label="Bảng rắn đang tạm dừng"
-                >
-                  <use href="#board-play" width="100%" height="100%" />
-                </svg>
-                <div
-                  class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 p-4 text-center"
-                >
-                  <h3 class="text-xl font-bold">Tạm dừng</h3>
-                  <!-- ui: Button variant=default size=default -->
-                  <button
-                    class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  >
-                    Tiếp tục
+                <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
+                  <span></span>
+                  <button aria-label="Lên" class="dpad">
+                    <svg class="size-6"><use href="#arrow" /></svg>
                   </button>
-                  <p class="text-xs text-muted-foreground">Nhấn Space để tiếp tục.</p>
+                  <span></span>
+                  <button aria-label="Trái" class="dpad">
+                    <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Xuống" class="dpad">
+                    <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Phải" class="dpad">
+                    <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
+                  </button>
                 </div>
-              </div>
-              <div class="flex flex-col items-center gap-2">
-                <!-- ui: Button variant=ghost size=default -->
-                <button
-                  class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  Thoát
-                </button>
-                <p class="text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
               </div>
             </div>
           </div>
-        </section>
 
-        <!-- 4a. Thua, không có kỷ lục mới -->
-        <section aria-labelledby="s4a">
-          <h2 id="s4a" class="mb-3 text-lg font-semibold">4a. Thua (over), không phá kỷ lục</h2>
-          <!-- note: overlay hiện ngay khi đâm tường/thân, fade tối đa 150 ms. Khối điểm nằm trong vùng aria-live="polite" nên chỉ đọc một lần khi hết ván. Enter/Space = Chơi lại. -->
-          <div class="rounded-xl border border-slate-200 bg-white p-4">
-            <div class="mx-auto flex w-full max-w-[480px] flex-col gap-3">
-              <div class="flex h-8 items-center justify-between text-sm">
-                <div class="flex gap-4">
-                  <p>Điểm <span class="font-semibold tabular-nums">8</span></p>
-                  <p class="text-muted-foreground">
-                    Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
-                  </p>
-                </div>
-              </div>
-              <div
-                class="relative aspect-square w-full overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%]"
-              >
-                <svg
-                  class="absolute inset-0 size-full"
-                  role="img"
-                  aria-label="Bảng rắn: rắn đâm vào tường bên phải"
-                >
-                  <use href="#board-over" width="100%" height="100%" />
-                </svg>
-                <div
-                  class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 p-4 text-center"
-                >
-                  <h3 class="text-xl font-bold text-destructive">Thua rồi!</h3>
-                  <div aria-live="polite" class="flex gap-6 text-sm">
+          <div>
+            <span class="tag">Tablet / Desktop, từ 640 px (flex-row)</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">8</span></p>
                     <p class="text-muted-foreground">
-                      Điểm
-                      <span class="block text-2xl font-bold tabular-nums text-foreground">8</span>
-                    </p>
-                    <p class="text-muted-foreground">
-                      Kỷ lục
-                      <span class="block text-2xl font-bold tabular-nums text-foreground">12</span>
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">8</span>
                     </p>
                   </div>
-                  <div class="flex gap-2">
-                    <!-- ui: Button variant=default size=default -->
-                    <button
-                      class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    >
-                      Chơi lại
-                    </button>
-                    <!-- ui: Button variant=ghost size=default -->
-                    <button
-                      class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    >
-                      Thoát
-                    </button>
-                  </div>
                 </div>
-              </div>
-              <p class="text-center text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4b. Thua, kỷ lục mới -->
-        <section aria-labelledby="s4b">
-          <h2 id="s4b" class="mb-3 text-lg font-semibold">4b. Thua (over), có "Kỷ lục mới!"</h2>
-          <!-- note: nhãn chỉ hiện khi điểm > kỷ lục cũ; Kỷ lục trong overlay đã là giá trị mới (8, kỷ lục cũ là 5). -->
-          <div class="rounded-xl border border-slate-200 bg-white p-4">
-            <div class="mx-auto flex w-full max-w-[480px] flex-col gap-3">
-              <div class="flex h-8 items-center justify-between text-sm">
-                <div class="flex gap-4">
-                  <p>Điểm <span class="font-semibold tabular-nums">8</span></p>
-                  <p class="text-muted-foreground">
-                    Kỷ lục <span class="font-semibold tabular-nums text-foreground">8</span>
-                  </p>
-                </div>
-              </div>
-              <div
-                class="relative aspect-square w-full overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%]"
-              >
-                <svg
-                  class="absolute inset-0 size-full"
-                  role="img"
-                  aria-label="Bảng rắn: rắn đâm vào tường bên phải"
-                >
-                  <use href="#board-over" width="100%" height="100%" />
-                </svg>
-                <div
-                  class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 p-4 text-center"
-                >
-                  <h3 class="text-xl font-bold text-destructive">Thua rồi!</h3>
-                  <!-- ui: new Badge (shadcn) - hoặc một span đơn giản nếu không muốn thêm component -->
-                  <span
-                    class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700"
-                    >Kỷ lục mới!</span
+                <div class="board">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn đâm vào tường bên phải"
                   >
-                  <div aria-live="polite" class="flex gap-6 text-sm">
-                    <p class="text-muted-foreground">
-                      Điểm
-                      <span class="block text-2xl font-bold tabular-nums text-foreground">8</span>
-                    </p>
-                    <p class="text-muted-foreground">
-                      Kỷ lục
-                      <span class="block text-2xl font-bold tabular-nums text-brand-700">8</span>
-                    </p>
-                  </div>
-                  <div class="flex gap-2">
-                    <!-- ui: Button variant=default size=default -->
-                    <button
-                      class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    <use href="#board-over" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-3">
+                    <h3 class="text-xl font-bold text-destructive">Thua rồi!</h3>
+                    <span
+                      class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700"
+                      >Kỷ lục mới!</span
                     >
-                      Chơi lại
-                    </button>
-                    <!-- ui: Button variant=ghost size=default -->
-                    <button
-                      class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    >
-                      Thoát
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <p class="text-center text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- 5. Thắng -->
-        <section aria-labelledby="s5">
-          <h2 id="s5" class="mb-3 text-lg font-semibold">5. Thắng (won), lưới đầy rắn</h2>
-          <!-- note: hiếm gặp (400 mồi). Điểm 397 = 400 ô trừ 3 ô ban đầu. Đã đăng nhập: không hiện dòng khách. -->
-          <div class="rounded-xl border border-slate-200 bg-white p-4">
-            <div class="mx-auto flex w-full max-w-[480px] flex-col gap-3">
-              <div class="flex h-8 items-center justify-between text-sm">
-                <div class="flex gap-4">
-                  <p>Điểm <span class="font-semibold tabular-nums">397</span></p>
-                  <p class="text-muted-foreground">
-                    Kỷ lục <span class="font-semibold tabular-nums text-foreground">397</span>
-                  </p>
-                </div>
-              </div>
-              <div
-                class="relative aspect-square w-full overflow-hidden rounded-lg border bg-background"
-              >
-                <svg
-                  class="absolute inset-0 size-full"
-                  role="img"
-                  aria-label="Bảng rắn: rắn đã lấp kín cả lưới"
-                >
-                  <use href="#board-won" width="100%" height="100%" />
-                </svg>
-                <div
-                  class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 p-4 text-center"
-                >
-                  <h3 class="text-xl font-bold">Bạn thắng!</h3>
-                  <div aria-live="polite" class="flex gap-6 text-sm">
-                    <p class="text-muted-foreground">
-                      Điểm
-                      <span class="block text-2xl font-bold tabular-nums text-foreground">397</span>
-                    </p>
-                    <p class="text-muted-foreground">
-                      Kỷ lục
-                      <span class="block text-2xl font-bold tabular-nums text-foreground">397</span>
-                    </p>
-                  </div>
-                  <div class="flex gap-2">
-                    <!-- ui: Button variant=default size=default -->
-                    <button
-                      class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    >
-                      Chơi lại
-                    </button>
-                    <!-- ui: Button variant=ghost size=default -->
-                    <button
-                      class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    >
-                      Thoát
-                    </button>
+                    <div aria-live="polite" class="flex gap-6 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm
+                        <span class="block text-2xl font-bold tabular-nums text-foreground">8</span>
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục
+                        <span class="block text-2xl font-bold tabular-nums text-brand-700">8</span>
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                      <div class="flex flex-row gap-2">
+                        <button class="btn-default">Chơi lại</button>
+                        <button class="btn-outline">Đăng nhập</button>
+                      </div>
+                      <button class="btn-ghost">Thoát</button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 6. Khách + dòng trạng thái shell -->
-        <section aria-labelledby="s6">
-          <h2 id="s6" class="mb-3 text-lg font-semibold">
-            6. Dòng trạng thái của shell và dòng khách
-          </h2>
-          <!-- note: dòng của shell (text-sm text-slate-600, mb-2) nằm TRÊN game, trong cùng card; text do shell sở hữu, game không vẽ. Sau khi mount thành công shell để trống. Chỉ minh hoạ vị trí. -->
-          <div class="flex flex-col gap-4">
-            <div class="rounded-xl border border-slate-200 bg-white p-4">
-              <p class="mb-2 text-sm text-slate-600">Chơi khách: điểm không được lưu.</p>
-              <div class="mx-auto flex w-full max-w-[480px] flex-col items-center gap-2">
-                <div
-                  class="relative aspect-[4/1] w-full overflow-hidden rounded-lg border bg-muted text-center text-xs text-muted-foreground"
-                >
-                  <span class="absolute inset-0 flex items-center justify-center"
-                    >(bảng game, như mục 4a)</span
+      <!-- =============================================== 3. Sẵn sàng, đã đăng nhập -->
+      <section aria-labelledby="s3">
+        <h2 id="s3" class="mb-1 text-lg font-semibold">
+          3. Sẵn sàng (ready), người đăng nhập hoặc khách không có Supabase: không có "Đăng nhập"
+          (spec mục 2)
+        </h2>
+        <!-- note: nút Đăng nhập chỉ render khi !ctx.user && ctx.supabase. Dòng "Đăng nhập để lưu điểm." và nút Thoát dưới lưới đã bỏ; Thoát chuyển lên HUD. -->
+        <div class="mt-3 grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile 360 px</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <button disabled aria-label="Tạm dừng" title="Tạm dừng" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-pause" /></svg>
+                    </button>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board touch-none">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn dài 3 ô, một mồi"
                   >
+                    <use href="#board-ready" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-2">
+                    <h3 class="text-xl font-bold">Rắn săn mồi</h3>
+                    <p class="max-w-[14rem] text-sm text-muted-foreground">
+                      Vuốt hoặc dùng nút mũi tên.
+                    </p>
+                    <button class="btn-default w-full">Bắt đầu</button>
+                  </div>
                 </div>
-                <p class="text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
-              </div>
-              <p class="mt-3 text-xs text-muted-foreground">
-                Khách, sau khi thua: shell hiện dòng trên; dòng gợi ý dưới game luôn hiện ở mọi
-                trạng thái.
-              </p>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-white p-4">
-              <p class="mb-2 text-sm text-slate-600">Đã lưu 12 điểm.</p>
-              <div class="mx-auto flex w-full max-w-[480px] flex-col items-center gap-2">
-                <div
-                  class="relative aspect-[4/1] w-full overflow-hidden rounded-lg border bg-muted text-center text-xs text-muted-foreground"
-                >
-                  <span class="absolute inset-0 flex items-center justify-center"
-                    >(bảng game, như mục 4a)</span
-                  >
+                <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
+                  <span></span>
+                  <button aria-label="Lên" class="dpad">
+                    <svg class="size-6"><use href="#arrow" /></svg>
+                  </button>
+                  <span></span>
+                  <button aria-label="Trái" class="dpad">
+                    <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Xuống" class="dpad">
+                    <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Phải" class="dpad">
+                    <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
+                  </button>
                 </div>
-                <!-- đã đăng nhập: không có dòng "Đăng nhập để lưu điểm." -->
               </div>
-              <p class="mt-3 text-xs text-muted-foreground">
-                Đã đăng nhập: shell hiện "Đã lưu N điểm."; game ẩn dòng gợi ý.
-              </p>
             </div>
           </div>
-        </section>
-      </div>
+          <div>
+            <span class="tag">Tablet / Desktop</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <button disabled aria-label="Tạm dừng" title="Tạm dừng" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-pause" /></svg>
+                    </button>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn dài 3 ô, một mồi"
+                  >
+                    <use href="#board-ready" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-3">
+                    <h3 class="text-xl font-bold">Rắn săn mồi</h3>
+                    <p class="max-w-[16rem] text-sm text-muted-foreground">
+                      Dùng phím mũi tên hoặc WASD. Space để tạm dừng.
+                    </p>
+                    <button class="btn-default">Bắt đầu</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <!-- ===================================================== 7. Mobile 360 -->
+      <!-- =============================================== 4. Đang chơi -->
+      <section aria-labelledby="s4">
+        <h2 id="s4" class="mb-1 text-lg font-semibold">
+          4. Đang chơi (playing): không có Đăng nhập (spec mục 3)
+        </h2>
+        <!-- note: rắn đi theo bước 150 ms/ô, không nội suy mượt. Vùng aria-live chỉ đọc khi hết ván. Icon Tạm dừng bật lại, icon Thoát luôn dùng được. -->
+        <div class="mt-3 grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile 360 px</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">9</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <button aria-label="Tạm dừng" title="Tạm dừng" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-pause" /></svg>
+                    </button>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board touch-none">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn dài 12 ô, một mồi"
+                  >
+                    <use href="#board-play" width="100%" height="100%" />
+                  </svg>
+                </div>
+                <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
+                  <span></span>
+                  <button aria-label="Lên" class="dpad">
+                    <svg class="size-6"><use href="#arrow" /></svg>
+                  </button>
+                  <span></span>
+                  <button aria-label="Trái" class="dpad">
+                    <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Xuống" class="dpad">
+                    <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Phải" class="dpad">
+                    <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet / Desktop</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">9</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <button aria-label="Tạm dừng" title="Tạm dừng" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-pause" /></svg>
+                    </button>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn dài 12 ô, một mồi"
+                  >
+                    <use href="#board-play" width="100%" height="100%" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 5. Tạm dừng -->
+      <section aria-labelledby="s5">
+        <h2 id="s5" class="mb-1 text-lg font-semibold">
+          5. Tạm dừng (paused): icon đổi sang Tiếp tục, không có Đăng nhập (spec mục 4)
+        </h2>
+        <!-- note: vào khi bấm Space/P/Esc, icon Tạm dừng, tab ẩn hoặc mất focus. Không tự tiếp tục. Icon HUD Tiếp tục và nút "Tiếp tục" trong overlay cùng làm một việc. -->
+        <div class="mt-3 grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile 360 px</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">9</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <button aria-label="Tiếp tục" title="Tiếp tục" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-play" /></svg>
+                    </button>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board touch-none">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn đang tạm dừng"
+                  >
+                    <use href="#board-play" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-2">
+                    <h3 class="text-xl font-bold">Tạm dừng</h3>
+                    <button class="btn-default">Tiếp tục</button>
+                    <p class="text-xs text-muted-foreground">Nhấn Space để tiếp tục</p>
+                  </div>
+                </div>
+                <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
+                  <span></span>
+                  <button aria-label="Lên" class="dpad">
+                    <svg class="size-6"><use href="#arrow" /></svg>
+                  </button>
+                  <span></span>
+                  <button aria-label="Trái" class="dpad">
+                    <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Xuống" class="dpad">
+                    <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Phải" class="dpad">
+                    <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Tablet / Desktop</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">9</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                  <div class="flex">
+                    <button aria-label="Tiếp tục" title="Tiếp tục" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-play" /></svg>
+                    </button>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                      <svg class="size-4"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="board">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn đang tạm dừng"
+                  >
+                    <use href="#board-play" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-3">
+                    <h3 class="text-xl font-bold">Tạm dừng</h3>
+                    <button class="btn-default">Tiếp tục</button>
+                    <p class="text-xs text-muted-foreground">Nhấn Space để tiếp tục</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 6. Thua: các biến thể còn lại -->
+      <section aria-labelledby="s6">
+        <h2 id="s6" class="mb-1 text-lg font-semibold">
+          6. Thua (over): các biến thể còn lại (spec mục 5)
+        </h2>
+        <p class="mb-4 text-sm text-muted-foreground">
+          Ma trận 2 x 2 đủ với mục 2: khách + kỷ lục mới (mục 2), khách + không phá kỷ lục (6a), đã
+          đăng nhập + kỷ lục mới (6b), đã đăng nhập + không phá kỷ lục (6c, mobile).
+        </p>
+        <div class="grid items-start gap-6 lg:grid-cols-2">
+          <!-- 6a khách, không kỷ lục (wide) -->
+          <div>
+            <span class="tag">6a. Khách, không phá kỷ lục (từ 640 px)</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">8</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="board">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn đâm vào tường bên phải"
+                  >
+                    <use href="#board-over" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-3">
+                    <h3 class="text-xl font-bold text-destructive">Thua rồi!</h3>
+                    <div aria-live="polite" class="flex gap-6 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm
+                        <span class="block text-2xl font-bold tabular-nums text-foreground">8</span>
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục
+                        <span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >12</span
+                        >
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                      <div class="flex flex-row gap-2">
+                        <button class="btn-default">Chơi lại</button>
+                        <button class="btn-outline">Đăng nhập</button>
+                      </div>
+                      <button class="btn-ghost">Thoát</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 6b đã đăng nhập, kỷ lục mới (wide) -->
+          <div>
+            <span class="tag">6b. Đã đăng nhập, "Kỷ lục mới!" (từ 640 px)</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">15</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">15</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="board">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn đâm vào tường bên phải"
+                  >
+                    <use href="#board-over" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-3">
+                    <h3 class="text-xl font-bold text-destructive">Thua rồi!</h3>
+                    <span
+                      class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700"
+                      >Kỷ lục mới!</span
+                    >
+                    <div aria-live="polite" class="flex gap-6 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm
+                        <span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >15</span
+                        >
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục
+                        <span class="block text-2xl font-bold tabular-nums text-brand-700">15</span>
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                      <button class="btn-default">Chơi lại</button>
+                      <button class="btn-ghost">Thoát</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 6c đã đăng nhập, không kỷ lục (mobile) -->
+          <div>
+            <span class="tag">6c. Đã đăng nhập, không phá kỷ lục (Mobile 360 px)</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">8</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="board touch-none">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn đâm vào tường bên phải"
+                  >
+                    <use href="#board-over" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-2">
+                    <h3 class="text-xl font-bold text-destructive">Thua rồi!</h3>
+                    <div aria-live="polite" class="flex gap-6 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm
+                        <span class="block text-2xl font-bold tabular-nums text-foreground">8</span>
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục
+                        <span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >12</span
+                        >
+                      </p>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                      <button class="btn-default w-full">Chơi lại</button>
+                      <button class="btn-ghost w-full">Thoát</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
+                  <span></span>
+                  <button aria-label="Lên" class="dpad">
+                    <svg class="size-6"><use href="#arrow" /></svg>
+                  </button>
+                  <span></span>
+                  <button aria-label="Trái" class="dpad">
+                    <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Xuống" class="dpad">
+                    <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Phải" class="dpad">
+                    <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 7. Thắng -->
       <section aria-labelledby="s7">
-        <h2 id="s7" class="mb-3 text-lg font-semibold">
-          7. Mobile 360 px (pointer: coarse), sẵn sàng và đang chơi
+        <h2 id="s7" class="mb-1 text-lg font-semibold">
+          7. Thắng (won), lưới đầy rắn: bố cục nút giống màn Thua (spec mục 6)
         </h2>
-        <!-- note: khung 360px = card shell (p-4 = 16px mỗi bên) nên vùng game rộng 328px, bảng 320px (16px/ô, bội số của 20). Vuốt trên bảng đổi hướng (ngưỡng 24px), touch-action: none. D-pad chỉ hiện khi (pointer: coarse); nút bấm 48x48 (size-12), lớn hơn mức tối thiểu 44. HUD một hàng: nút Tạm dừng thu thành icon (aria-label "Tạm dừng"). -->
-        <div class="flex flex-wrap items-start gap-8">
-          <!-- mobile ready -->
-          <div class="w-[360px] shrink-0 rounded-xl border border-slate-200 bg-white p-4">
-            <div class="mx-auto flex w-[320px] flex-col gap-3">
-              <div class="flex h-8 items-center justify-between text-sm">
-                <div class="flex gap-4">
-                  <p>Điểm <span class="font-semibold tabular-nums">0</span></p>
-                  <p class="text-muted-foreground">
-                    Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
-                  </p>
+        <!-- note: hiếm gặp (400 ô). Điểm 397 = 400 ô trừ 3 ô ban đầu. Chỉ hiện nhãn "Kỷ lục mới!" nếu phá kỷ lục, như màn Thua. -->
+        <div class="mt-3 grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <span class="tag">Mobile 360 px, khách</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">397</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">397</span>
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div
-                class="relative aspect-square w-[320px] touch-none overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%]"
-              >
-                <svg
-                  class="absolute inset-0 size-full"
-                  role="img"
-                  aria-label="Bảng rắn: rắn dài 3 ô, một mồi"
-                >
-                  <use href="#board-ready" width="100%" height="100%" />
-                </svg>
-                <div
-                  class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 p-4 text-center"
-                >
-                  <h3 class="text-xl font-bold">Rắn săn mồi</h3>
-                  <p class="max-w-[14rem] text-sm text-muted-foreground">
-                    Vuốt hoặc dùng nút mũi tên.
-                  </p>
-                  <!-- ui: Button variant=default size=default -->
-                  <button
-                    class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                <div class="board touch-none">
+                  <svg
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn đã lấp kín cả lưới"
                   >
-                    Bắt đầu
+                    <use href="#board-won" width="100%" height="100%" />
+                  </svg>
+                  <div class="overlay gap-2">
+                    <h3 class="text-xl font-bold">Bạn thắng!</h3>
+                    <div aria-live="polite" class="flex gap-6 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm
+                        <span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >397</span
+                        >
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục
+                        <span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >397</span
+                        >
+                      </p>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                      <button class="btn-default w-full">Chơi lại</button>
+                      <button class="btn-outline w-full">Đăng nhập</button>
+                      <button class="btn-ghost w-full">Thoát</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
+                  <span></span>
+                  <button aria-label="Lên" class="dpad">
+                    <svg class="size-6"><use href="#arrow" /></svg>
+                  </button>
+                  <span></span>
+                  <button aria-label="Trái" class="dpad">
+                    <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Xuống" class="dpad">
+                    <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
+                  </button>
+                  <button aria-label="Phải" class="dpad">
+                    <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
                   </button>
                 </div>
               </div>
-              <!-- D-pad -->
-              <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
-                <span></span>
-                <!-- ui: Button variant=secondary size=icon (className="size-12") -->
-                <button
-                  aria-label="Lên"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6"><use href="#arrow" /></svg>
-                </button>
-                <span></span>
-                <button
-                  aria-label="Trái"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
-                </button>
-                <button
-                  aria-label="Xuống"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
-                </button>
-                <button
-                  aria-label="Phải"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
-                </button>
-              </div>
-              <div class="flex flex-col items-center gap-2">
-                <!-- ui: Button variant=ghost size=default -->
-                <button
-                  class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  Thoát
-                </button>
-                <p class="text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
-              </div>
             </div>
           </div>
-
-          <!-- mobile playing -->
-          <div class="w-[360px] shrink-0 rounded-xl border border-slate-200 bg-white p-4">
-            <div class="mx-auto flex w-[320px] flex-col gap-3">
-              <div class="flex h-8 items-center justify-between text-sm">
-                <div class="flex gap-4">
-                  <p>Điểm <span class="font-semibold tabular-nums">9</span></p>
-                  <p class="text-muted-foreground">
-                    Kỷ lục <span class="font-semibold tabular-nums text-foreground">12</span>
-                  </p>
+          <div>
+            <span class="tag">Tablet / Desktop, đã đăng nhập (không có Đăng nhập)</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center text-sm">
+                  <div class="flex gap-4">
+                    <p>Điểm <span class="font-semibold tabular-nums">397</span></p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục <span class="font-semibold tabular-nums text-foreground">397</span>
+                    </p>
+                  </div>
                 </div>
-                <!-- ui: Button variant=ghost size=icon -->
-                <button
-                  aria-label="Tạm dừng"
-                  class="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-sm font-medium transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
+                <div class="board">
                   <svg
-                    class="size-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    aria-hidden="true"
+                    class="absolute inset-0 size-full"
+                    role="img"
+                    aria-label="Bảng rắn: rắn đã lấp kín cả lưới"
                   >
-                    <path d="M8 5v14M16 5v14" />
+                    <use href="#board-won" width="100%" height="100%" />
                   </svg>
-                </button>
-              </div>
-              <div
-                class="relative aspect-square w-[320px] touch-none overflow-hidden rounded-lg border bg-background bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)] bg-[length:10%_10%]"
-              >
-                <svg
-                  class="absolute inset-0 size-full"
-                  role="img"
-                  aria-label="Bảng rắn: rắn dài 12 ô, một mồi"
-                >
-                  <use href="#board-play" width="100%" height="100%" />
-                </svg>
-              </div>
-              <div class="mx-auto grid grid-cols-3 gap-2" role="group" aria-label="Điều khiển">
-                <span></span>
-                <button
-                  aria-label="Lên"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6"><use href="#arrow" /></svg>
-                </button>
-                <span></span>
-                <button
-                  aria-label="Trái"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6 -rotate-90"><use href="#arrow" /></svg>
-                </button>
-                <button
-                  aria-label="Xuống"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6 rotate-180"><use href="#arrow" /></svg>
-                </button>
-                <button
-                  aria-label="Phải"
-                  class="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-all outline-none hover:bg-secondary/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <svg class="size-6 rotate-90"><use href="#arrow" /></svg>
-                </button>
-              </div>
-              <div class="flex flex-col items-center gap-2">
-                <button
-                  class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  Thoát
-                </button>
-                <p class="text-xs text-muted-foreground">Đăng nhập để lưu điểm.</p>
+                  <div class="overlay gap-3">
+                    <h3 class="text-xl font-bold">Bạn thắng!</h3>
+                    <div aria-live="polite" class="flex gap-6 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm
+                        <span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >397</span
+                        >
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục
+                        <span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >397</span
+                        >
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                      <button class="btn-default">Chơi lại</button>
+                      <button class="btn-ghost">Thoát</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ===================================================== 8. Focus -->
+      <!-- =============================================== 8. Dòng trạng thái shell -->
       <section aria-labelledby="s8">
-        <h2 id="s8" class="mb-3 text-lg font-semibold">
-          8. Focus bàn phím (focus-visible: ring-[3px] ring-ring/50, border-ring)
+        <h2 id="s8" class="mb-1 text-lg font-semibold">
+          8. Dòng trạng thái của shell (spec mục 7)
         </h2>
-        <!-- note: ring vẽ cố định ở đây để duyệt; trong app chỉ hiện khi dùng phím Tab. Canvas không focus được; phím điều khiển bắt ở window nên không cần ring cho canvas. Thứ tự Tab: Bắt đầu / Tạm dừng, các nút D-pad, Thoát. -->
+        <!-- note: dòng của shell (text-sm text-slate-600) nằm TRÊN game, trong cùng card; text do shell sở hữu. Chỉ minh hoạ vị trí. Game không còn dòng "Đăng nhập để lưu điểm." -->
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <div class="frame-w">
+            <p class="mb-2 text-sm text-slate-600">Chơi khách: điểm không được lưu.</p>
+            <div
+              class="flex aspect-[4/1] w-full items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground"
+            >
+              (game, như mục 2)
+            </div>
+            <p class="mt-2 text-xs text-muted-foreground">Khách sau khi thua.</p>
+          </div>
+          <div class="frame-w">
+            <p class="mb-2 text-sm text-slate-600">Đã lưu 12 điểm.</p>
+            <div
+              class="flex aspect-[4/1] w-full items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground"
+            >
+              (game, như mục 6b)
+            </div>
+            <p class="mt-2 text-xs text-muted-foreground">Đã đăng nhập sau khi thua.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 9. Focus -->
+      <section aria-labelledby="s9">
+        <h2 id="s9" class="mb-1 text-lg font-semibold">
+          9. Focus bàn phím (focus-visible: ring-[3px] ring-ring/50, border-ring) (spec mục 9)
+        </h2>
+        <!-- note: ring vẽ cố định để duyệt; trong app chỉ hiện khi Tab. Thứ tự Tab: icon Tạm dừng, icon Thoát, Bắt đầu, Đăng nhập, D-pad. Ở màn Thua/Thắng: Chơi lại, Đăng nhập, Thoát. -->
         <div
-          class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4"
+          class="mt-3 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4"
         >
-          <!-- ui: Button variant=default (focus) -->
-          <button
-            class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md border-ring bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground ring-[3px] ring-ring/50 outline-none"
-          >
-            Bắt đầu
+          <button class="btn-default border-ring ring-[3px] ring-ring/50">Bắt đầu</button>
+          <button class="btn-outline border-ring ring-[3px] ring-ring/50">Đăng nhập</button>
+          <button class="btn-ghost border-ring ring-[3px] ring-ring/50">Thoát</button>
+          <button aria-label="Tạm dừng" class="btn-icon border-ring ring-[3px] ring-ring/50">
+            <svg class="size-4"><use href="#ic-pause" /></svg>
           </button>
-          <!-- ui: Button variant=ghost size=sm (focus) -->
-          <button
-            class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border-ring px-3 text-sm font-medium whitespace-nowrap ring-[3px] ring-ring/50 outline-none"
-          >
-            Tạm dừng
+          <button aria-label="Thoát" class="btn-icon-m border-ring ring-[3px] ring-ring/50">
+            <svg class="size-5"><use href="#ic-exit" /></svg>
           </button>
-          <!-- ui: Button variant=ghost (focus) -->
-          <button
-            class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md border-ring px-4 py-2 text-sm font-medium whitespace-nowrap ring-[3px] ring-ring/50 outline-none"
-          >
-            Thoát
-          </button>
-          <!-- ui: Button variant=secondary size=icon (focus) -->
-          <button
-            aria-label="Lên"
-            class="inline-flex size-12 shrink-0 items-center justify-center rounded-md border-ring bg-secondary text-secondary-foreground ring-[3px] ring-ring/50 outline-none"
-          >
+          <button aria-label="Lên" class="dpad border-ring ring-[3px] ring-ring/50">
             <svg class="size-6"><use href="#arrow" /></svg>
           </button>
         </div>
