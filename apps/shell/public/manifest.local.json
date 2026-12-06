@@ -5,5 +5,12 @@
     "description": "Cờ ca-rô 3x3 đấu với máy.",
     "remote": "tictactoe",
     "entry": "http://localhost:5174/remoteEntry.js"
+  },
+  {
+    "id": "snake",
+    "name": "Rắn săn mồi",
+    "description": "Điều khiển rắn ăn mồi, đừng đâm vào tường hay chính mình.",
+    "remote": "snake",
+    "entry": "http://localhost:5175/remoteEntry.js"
   }
 ]

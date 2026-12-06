@@ -13,7 +13,7 @@ pnpm install
 pnpm dev          # shell on :5173, tictactoe on :5174 (strictPort)
 pnpm build
 pnpm typecheck    # tsc -p . in every package
-pnpm test         # vitest run (only packages/sdk and apps/game-tictactoe have tests)
+pnpm test         # vitest run (only packages/sdk, apps/game-tictactoe and apps/game-snake have tests)
 pnpm lint         # ESLint (flat config: eslint.config.mjs)
 pnpm format       # Prettier write; `pnpm format:check` to verify
 ```

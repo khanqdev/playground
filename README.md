@@ -7,6 +7,7 @@ Mỗi game là một remote **Module Federation**, build và deploy riêng, shel
 apps/
   shell/            # App chính: layout, danh sách game, đăng nhập (React + React Router)
   game-tictactoe/   # Game mẫu, expose "./game" với mount/unmount
+  game-snake/       # Rắn săn mồi (Canvas 2D, cổng 5175)
 packages/
   sdk/              # Type GameContext/GameModule, event bus, tạo client Supabase
   ui/               # Token Tailwind + component shadcn/ui dùng chung
@@ -27,8 +28,9 @@ pnpm dev
 
 - Shell: http://localhost:5173
 - Tic-tac-toe chạy riêng: http://localhost:5174
+- Rắn săn mồi chạy riêng: http://localhost:5175
 
-Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174`).
+Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174` và `localhost:5175`).
 Không có `.env` thì vẫn chơi được ở chế độ khách, chỉ là không đăng nhập và không lưu điểm.
 
 Các lệnh khác: `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format` (Prettier).
@@ -45,7 +47,7 @@ Anon key là key công khai, dữ liệu được bảo vệ bằng RLS: mỗi n
 ## Cách các phần nói chuyện với nhau
 
 - Shell đăng nhập, rồi gọi `game.mount(el, ctx)`. `ctx` (type `GameContext` trong `packages/sdk`) gồm `user`, `supabase` (client đã có session) và `bus`.
-- Game báo về shell qua event bus: `score:submit` (shell lưu điểm vào bảng `scores`) và `game:exit` (shell quay về trang chủ). Thêm sự kiện mới trong `packages/sdk/src/events.ts`.
+- Game báo về shell qua event bus: `score:submit` (shell lưu điểm vào bảng `scores`) `game:exit` (shell quay về trang chủ) và `auth:login` (khách muốn đăng nhập, shell sang `/login?next=/games/<id>` rồi quay lại game). Thêm sự kiện mới trong `packages/sdk/src/events.ts`.
 - Game không import lẫn nhau và không tự xử lý đăng nhập.
 - `react` và `react-dom` được share dạng singleton, nên game React không tải React lần hai.
 
@@ -81,13 +83,15 @@ Mỗi app là một project Pages riêng, nối với repo GitHub này (**Worker
 | ---------------------- | ---------------------------------------------------------- | -------------------------- |
 | `playground-shell`     | `pnpm turbo run build --filter=@playground/shell`          | `apps/shell/dist`          |
 | `playground-tictactoe` | `pnpm turbo run build --filter=@playground/game-tictactoe` | `apps/game-tictactoe/dist` |
+| `hunting-snake`        | `pnpm turbo run build --filter=@playground/game-snake`     | `apps/game-snake/dist`     |
 
 - Để Root directory trống. Thêm biến môi trường `NODE_VERSION=22`.
 - Project shell cần thêm `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY`.
 - Dùng **Build watch paths** (ví dụ `apps/game-tictactoe/*`, `packages/*`) để chỉ build lại app có thay đổi.
 - Sau khi deploy game, sửa `entry` trong `apps/shell/public/manifest.json` thành URL thật của game.
   Muốn thêm game mà không deploy lại shell thì đặt manifest ở nơi khác và trỏ `VITE_MANIFEST_URL` tới đó.
-- File `apps/game-tictactoe/public/_headers` bật CORS để shell (khác domain) tải được `remoteEntry.js`.
+- Game rắn deploy ở project `hunting-snake` (entry `https://hunting-snake.pages.dev/remoteEntry.js`); tên project chỉ quyết định URL, code/manifest/`game_id` vẫn là `snake`.
+- File `apps/game-tictactoe/public/_headers` (mỗi game có một file tương tự) bật CORS để shell (khác domain) tải được `remoteEntry.js`.
 - Trong Supabase, thêm URL của shell vào **Authentication > URL Configuration**.
 
 ## CI

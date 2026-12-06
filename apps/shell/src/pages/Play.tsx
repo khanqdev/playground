@@ -20,6 +20,9 @@ export function Play() {
     let unmount: (() => void) | undefined;
 
     bus.on("game:exit", () => navigate("/"));
+    bus.on("auth:login", ({ gameId }) =>
+      navigate("/login?next=" + encodeURIComponent("/games/" + gameId)),
+    );
     bus.on("score:submit", async ({ gameId, score }) => {
       if (!supabase || !user) return setStatus("Chơi khách: điểm không được lưu.");
       const { error } = await supabase.from("scores").insert({ game_id: gameId, score });
