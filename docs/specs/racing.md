@@ -1,6 +1,6 @@
 # Đua xe vượt làn (Racing 3D)
 
-Status: draft Mockup: docs/design/racing.html
+Status: approved Mockup: docs/design/racing.html
 
 ## Problem and goal
 
@@ -164,7 +164,7 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: xe trượt sang là
 - **Supabase**: không đổi bảng hay RLS. Dùng bảng `scores` với `game_id = "racing"`.
 - **Manifest** (thêm vào cả hai file):
   - `manifest.local.json`: `{ "id": "racing", "name": "Đua xe vượt làn", "description": "Đổi làn vượt xe trên đường 3 làn, mỗi 100 điểm đổi góc nhìn.", "remote": "racing", "entry": "http://localhost:5176/remoteEntry.js" }`
-  - `manifest.json`: như trên, `entry` là `https://playground-racing.khanq-dev.workers.dev/remoteEntry.js` (Worker `playground-racing`, xem câu hỏi 2).
+  - `manifest.json`: như trên, `entry` là `https://playground-racing.khanq-dev.workers.dev/remoteEntry.js` (Worker `playground-racing`).
 - **localStorage**: `playground:racing:best`.
 
 ## Tech decisions
@@ -217,9 +217,7 @@ Ghi chú tương tác designer nên để `<!-- note: -->`: xe trượt sang là
 ## Quyết định đã chốt với Kam
 
 1. Góc Từ trên xuống nghiêng về trước 25 độ (không nhìn thẳng đứng), để thấy khoảng 30 m phía trước.
-
-## Câu hỏi mở
-
-1. **Tên game và tên Worker?** Đề xuất tên hiển thị "Đua xe vượt làn", mã `racing` (URL `/games/racing`, `game_id`), Worker `playground-racing`. Kam có thể đặt tên Worker khác như đã làm với `hunting-snake`.
-2. **Tốc độ và độ khó**: đề xuất tăng dần tới 200 điểm rồi giữ nguyên, sau đó độ khó chỉ đến từ việc đổi góc nhìn. Kam muốn tăng mãi thì nói để bỏ giới hạn.
-3. **Chuyển góc nhìn**: đề xuất mờ tối 0,5 s và game đứng yên trong lúc đó (không bị đâm lúc không nhìn thấy). Phương án khác là camera xoay/bay mượt sang góc mới khoảng 1 s, đẹp hơn nhưng dễ chóng mặt và khó điều khiển trong lúc xoay.
+2. Tên hiển thị "Đua xe vượt làn", mã `racing` (URL `/games/racing`, `game_id`), Worker `playground-racing`.
+3. Tốc độ tăng dần tới 200 điểm rồi giữ nguyên; sau đó độ khó chỉ đến từ việc đổi góc nhìn.
+4. Chuyển góc nhìn: mờ tối 0,5 s, game đứng yên trong lúc đó.
+5. Các đề xuất còn lại trong spec (khung 3:4, điều khiển theo màn hình, nút Sang trái/Sang phải trên cảm ứng, tối đa 3 xe, three.js không share) giữ nguyên.
