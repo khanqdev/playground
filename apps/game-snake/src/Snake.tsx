@@ -384,7 +384,8 @@ export function Snake({ ctx }: { ctx: GameContext }) {
           <Button
             key={dir}
             variant="secondary"
-            className={`size-12 ${cell}`}
+            // Nút nổi bằng bóng đổ đáy, khi nhấn thì lún xuống để người chơi thấy rõ nút vừa bấm
+            className={`size-12 touch-manipulation shadow-[0_4px_0_0_rgb(0_0_0/0.3)] transition-[translate,box-shadow,background-color] duration-75 select-none active:translate-y-1 active:bg-secondary/60 active:shadow-none ${cell}`}
             aria-label={label}
             onClick={() => turn(dir)}
           >
