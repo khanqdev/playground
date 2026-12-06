@@ -18,5 +18,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
       # Trên PR chỉ chạy cho các app/package bị ảnh hưởng; trên main chạy tất cả.
       - run: pnpm turbo run typecheck test build ${{ github.event_name == 'pull_request' && '--affected' || '' }}

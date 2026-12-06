@@ -1,2 +1,9 @@
 @import "tailwindcss";
 @import "@playground/ui/theme.css";
+
+/* Style base của shadcn/ui: chỉ đặt ở shell, game không có preflight nên không lặp lại. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}

@@ -25,7 +25,8 @@ export function Layout() {
       </header>
       {!supabase && (
         <p className="bg-amber-50 px-6 py-2 text-sm text-amber-800">
-          Chưa cấu hình Supabase (xem .env.example). Bạn vẫn chơi được ở chế độ khách, nhưng điểm không được lưu.
+          Chưa cấu hình Supabase (xem .env.example). Bạn vẫn chơi được ở chế độ khách, nhưng điểm
+          không được lưu.
         </p>
       )}
       <main className="mx-auto max-w-4xl p-6">

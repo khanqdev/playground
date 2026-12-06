@@ -5,4 +5,9 @@ import game from "./game";
 const bus = createEventBus();
 bus.on("score:submit", (e) => console.log("score:submit", e));
 bus.on("game:exit", () => console.log("game:exit"));
-game.mount(document.getElementById("root")!, { gameId: "tictactoe", user: null, supabase: null, bus });
+game.mount(document.getElementById("root")!, {
+  gameId: "tictactoe",
+  user: null,
+  supabase: null,
+  bus,
+});

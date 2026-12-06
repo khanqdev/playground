@@ -15,6 +15,7 @@ export interface EventBus {
 }
 
 export function createEventBus(): EventBus {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Map giữ handler của nhiều loại sự kiện; type đã được kiểm ở emit/on.
   const handlers = new Map<keyof GameEvents, Set<Handler<any>>>();
   return {
     emit(type, payload) {
