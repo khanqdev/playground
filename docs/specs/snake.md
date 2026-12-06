@@ -1,6 +1,6 @@
 # Rắn săn mồi (Snake)
 
-Status: draft Mockup: docs/design/snake.html
+Status: approved Mockup: docs/design/snake.html
 
 ## Problem and goal
 

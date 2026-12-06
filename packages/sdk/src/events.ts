@@ -4,6 +4,8 @@ export interface GameEvents {
   "score:submit": { gameId: string; score: number };
   /** Game muốn quay về danh sách game. */
   "game:exit": { gameId: string };
+  /** Game (người chơi khách) muốn đăng nhập. Shell mở trang đăng nhập rồi quay lại game. */
+  "auth:login": { gameId: string };
 }
 
 type Handler<T> = (payload: T) => void;

@@ -1,10 +1,14 @@
 import { Button } from "@playground/ui";
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { supabase } from "../lib/auth";
 
 export function Login() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Chỉ nhận đường dẫn nội bộ để tránh open redirect (https://... hoặc //host).
+  const next = params.get("next");
+  const target = next?.startsWith("/") && !next.startsWith("//") ? next : "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string>();
@@ -22,7 +26,7 @@ export function Login() {
         : await auth.signUp({ email, password });
     setBusy(false);
     if (error) return setMessage(error.message);
-    if (data.session) return navigate("/");
+    if (data.session) return navigate(target);
     setMessage("Đã gửi email xác nhận. Mở email rồi đăng nhập lại.");
   }
 
