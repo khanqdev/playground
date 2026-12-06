@@ -3,7 +3,10 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 export const supabase = createSupabase();
 
-const AuthContext = createContext<{ user: PlayerInfo | null; ready: boolean }>({ user: null, ready: false });
+const AuthContext = createContext<{ user: PlayerInfo | null; ready: boolean }>({
+  user: null,
+  ready: false,
+});
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PlayerInfo | null>(null);

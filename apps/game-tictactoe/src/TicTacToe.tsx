@@ -19,7 +19,13 @@ export function TicTacToe({ ctx }: { ctx: GameContext }) {
   }
 
   const status =
-    result === "X" ? "Bạn thắng! 🎉" : result === "O" ? "Máy thắng 🤖" : result === "draw" ? "Hoà" : "Lượt của bạn (X)";
+    result === "X"
+      ? "Bạn thắng! 🎉"
+      : result === "O"
+        ? "Máy thắng 🤖"
+        : result === "draw"
+          ? "Hoà"
+          : "Lượt của bạn (X)";
 
   return (
     <div className="mx-auto flex max-w-xs flex-col items-center gap-4 p-4 font-sans">

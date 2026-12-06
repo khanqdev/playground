@@ -2,7 +2,8 @@ import { loadRemote, registerRemotes } from "@module-federation/runtime";
 import type { GameManifestEntry, GameModule } from "@playground/sdk";
 
 const MANIFEST_URL =
-  import.meta.env.VITE_MANIFEST_URL ?? (import.meta.env.DEV ? "/manifest.local.json" : "/manifest.json");
+  import.meta.env.VITE_MANIFEST_URL ??
+  (import.meta.env.DEV ? "/manifest.local.json" : "/manifest.json");
 
 let manifest: Promise<GameManifestEntry[]> | undefined;
 
