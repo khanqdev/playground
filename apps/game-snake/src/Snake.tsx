@@ -248,7 +248,7 @@ export function Snake({ ctx }: { ctx: GameContext }) {
   const btnCls = "w-full sm:w-auto";
 
   return (
-    <div className="mx-auto flex w-full max-w-[482px] flex-col gap-3 font-sans">
+    <div className="mx-auto flex w-full max-w-120.5 flex-col gap-3 font-sans">
       <div className="flex h-11 items-center justify-between text-sm sm:h-9">
         <div className="flex gap-4">
           <p>
