@@ -364,7 +364,7 @@ export function Snake({ ctx }: { ctx: GameContext }) {
                     )}
                   </div>
                   {ended && (
-                    <Button variant="ghost" className="w-full" onClick={exit}>
+                    <Button variant="ghost" className={`${btnCls} sm:self-center`} onClick={exit}>
                       Thoát
                     </Button>
                   )}
