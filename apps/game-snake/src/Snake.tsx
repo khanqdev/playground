@@ -62,7 +62,8 @@ export function Snake({ ctx }: { ctx: GameContext }) {
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(readBest);
   const [newRecord, setNewRecord] = useState(false);
-  const [size, setSize] = useState(0);
+  // css: cạnh canvas (CSS px); px: cạnh bộ đệm vẽ (device px), luôn là bội số của GRID.
+  const [size, setSize] = useState({ css: 0, px: 0 });
   const statusRef = useRef<Status>("ready");
   const [initial] = useState(() => createGame(Math.random));
   const gameRef = useRef<GameState>(initial);
@@ -189,9 +190,13 @@ export function Snake({ ctx }: { ctx: GameContext }) {
   useEffect(draw, [draw, status, size]);
 
   useEffect(() => {
-    const ro = new ResizeObserver(([entry]) =>
-      setSize(Math.floor(Math.min(entry.contentRect.width, 480) / GRID) * GRID),
-    );
+    const ro = new ResizeObserver(([entry]) => {
+      const dpr = window.devicePixelRatio || 1;
+      // Trừ viền 1px mỗi bên; mỗi ô là số nguyên device px nên không bị nhoè khi dpr lẻ (1.25, 1.5...).
+      const inner = Math.min(entry.contentRect.width - 2, 480);
+      const cell = Math.max(1, Math.floor((inner * dpr) / GRID + 1e-6));
+      setSize({ css: (cell * GRID) / dpr, px: cell * GRID });
+    });
     ro.observe(wrapRef.current!);
     return () => ro.disconnect();
   }, []);
@@ -243,7 +248,7 @@ export function Snake({ ctx }: { ctx: GameContext }) {
   const btnCls = "w-full sm:w-auto";
 
   return (
-    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 font-sans">
+    <div className="mx-auto flex w-full max-w-[482px] flex-col gap-3 font-sans">
       <div className="flex h-11 items-center justify-between text-sm sm:h-9">
         <div className="flex gap-4">
           <p>
@@ -282,8 +287,8 @@ export function Snake({ ctx }: { ctx: GameContext }) {
 
       <div ref={wrapRef} className="w-full">
         <div
-          className="relative mx-auto aspect-square max-w-full touch-none overflow-hidden rounded-lg border"
-          style={{ width: size || undefined }}
+          className="relative mx-auto box-border max-w-full touch-none overflow-hidden rounded-lg border"
+          style={{ width: size.css ? size.css + 2 : undefined }}
           onPointerDown={(e) => (swipeRef.current = { x: e.clientX, y: e.clientY })}
           onPointerMove={onPointerMove}
           onPointerUp={() => (swipeRef.current = null)}
@@ -291,9 +296,10 @@ export function Snake({ ctx }: { ctx: GameContext }) {
         >
           <canvas
             ref={canvasRef}
-            width={size * (window.devicePixelRatio || 1)}
-            height={size * (window.devicePixelRatio || 1)}
-            className="size-full"
+            width={size.px}
+            height={size.px}
+            className="block"
+            style={{ width: size.css, height: size.css }}
             role="img"
             aria-label={`Bảng rắn ${GRID} x ${GRID}`}
           />

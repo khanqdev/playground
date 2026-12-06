@@ -6,9 +6,10 @@ import { supabase } from "../lib/auth";
 export function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  // Chỉ nhận đường dẫn nội bộ để tránh open redirect (https://... hoặc //host).
+  // Chỉ nhận đường dẫn nội bộ: một dấu / đầu, không theo sau bởi / hoặc dấu gạch chéo ngược
+  // (trình duyệt coi nó như /), và không chứa khoảng trắng (bị URL parser bỏ đi) để tránh open redirect.
   const next = params.get("next");
-  const target = next?.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const target = next && /^\/(?![/\\])[^\\\s]*$/.test(next) ? next : "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string>();
