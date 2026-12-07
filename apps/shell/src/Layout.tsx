@@ -5,7 +5,7 @@ import { supabase, useAuth } from "./lib/auth";
 export function Layout() {
   const { user } = useAuth();
   return (
-    <div className="min-h-screen font-sans text-slate-800">
+    <div className="min-h-dvh font-sans text-slate-800">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
         <Link to="/" className="text-lg font-bold text-brand-600">
           🎮 Playground
