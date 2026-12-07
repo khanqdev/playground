@@ -1,20 +1,22 @@
 import type { GameContext } from "@playground/sdk";
 import { Button } from "@playground/ui";
 import { useState } from "react";
-import { computerMove, emptyBoard, winner, type Board } from "./logic";
+import { computerMove, emptyBoard, oldestMark, place, winner, type Board } from "./logic";
 
 export function TicTacToe({ ctx }: { ctx: GameContext }) {
   const [board, setBoard] = useState<Board>(emptyBoard);
+  // Thứ tự các ô đã đặt, để biết dấu nào cũ nhất khi một bên đã có 3 dấu.
+  const [order, setOrder] = useState<number[]>([]);
   const result = winner(board);
+  const fading = result ? null : oldestMark(board, order, "X");
 
   function play(i: number) {
     if (board[i] || result) return;
-    let next = board.map((c, j) => (j === i ? "X" : c));
-    if (!winner(next)) {
-      const m = computerMove(next);
-      next = next.map((c, j) => (j === m ? "O" : c));
-    }
+    let [next, nextOrder] = place(board, order, i, "X");
+    if (!winner(next))
+      [next, nextOrder] = place(next, nextOrder, computerMove(next, nextOrder), "O");
     setBoard(next);
+    setOrder(nextOrder);
     if (winner(next) === "X") ctx.bus.emit("score:submit", { gameId: ctx.gameId, score: 1 });
   }
 
@@ -36,14 +38,21 @@ export function TicTacToe({ ctx }: { ctx: GameContext }) {
             key={i}
             aria-label={`Ô ${i + 1}`}
             onClick={() => play(i)}
-            className="size-20 rounded-xl bg-brand-50 text-4xl font-bold text-brand-700 hover:bg-indigo-100"
+            className={`size-20 rounded-xl bg-brand-50 text-4xl font-bold text-brand-700 hover:bg-indigo-100 ${i === fading ? "opacity-40" : ""}`}
           >
             {cell}
           </button>
         ))}
       </div>
       <div className="flex gap-2">
-        <Button onClick={() => setBoard(emptyBoard())}>Ván mới</Button>
+        <Button
+          onClick={() => {
+            setBoard(emptyBoard());
+            setOrder([]);
+          }}
+        >
+          Ván mới
+        </Button>
         <Button variant="ghost" onClick={() => ctx.bus.emit("game:exit", { gameId: ctx.gameId })}>
           Thoát
         </Button>

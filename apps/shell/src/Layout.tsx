@@ -12,7 +12,7 @@ export function Layout() {
         </Link>
         {user ? (
           <div className="flex items-center gap-3 text-sm">
-            <span>{user.email}</span>
+            <span title={user.email ?? undefined}>{user.email?.split("@")[0]}</span>
             <Button variant="ghost" onClick={() => supabase?.auth.signOut()}>
               Đăng xuất
             </Button>
