@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computerMove, emptyBoard, place, winner, type Board } from "./logic";
+import { computerMove, emptyBoard, oldestMark, place, winner, type Board } from "./logic";
 
 describe("winner", () => {
   it("nhận ra hàng thắng, hoà và chưa xong", () => {
@@ -49,5 +49,18 @@ describe("computerMove với giới hạn 3 dấu", () => {
     expect(winner(place(board, order, 2, "O")[0])).toBeNull();
     // X đặt ô 4 sẽ mất ô 3 nên không thắng; mối đe doạ thật là cột 2-5-8.
     expect(computerMove(board, order)).toBe(2);
+  });
+});
+
+describe("oldestMark", () => {
+  it("báo trước dấu cũ nhất của cả người và máy khi đã đủ 3 dấu", () => {
+    const board: Board = ["X", "O", null, "X", "O", null, "X", "O", null];
+    const order = [0, 4, 3, 1, 6, 7];
+    expect(oldestMark(board, order, "X")).toBe(0);
+    expect(oldestMark(board, order, "O")).toBe(4);
+    // Máy mới có 2 dấu thì chưa có ô nào sắp biến mất.
+    expect(
+      oldestMark(["X", "O", null, "X", "O", null, "X", null, null], [0, 4, 3, 1, 6], "O"),
+    ).toBeNull();
   });
 });

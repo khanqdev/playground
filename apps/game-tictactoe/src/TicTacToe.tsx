@@ -8,7 +8,10 @@ export function TicTacToe({ ctx }: { ctx: GameContext }) {
   // Thứ tự các ô đã đặt, để biết dấu nào cũ nhất khi một bên đã có 3 dấu.
   const [order, setOrder] = useState<number[]>([]);
   const result = winner(board);
-  const fading = result ? null : oldestMark(board, order, "X");
+  // Ô sắp biến mất của mỗi bên: X ở nước tiếp theo của bạn, O ở nước tiếp theo của máy.
+  const fading = result
+    ? []
+    : [oldestMark(board, order, "X"), oldestMark(board, order, "O")].filter((i) => i !== null);
 
   function play(i: number) {
     if (board[i] || result) return;
@@ -36,14 +39,19 @@ export function TicTacToe({ ctx }: { ctx: GameContext }) {
         {board.map((cell, i) => (
           <button
             key={i}
-            aria-label={`Ô ${i + 1}`}
+            aria-label={`Ô ${i + 1}${fading.includes(i) ? ", sắp biến mất" : ""}`}
             onClick={() => play(i)}
-            className={`size-20 rounded-xl bg-brand-50 text-4xl font-bold text-brand-700 hover:bg-indigo-100 ${i === fading ? "opacity-40" : ""}`}
+            className={`size-20 rounded-xl bg-brand-50 text-4xl font-bold text-brand-700 hover:bg-indigo-100 ${fading.includes(i) ? "animate-pulse opacity-40 outline-2 outline-dashed outline-brand-500" : ""}`}
           >
             {cell}
           </button>
         ))}
       </div>
+      {fading.length > 0 && (
+        <p className="text-center text-xs text-slate-500">
+          Ô mờ nhấp nháy: dấu cũ nhất sẽ biến mất khi bên đó đặt dấu tiếp theo.
+        </p>
+      )}
       <div className="flex gap-2">
         <Button
           onClick={() => {
