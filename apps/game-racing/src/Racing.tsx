@@ -1,4 +1,4 @@
-import type { GameContext } from "@playground/sdk";
+import { GAME_EVENTS, type GameContext } from "@playground/sdk";
 import { Button } from "@playground/ui";
 import { Badge } from "@playground/ui/components/badge";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -126,7 +126,7 @@ export function Racing({ ctx }: { ctx: GameContext }) {
       setBest(g.score);
       setNewRecord(true);
     }
-    if (g.score > 0) ctx.bus.emit("score:submit", { gameId: ctx.gameId, score: g.score });
+    if (g.score > 0) ctx.bus.emit(GAME_EVENTS.SCORE_SUBMIT, { gameId: ctx.gameId, score: g.score });
   }, [ctx, setStatus]);
 
   // Đổi góc: tối dần 250 ms, đổi camera, sáng lại 250 ms (logic tự đứng yên 0,5 s), rồi báo tên góc 1,5 s.
@@ -237,8 +237,8 @@ export function Racing({ ctx }: { ctx: GameContext }) {
     };
   }, [steerInput, begin, togglePause, setStatus]);
 
-  const exit = () => ctx.bus.emit("game:exit", { gameId: ctx.gameId });
-  const login = () => ctx.bus.emit("auth:login", { gameId: ctx.gameId });
+  const exit = () => ctx.bus.emit(GAME_EVENTS.GAME_EXIT, { gameId: ctx.gameId });
+  const login = () => ctx.bus.emit(GAME_EVENTS.AUTH_LOGIN, { gameId: ctx.gameId });
   const btnCls = "w-full sm:w-auto";
 
   if (status === "unsupported") {

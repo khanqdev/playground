@@ -6,7 +6,7 @@ import {
   type RoomState,
   type TimeControl,
 } from "@playground/chess-protocol";
-import type { GameContext } from "@playground/sdk";
+import { GAME_EVENTS, type GameContext } from "@playground/sdk";
 import { Button } from "@playground/ui";
 import {
   AlertDialog,
@@ -146,7 +146,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   );
 
   const exit = useCallback(() => {
-    if (aliveRef.current) ctx.bus.emit("game:exit", { gameId: ctx.gameId });
+    if (aliveRef.current) ctx.bus.emit(GAME_EVENTS.GAME_EXIT, { gameId: ctx.gameId });
   }, [ctx]);
 
   // ---------- Dẫn xuất từ trạng thái phòng ----------
@@ -287,7 +287,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
             !wasScored(id, s.game)
           ) {
             markScored(id, s.game);
-            ctx.bus.emit("score:submit", { gameId: ctx.gameId, score: 1 });
+            ctx.bus.emit(GAME_EVENTS.SCORE_SUBMIT, { gameId: ctx.gameId, score: 1 });
           }
           if (prev && prev.game !== s.game) {
             setSelected(null);
@@ -573,7 +573,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
         .share?.({ title: "Chess", text: "Vào chơi cờ vua với mình nhé!", url: inviteLink(roomId) })
         .catch(() => {});
   };
-  const login = () => ctx.bus.emit("auth:login", { gameId: ctx.gameId });
+  const login = () => ctx.bus.emit(GAME_EVENTS.AUTH_LOGIN, { gameId: ctx.gameId });
 
   const toggleView = () => {
     const next: ViewMode = view === "3d" ? "top" : "3d";
@@ -688,7 +688,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
       <div
         ref={stageRef}
         className={cn(
-          "relative w-full touch-none overflow-hidden rounded-lg border bg-gradient-to-b from-slate-200 to-slate-400 select-none",
+          "relative w-full touch-none overflow-hidden rounded-lg border bg-linear-to-b from-slate-200 to-slate-400 select-none",
           lobbyView ? "h-44" : "aspect-square",
           stageHidden && "hidden",
         )}
@@ -797,7 +797,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
         {inRoom && room?.status === "over" && result && open && (
           <FloatCard
             label="Kết quả ván"
-            className="top-auto bottom-2 -translate-y-0 bg-background/90 p-3 backdrop-blur-none"
+            className="top-auto bottom-2 translate-y-0 bg-background/90 p-3 backdrop-blur-none"
           >
             <h3 className="text-xl font-bold">{result.title}</h3>
             <p className="text-sm text-muted-foreground">{result.reason}</p>

@@ -1,4 +1,4 @@
-import { createEventBus } from "@playground/sdk";
+import { createEventBus, GAME_EVENTS } from "@playground/sdk";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { supabase, useAuth } from "../lib/auth";
@@ -19,11 +19,11 @@ export function Play() {
     let cancelled = false;
     let unmount: (() => void) | undefined;
 
-    bus.on("game:exit", () => navigate("/"));
-    bus.on("auth:login", ({ gameId }) =>
+    bus.on(GAME_EVENTS.GAME_EXIT, () => navigate("/"));
+    bus.on(GAME_EVENTS.AUTH_LOGIN, ({ gameId }) =>
       navigate("/login?next=" + encodeURIComponent("/games/" + gameId + window.location.search)),
     );
-    bus.on("score:submit", async ({ gameId, score }) => {
+    bus.on(GAME_EVENTS.SCORE_SUBMIT, async ({ gameId, score }) => {
       if (!supabase || !user) return setStatus("Chơi khách: điểm không được lưu.");
       const { error } = await supabase.from("scores").insert({ game_id: gameId, score });
       setStatus(error ? `Lỗi lưu điểm: ${error.message}` : `Đã lưu ${score} điểm.`);

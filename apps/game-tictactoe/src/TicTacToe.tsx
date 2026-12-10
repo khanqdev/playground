@@ -1,4 +1,4 @@
-import type { GameContext } from "@playground/sdk";
+import { GAME_EVENTS, type GameContext } from "@playground/sdk";
 import { Button } from "@playground/ui";
 import { useState } from "react";
 import { computerMove, emptyBoard, oldestMark, place, winner, type Board } from "./logic";
@@ -20,7 +20,8 @@ export function TicTacToe({ ctx }: { ctx: GameContext }) {
       [next, nextOrder] = place(next, nextOrder, computerMove(next, nextOrder), "O");
     setBoard(next);
     setOrder(nextOrder);
-    if (winner(next) === "X") ctx.bus.emit("score:submit", { gameId: ctx.gameId, score: 1 });
+    if (winner(next) === "X")
+      ctx.bus.emit(GAME_EVENTS.SCORE_SUBMIT, { gameId: ctx.gameId, score: 1 });
   }
 
   const status =
@@ -61,7 +62,10 @@ export function TicTacToe({ ctx }: { ctx: GameContext }) {
         >
           Ván mới
         </Button>
-        <Button variant="ghost" onClick={() => ctx.bus.emit("game:exit", { gameId: ctx.gameId })}>
+        <Button
+          variant="ghost"
+          onClick={() => ctx.bus.emit(GAME_EVENTS.GAME_EXIT, { gameId: ctx.gameId })}
+        >
           Thoát
         </Button>
       </div>

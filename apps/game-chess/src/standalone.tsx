@@ -1,12 +1,12 @@
 // Chạy game một mình (không cần shell) để phát triển nhanh: `pnpm --filter @playground/game-chess dev`.
 // Thêm `?as=ten@example.com` để giả lập người đã đăng nhập (kiểm tra score:submit); cần server cờ chạy ở :8787.
-import { createEventBus } from "@playground/sdk";
+import { createEventBus, GAME_EVENTS } from "@playground/sdk";
 import game from "./game";
 
 const bus = createEventBus();
-bus.on("score:submit", (e) => console.log("score:submit", e));
-bus.on("game:exit", (e) => console.log("game:exit", e));
-bus.on("auth:login", (e) => console.log("auth:login", e));
+bus.on(GAME_EVENTS.SCORE_SUBMIT, (e) => console.log(GAME_EVENTS.SCORE_SUBMIT, e));
+bus.on(GAME_EVENTS.GAME_EXIT, (e) => console.log(GAME_EVENTS.GAME_EXIT, e));
+bus.on(GAME_EVENTS.AUTH_LOGIN, (e) => console.log(GAME_EVENTS.AUTH_LOGIN, e));
 const as = new URLSearchParams(window.location.search).get("as");
 game.mount(document.getElementById("root")!, {
   gameId: "chess",

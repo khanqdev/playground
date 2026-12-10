@@ -1,11 +1,18 @@
 /** Các sự kiện game và shell trao đổi với nhau. Thêm sự kiện mới ở đây. */
+
+export const GAME_EVENTS = {
+  SCORE_SUBMIT: "score:submit",
+  GAME_EXIT: "game:exit",
+  AUTH_LOGIN: "auth:login",
+} as const;
+
 export interface GameEvents {
   /** Game báo điểm. Shell lưu vào Supabase nếu người chơi đã đăng nhập. */
-  "score:submit": { gameId: string; score: number };
+  [GAME_EVENTS.SCORE_SUBMIT]: { gameId: string; score: number };
   /** Game muốn quay về danh sách game. */
-  "game:exit": { gameId: string };
+  [GAME_EVENTS.GAME_EXIT]: { gameId: string };
   /** Game (người chơi khách) muốn đăng nhập. Shell mở trang đăng nhập rồi quay lại game. */
-  "auth:login": { gameId: string };
+  [GAME_EVENTS.AUTH_LOGIN]: { gameId: string };
 }
 
 type Handler<T> = (payload: T) => void;
