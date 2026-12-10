@@ -1,6 +1,6 @@
 # Chess: cờ vua 3D online
 
-Status: draft Mockup: docs/design/chess.html
+Status: approved Mockup: docs/design/chess.html
 
 ## Problem and goal
 
@@ -110,7 +110,17 @@ Game nằm trong card nội dung của shell (max-w-3xl, `p-4`). Cột duy nhấ
 17. **Mobile 360 px:** bàn cờ rộng hết khung, thanh người chơi gọn một hàng, danh sách nước đi thu thành một hàng cuộn ngang dưới hàng nút.
 18. **Focus bàn phím:** ô đang trỏ trên bàn cờ (viền `ring`) và ring cho mọi nút.
 
-**Bộ quân 3D:** quân dựng bằng hình học xoay (`LatheGeometry`) theo dáng Staunton giản lược; Mã là thân tròn + đầu ngựa đùn từ hình 2D (`ExtrudeGeometry`). Designer vẽ hình bóng (silhouette) 6 quân và chiều cao tương đối (Tốt 1, Xe 1,15, Mã 1,3, Tượng 1,45, Hậu 1,7, Vua 1,9; tính theo bề rộng ô = 1) để frontend lấy profile. Màu bàn cờ và quân (ô sáng, ô tối, viền bàn, quân trắng, quân đen, màu chọn, chấm nước đi, nước vừa đi, ô bị chiếu) designer chọn và ghi mã hex trong mockup; frontend đặt thành hằng số trong `scene.ts`.
+**Bộ quân 3D (Kam chọn: chỉ hình học, dựng tỉ mỉ):** nguồn chuẩn là `docs/design/chess-pieces.html` (prototype three.js chạy được, ảnh trong `docs/design/chess-3d/`). Frontend chép phần "BỘ QUÂN" của file đó sang `pieces.ts` và giữ đúng các chi tiết:
+
+- Đế Staunton chung: chân rộng 0,70 ô, hai gờ tròn, eo lõm, lớp nỉ xanh đậm (`green-900`) mỏng dưới đáy.
+- Thân mỗi quân là `LatheGeometry` 32 đoạn quay từ profile nội suy mượt (`SplineCurve`), có cổ áo hai tầng dưới đầu quân.
+- Tốt: đầu cầu. Xe: tháp có 6 răng thành hình quạt (`ExtrudeGeometry`, bo cạnh), lòng tháp lõm. Tượng: mũ hình trứng có đường khắc chéo (ống mảnh màu tối nằm sát mặt mũ) và hạt tròn trên đỉnh. Hậu: vương miện loe với 8 viên bi trên vành và núm tròn. Vua: vương miện loe, mái vòm và chữ thập đùn có bo cạnh.
+- Mã: đế quay + đầu ngựa nhìn nghiêng đùn từ hình 2D (tai, trán, sống mũi, mõm, khe miệng, hàm, cổ), bo cạnh 5 bậc; bờm răng cưa dọc gáy mỏng hơn đầu; hai mắt và hai lỗ mũi màu tối.
+- Chiều cao (ô = 1): Tốt 0,79, Xe 0,99, Mã 1,27, Tượng 1,26, Hậu 1,55, Vua 1,81.
+- Vật liệu `MeshPhysicalMaterial` có lớp sơn bóng (`clearcoat` 0,6): trắng `stone-100` roughness 0,38, đen `zinc-800` roughness 0,3; chi tiết tối (mắt, khe) `stone-600` cho quân trắng. Ánh sáng môi trường dùng `RoomEnvironment` có sẵn của three (không tải file HDR).
+- Quân đen quay 180 độ để mặt trước (khe Tượng, mặt Mã) hướng về người cầm Đen.
+
+Màu bàn cờ và các dấu trên ô theo bảng màu trong mockup; frontend đặt thành hằng số trong `scene.ts`.
 
 Ghi chú tương tác (`<!-- note: -->`): quân trượt từ ô này sang ô kia 200 ms theo đường cong nhẹ (Mã nhảy cung cao hơn); quân bị ăn mờ dần 150 ms; quân chọn nâng lên 0,15 ô; camera xoay bằng kéo chuột/một ngón, zoom bằng lăn/chụm hai ngón; đổi chế độ nhìn trượt camera 400 ms; khi ván mới đổi màu, camera xoay 180 độ sang phía màu mới.
 
@@ -171,16 +181,16 @@ Gửi cả `state` mỗi lần (vài KB) thay vì delta: đơn giản, nối l�
 - **Server là nguồn sự thật:** mọi nước đi được chess.js ở server kiểm tra lại từ FEN đã lưu; client không bao giờ tự quyết kết quả ván. Giới hạn tin nhắn 2 KB, tối đa 20 tin/giây mỗi socket (quá thì đóng).
 - **Cảnh 3D:**
   - Bàn 8x8 là 64 ô (`InstancedMesh` một `BoxGeometry` mỏng, màu theo instance) + khung gỗ; chữ toạ độ vẽ lên `CanvasTexture` một lần.
-  - 6 geometry quân tạo một lần từ profile (`LatheGeometry` 24 đoạn); 2 material (trắng, đen) `MeshStandardMaterial`. 32 `Mesh` dùng chung geometry/material. Không file model, không giấy phép cần lo.
+  - Geometry các phần quân (thân, răng Xe, đầu và bờm Mã, mắt, khe Tượng, bi Hậu, chữ thập Vua, nỉ) tạo một lần theo prototype; mỗi phần x mỗi màu là một `InstancedMesh` (khoảng 30 draw call cho cả bộ quân thay vì 230 như prototype). Không file model, không giấy phép cần lo.
   - Đánh dấu ô (chọn, nước đi, vừa đi, chiếu) là một `InstancedMesh` mặt phẳng mỏng phía trên ô.
-  - Ánh sáng: `HemisphereLight` + một `DirectionalLight` có **shadow map 1024** (cảnh tĩnh, render theo nhu cầu nên chịu được; tắt bóng trên thiết bị `(pointer: coarse)` nếu fps < 50).
+  - Ánh sáng: `HemisphereLight` + một `DirectionalLight` có **shadow map 2048** (cảnh tĩnh, render theo nhu cầu nên chịu được; tắt bóng trên thiết bị `(pointer: coarse)` nếu fps < 50).
   - **Render theo nhu cầu**: chỉ gọi `render()` khi camera di chuyển, đang có tween, hoặc trạng thái đổi; không chạy rAF liên tục khi đứng yên (pin điện thoại).
   - Chọn ô bằng `Raycaster` trên mặt bàn (tính ô từ toạ độ giao), không raycast từng quân. Phân biệt bấm và kéo xoay: di chuyển > 6 px là xoay.
   - `OrbitControls`: giới hạn góc nghiêng 15°–80°, khoảng cách 8–18 ô, tắt pan; tâm luôn là giữa bàn. Chế độ "Nhìn từ trên" là góc 5°.
 - **Đồng bộ giờ:** client tính độ lệch `serverNow - Date.now()` từ mỗi `state`/`pong` (lấy trung vị 5 lần gần nhất). Đồng hồ hiển thị cập nhật 10 lần/giây bằng `setInterval` chỉ cập nhật text (không re-render cả cây).
 - **Nối lại:** khi socket đóng không chủ động: thử lại 1, 2, 4, 8, 10, 10... giây; sau 2 phút thì `error: offline`. `online`/`visibilitychange` trở lại thì thử ngay. Mỗi lần nối gửi `hello` với vé, nhận `state` đầy đủ, vẽ lại bàn cờ không tween.
 - **Shell:** `Play.tsx` sửa `auth:login` thành `navigate("/login?next=" + encodeURIComponent("/games/" + gameId + location.search))`. `Login.tsx` đã kiểm tra `next` là đường dẫn nội bộ; regex hiện tại cho phép `?`, `=`.
-- **Hiệu năng:** main thread. Ngân sách: 60 fps khi xoay bàn trên laptop phổ thông, >= 45 fps trên điện thoại tầm trung; không long task > 50 ms; < 80 draw call; < 60.000 tam giác. Tạo geometry quân khi mount < 30 ms.
+- **Hiệu năng:** main thread. Ngân sách: 60 fps khi xoay bàn trên laptop phổ thông, >= 45 fps trên điện thoại tầm trung; không long task > 50 ms; < 80 draw call; < 400.000 tam giác mỗi khung hình kể cả lượt vẽ bóng (prototype đủ 32 quân: khoảng 390.000). Nếu điện thoại dưới 45 fps: giảm Lathe xuống 20 đoạn và shadow map 1024. Tạo geometry quân khi mount < 30 ms.
 - **Dọn dẹp khi unmount (bắt buộc):** đóng WebSocket (mã 1000, không nối lại), huỷ mọi timer (nối lại, ping, đồng hồ, toast, alarm UI), gỡ listener (`keydown`, `pointer*`, `resize`/`ResizeObserver`, `online`, `visibilitychange`, `webglcontextlost`), `controls.dispose()`, dispose mọi geometry/material/texture, `renderer.dispose()` + `forceContextLoss()`. Không emit event sau unmount. (Giống tiêu chí của Đua xe.)
 - **Accessibility:** điều khiển hoàn toàn bằng bàn phím: mũi tên di chuyển ô trỏ trên bàn (theo hướng màn hình ở góc nhìn hiện tại), Enter/Space chọn quân và đi, Esc bỏ chọn. Canvas `role="application"` với `aria-label` nói ô đang trỏ và quân trên đó ("e2, Tốt trắng"). Vùng `aria-live="polite"` đọc nước đi của đối thủ bằng chữ ("Đen: Mã f6") và kết quả ván. Danh sách nước đi là `<ol>` thật.
 - **Tài liệu:** frontend cập nhật README (cổng 5177 và 8787, hai Worker mới, biến `VITE_CHESS_SERVER_URL`, cách chạy server dev) và CLAUDE.md (danh sách cổng, các package có test).
@@ -225,7 +235,4 @@ Gửi cả `state` mỗi lần (vài KB) thay vì delta: đơn giản, nối l�
 4. **Lặp lại 3 lần và luật 50 nước** tự động hòa.
 5. **Đi quân:** bấm chọn rồi bấm ô đích; kéo thả để sau.
 6. **Tên:** tên hiển thị "Chess", mã `chess` (URL `/games/chess`, `game_id`), Worker game `playground-chess`, Worker server `playground-chess-server`, cổng 5177 và 8787.
-
-## Câu hỏi mở
-
-1. **Bộ quân:** tự dựng bằng hình học (LatheGeometry, Mã có đầu ExtrudeGeometry), không dùng file model `.glb`. Bản dựng thử: `docs/design/chess-pieces.html` (mở bằng trình duyệt, kéo để xoay). Profile trong file đó là điểm khởi đầu cho `pieces.ts`. Đang chờ Kam xem ảnh và đồng ý.
+7. **Bộ quân:** chỉ dùng hình học, không file model; dựng tỉ mỉ theo `docs/design/chess-pieces.html`.
