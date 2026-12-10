@@ -1,4 +1,4 @@
-# Cờ vua 3D online (Chess 3D)
+# Chess: cờ vua 3D online
 
 Status: draft Mockup: docs/design/chess.html
 
@@ -90,7 +90,7 @@ flowchart TD
 
 Game nằm trong card nội dung của shell (max-w-3xl, `p-4`). Cột duy nhất, rộng tối đa 560 px, căn giữa. Breakpoint: mobile < 640 px. Designer vẽ ở 360 px và khoảng 768 px. Bàn cờ 3D trong mockup minh hoạ bằng CSS/SVG phối cảnh (không cần đúng), đủ thấy bố cục, màu, tương quan kích thước quân.
 
-1. **HUD** (một hàng trên cùng): trái là tên game "Cờ vua 3D" và Badge mã phòng (khi đã có phòng) kèm chấm trạng thái kết nối (xanh: đã kết nối, vàng: đang nối lại, đỏ: mất kết nối). Phải là icon "Đặt lại góc nhìn", icon "Nhìn từ trên / 3D" và icon Thoát (`Button variant="ghost" size="icon"`, `aria-label`, `title`, >= 44 x 44 px trên mobile).
+1. **HUD** (một hàng trên cùng): trái là tên game "Chess" và Badge mã phòng (khi đã có phòng) kèm chấm trạng thái kết nối (xanh: đã kết nối, vàng: đang nối lại, đỏ: mất kết nối). Phải là icon "Đặt lại góc nhìn", icon "Nhìn từ trên / 3D" và icon Thoát (`Button variant="ghost" size="icon"`, `aria-label`, `title`, >= 44 x 44 px trên mobile).
 2. **Sảnh** (`lobby`): khối "Tạo phòng" (chọn thời gian bằng 4 ô dạng toggle: 3+2, 5+0, 10+0, 15+10; chọn màu bằng 3 ô: Trắng, Ngẫu nhiên, Đen; nút "Tạo phòng" default) và khối "Vào phòng" (ô nhập mã 6 ký tự, chữ in hoa, nút "Vào" outline, `disabled` khi chưa đủ 6 ký tự). Phía trên có bàn cờ 3D nhỏ xoay chậm làm nền trang trí (tuỳ designer). Biến thể khách có Supabase: thêm dòng "Đăng nhập để lưu số ván thắng" + nút "Đăng nhập" outline.
 3. **Đang tạo phòng** (`creating`): nút "Tạo phòng" ở trạng thái loading (spinner, `disabled`).
 4. **Phòng chờ** (`waiting`): bàn cờ 3D thế khởi đầu (mờ nhẹ, không bấm được); thẻ nổi giữa: "Đang chờ đối thủ...", mã phòng chữ lớn cách chữ, ô link chỉ đọc + nút "Sao chép link" (đổi thành "Đã sao chép" 2 s), nút "Chia sẻ" (chỉ khi có `navigator.share`), dòng "10+0 · Bạn cầm Trắng", nút "Huỷ phòng" ghost (về Sảnh). Biến thể khách có nút Đăng nhập.
@@ -122,7 +122,7 @@ Không cần vẽ: loading/lỗi tải game (shell lo), trang đăng nhập.
 - **Event có sẵn**, không thêm event mới: `score:submit` (thắng, score 1, một lần mỗi ván), `game:exit`, `auth:login`.
 - **Supabase**: không đổi bảng hay RLS. Bảng `scores`, `game_id = "chess"`.
 - **localStorage**: `playground:chess:seat:<roomId>` (vé ghế), `playground:chess:prefs` (thời gian và màu chọn lần trước, chế độ nhìn). Không dùng được `localStorage` thì vẫn chơi được; chỉ mất khả năng nối lại sau khi tải lại trang.
-- **Manifest** (cả hai file): `{ "id": "chess", "name": "Cờ vua 3D", "description": "Mời bạn bè chơi cờ vua online trên bàn cờ 3D.", "remote": "chess", "entry": "http://localhost:5177/remoteEntry.js" }`; bản prod `entry` là `https://playground-chess.khanq-dev.workers.dev/remoteEntry.js`.
+- **Manifest** (cả hai file): `{ "id": "chess", "name": "Chess", "description": "Mời bạn bè chơi cờ vua online trên bàn cờ 3D.", "remote": "chess", "entry": "http://localhost:5177/remoteEntry.js" }`; bản prod `entry` là `https://playground-chess.khanq-dev.workers.dev/remoteEntry.js`.
 - **Biến môi trường** của game: `VITE_CHESS_SERVER_URL` (thêm vào `turbo.json` `globalEnv`). Dev mặc định `http://localhost:8787`; prod `https://playground-chess-server.khanq-dev.workers.dev`. WebSocket dùng cùng host với `ws(s)://`.
 
 **API của `apps/chess-server`** (kiểu nằm trong `packages/chess-protocol`):
@@ -187,7 +187,7 @@ Gửi cả `state` mỗi lần (vài KB) thay vì delta: đơn giản, nối l�
 
 ## Acceptance criteria
 
-1. `pnpm dev` chạy thêm game chess :5177 và server :8787; trang chủ có "Cờ vua 3D", mở được `/games/chess`. Code shell chỉ đổi dòng `auth:login` trong `Play.tsx`.
+1. `pnpm dev` chạy thêm game chess :5177 và server :8787; trang chủ có "Chess", mở được `/games/chess`. Code shell chỉ đổi dòng `auth:login` trong `Play.tsx`.
 2. Mở `/games/chess` không có `?room=`: hiện Sảnh, mặc định 10+0 và Ngẫu nhiên (hoặc lựa chọn lần trước).
 3. Tạo phòng: trong < 2 s hiện Phòng chờ với mã 6 ký tự đúng bảng chữ, URL thành `/games/chess?room=<mã>`, "Sao chép link" chép đúng URL đầy đủ.
 4. Mở link ở trình duyệt thứ hai (cửa sổ ẩn danh): vào ván ngay, mỗi bên thấy đúng màu của mình ở phía gần mình, Trắng đi trước. Màu "Ngẫu nhiên" ra cả hai màu qua nhiều lần tạo.
@@ -217,12 +217,15 @@ Gửi cả `state` mỗi lần (vài KB) thay vì delta: đơn giản, nối l�
 28. Test: `room-logic.test.ts` (áp nước hợp lệ/không hợp lệ, sai lượt, `ply` cũ, đồng hồ và increment, hết giờ, hết giờ khi đối thủ không đủ quân, huỷ 60 s, xin hòa và tự huỷ lời mời, đầu hàng, ván mới đổi màu, cấp ghế và vé sai) và `clock.test.ts` phía game (độ lệch giờ, định dạng hiển thị).
 29. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` đều qua.
 
-## Câu hỏi mở (đề xuất của Tech Lead, Kam xác nhận)
+## Quyết định đã chốt với Kam
 
-1. **Bộ quân:** tự dựng bằng hình học xoay (Lathe), không dùng file model `.glb`. _Đề xuất: đồng ý_, nhẹ, không lo giấy phép; sau này thay model đẹp hơn là việc riêng.
-2. **Điểm:** thắng = 1 điểm vào bảng `scores` hiện có. _Đề xuất: đồng ý_, không đổi schema. Phương án khác: không gửi điểm.
-3. **Khách chơi online:** cho phép, vì vé ghế không cần tài khoản. _Đề xuất: đồng ý_.
-4. **Thời gian:** 3+2, 5+0, 10+0, 15+10, không có "không giới hạn" (tránh ván treo vô hạn khi một bên bỏ đi). _Đề xuất: đồng ý_.
-5. **Lặp lại 3 lần và luật 50 nước** tự động hòa thay vì để người chơi yêu cầu. _Đề xuất: đồng ý_ cho đơn giản.
-6. **Đi quân:** chỉ bấm chọn rồi bấm ô đích ở MVP, kéo thả để sau. _Đề xuất: đồng ý_.
-7. **Tên và mã:** "Cờ vua 3D", mã `chess`, Worker game `playground-chess`, Worker server `playground-chess-server`, cổng 5177 và 8787.
+1. **Điểm:** thắng 1 ván = 1 điểm vào bảng `scores` hiện có; hòa, thua, huỷ không có điểm.
+2. **Khách chơi online:** được, không cần đăng nhập (vé ghế lưu ở `localStorage`).
+3. **Thời gian:** 3+2, 5+0, 10+0, 15+10; không có "không giới hạn".
+4. **Lặp lại 3 lần và luật 50 nước** tự động hòa.
+5. **Đi quân:** bấm chọn rồi bấm ô đích; kéo thả để sau.
+6. **Tên:** tên hiển thị "Chess", mã `chess` (URL `/games/chess`, `game_id`), Worker game `playground-chess`, Worker server `playground-chess-server`, cổng 5177 và 8787.
+
+## Câu hỏi mở
+
+1. **Bộ quân:** tự dựng bằng hình học (LatheGeometry, Mã có đầu ExtrudeGeometry), không dùng file model `.glb`. Bản dựng thử: `docs/design/chess-pieces.html` (mở bằng trình duyệt, kéo để xoay). Profile trong file đó là điểm khởi đầu cho `pieces.ts`. Đang chờ Kam xem ảnh và đồng ý.

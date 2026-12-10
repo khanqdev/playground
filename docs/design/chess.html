@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Cờ vua 3D online - mockup</title>
+    <title>Chess (cờ vua 3D online) - mockup</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
       :root {
@@ -360,7 +360,7 @@
     -->
     <main class="mx-auto flex max-w-5xl flex-col gap-12">
       <header>
-        <h1 class="text-2xl font-bold">Cờ vua 3D online: mockup</h1>
+        <h1 class="text-2xl font-bold">Chess (cờ vua 3D online): mockup</h1>
         <p class="mt-1 max-w-prose text-sm text-muted-foreground">
           Một cột, rộng tối đa 560 px, nằm trong card của shell. Từ trên xuống: HUD, thanh đối thủ,
           bàn cờ 3D vuông, thanh của mình, hàng nút, danh sách nước đi. Đồng hồ bên đang đến lượt tô
@@ -399,7 +399,7 @@
             <span class="tag">Tablet/Desktop · đã đăng nhập</span>
             <div class="inner">
               <div class="flex items-center justify-between">
-                <span class="font-semibold">Cờ vua 3D</span>
+                <span class="font-semibold">Chess</span>
                 <!-- ui: Button variant=ghost size=icon -->
                 <button class="btn-icon" aria-label="Thoát" title="Thoát">
                   <svg class="size-5"><use href="#ic-exit" /></svg>
@@ -481,7 +481,7 @@
             <span class="tag">Mobile 360 · khách · đang tạo phòng</span>
             <div class="inner">
               <div class="flex items-center justify-between">
-                <span class="font-semibold">Cờ vua 3D</span>
+                <span class="font-semibold">Chess</span>
                 <button class="btn-icon" aria-label="Thoát" title="Thoát">
                   <svg class="size-5"><use href="#ic-exit" /></svg>
                 </button>
@@ -543,7 +543,7 @@
             <div class="inner">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="font-semibold">Cờ vua 3D</span>
+                  <span class="font-semibold">Chess</span>
                   <!-- ui: Badge variant=secondary; chấm xanh = đã kết nối -->
                   <span class="badge font-mono"
                     ><span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span
@@ -674,7 +674,7 @@
             <div class="inner">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="font-semibold">Cờ vua 3D</span>
+                  <span class="font-semibold">Chess</span>
                   <span class="badge font-mono"
                     ><span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span
                     >K7P2QX</span
@@ -1311,8 +1311,9 @@
         <p class="mb-4 max-w-prose text-sm text-muted-foreground">
           Mỗi quân là một profile quay quanh trục (LatheGeometry, 24 đoạn). Mã: đế quay + đầu ngựa
           đùn từ hình 2D (ExtrudeGeometry, dày 0,35 ô), quay mặt về phía đối thủ. Chiều cao tính
-          theo bề rộng ô = 1; đế rộng 0,64 ô. Path SVG trong <code>&lt;symbol id="p-*"&gt;</code> là
-          profile tham khảo (viewBox 100 x 190).
+          theo bề rộng ô = 1; đế rộng 0,64 ô. Bản dựng thật bằng three.js để so:
+          <a class="text-primary underline" href="chess-pieces.html">chess-pieces.html</a>. Path SVG
+          trong <code>&lt;symbol id="p-*"&gt;</code> là profile tham khảo (viewBox 100 x 190).
         </p>
         <div class="overflow-x-auto rounded-xl border bg-white p-4">
           <div
