@@ -9,7 +9,10 @@ apps/
   game-tictactoe/   # Game mẫu, expose "./game" với mount/unmount
   game-snake/       # Rắn săn mồi (Canvas 2D, cổng 5175)
   game-racing/      # Đua xe vượt làn (3D bằng three.js, cổng 5176)
+  game-chess/       # Chess: cờ vua 3D online 2 người (three.js, cổng 5177)
+  chess-server/     # Backend của Chess: Cloudflare Worker + Durable Object, WebSocket (cổng 8787)
 packages/
+  chess-protocol/   # Kiểu tin nhắn WebSocket dùng chung giữa game-chess và chess-server
   sdk/              # Type GameContext/GameModule, event bus, tạo client Supabase
   ui/               # Token Tailwind + component shadcn/ui dùng chung
 supabase/schema.sql # Bảng scores có Row Level Security
@@ -31,8 +34,9 @@ pnpm dev
 - Tic-tac-toe chạy riêng: http://localhost:5174
 - Rắn săn mồi chạy riêng: http://localhost:5175
 - Đua xe vượt làn chạy riêng: http://localhost:5176
+- Chess chạy riêng: http://localhost:5177, server cờ (Worker, `wrangler dev`): http://localhost:8787
 
-Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174`, `localhost:5175` và `localhost:5176`).
+Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174`, `localhost:5175`, `localhost:5176` và `localhost:5177`).
 Không có `.env` thì vẫn chơi được ở chế độ khách, chỉ là không đăng nhập và không lưu điểm.
 
 Các lệnh khác: `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format` (Prettier).
@@ -85,9 +89,13 @@ Mỗi app là một Worker riêng chỉ phục vụ file tĩnh (Workers static a
 | -------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
 | `hunting-snake`                              | `pnpm turbo run build --filter=@playground/game-snake`     | `npx wrangler deploy -c apps/game-snake/wrangler.jsonc`     |
 | `playground-racing`                          | `pnpm turbo run build --filter=@playground/game-racing`    | `npx wrangler deploy -c apps/game-racing/wrangler.jsonc`    |
+| `playground-chess`                           | `pnpm turbo run build --filter=@playground/game-chess`     | `npx wrangler deploy -c apps/game-chess/wrangler.jsonc`     |
+| `playground-chess-server`                    | (để trống, wrangler tự đóng gói)                           | `npx wrangler deploy -c apps/chess-server/wrangler.jsonc`   |
 | `playground-tictactoe`                       | `pnpm turbo run build --filter=@playground/game-tictactoe` | `npx wrangler deploy -c apps/game-tictactoe/wrangler.jsonc` |
 | `playground-shell`                           | `pnpm turbo run build --filter=@playground/shell`          | `npx wrangler deploy -c apps/shell/wrangler.jsonc`          |
 
+- `playground-chess-server` là Worker có code thật (Durable Object, SQLite) chứ không chỉ file tĩnh. Deploy lần đầu tạo luôn class `ChessRoom` qua migration trong `wrangler.jsonc`. Biến `ALLOWED_ORIGINS` trong `wrangler.jsonc` là các origin của shell được gọi API và mở WebSocket; đổi subdomain shell thì sửa ở đó.
+- Game Chess đọc địa chỉ server từ `VITE_CHESS_SERVER_URL` lúc build (mặc định dev `http://localhost:8787`, prod `https://playground-chess-server.khanq-dev.workers.dev`). Chạy server ở máy: `pnpm --filter @playground/chess-server dev` (đã nằm trong `pnpm dev`).
 - Để **Root directory** trống (gốc repo) để pnpm cài cả workspace. Thêm build variable `NODE_VERSION=22`.
 - Worker shell cần thêm build variables `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` (Vite nhúng lúc build, nên đặt ở **Build variables**, không phải runtime).
 - Tên project trên dashboard phải trùng `name` trong `wrangler.jsonc`.

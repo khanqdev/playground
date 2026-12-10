@@ -1,0 +1,5 @@
+/* Không dùng preflight để không reset CSS của shell khi game được nhúng. */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+@import "@playground/ui/theme.css";
+@source "./";

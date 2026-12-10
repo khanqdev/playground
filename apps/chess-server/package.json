@@ -1,0 +1,19 @@
+{
+  "name": "@playground/chess-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@playground/chess-protocol": "workspace:*",
+    "chess.js": "^1.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "vitest": "^5.1.2"
+  }
+}

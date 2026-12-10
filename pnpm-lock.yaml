@@ -36,6 +36,74 @@ importers:
         specifier: ^4.171.0
         version: 4.171.0(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)))
 
+  apps/chess-server:
+    dependencies:
+      '@playground/chess-protocol':
+        specifier: workspace:*
+        version: link:../../packages/chess-protocol
+      chess.js:
+        specifier: ^1.4.0
+        version: 1.4.0
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260101.0
+        version: 4.20260702.1
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0))
+
+  apps/game-chess:
+    dependencies:
+      '@playground/chess-protocol':
+        specifier: workspace:*
+        version: link:../../packages/chess-protocol
+      '@playground/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      '@playground/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      chess.js:
+        specifier: ^1.4.0
+        version: 1.4.0
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@module-federation/vite':
+        specifier: ^1.25.3
+        version: 1.25.3(typescript@5.9.3)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0))
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0))
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      '@vitejs/plugin-react':
+        specifier: ^6.3.1
+        version: 6.3.1(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0))
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(esbuild@0.28.2)(jiti@2.7.0)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0))
+
   apps/game-racing:
     dependencies:
       '@playground/sdk':
@@ -205,6 +273,8 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(esbuild@0.28.2)(jiti@2.7.0)
 
+  packages/chess-protocol: {}
+
   packages/sdk:
     dependencies:
       '@supabase/supabase-js':
@@ -369,6 +439,9 @@ packages:
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
+
+  '@cloudflare/workers-types@4.20260702.1':
+    resolution: {integrity: sha512-mOhf5TUEB1m2vPrxtqoIGfz0fUC9xyxRDx5gWHy5s+OCo6dcV+g7wI1R7gYCMFohhqF/2y2xeKVwMwCJjfn/WA==}
 
   '@cloudflare/workers-utils@0.61.0':
     resolution: {integrity: sha512-xJaWBTrLAn/umnvegxIrGemY8wUnKQecmHlPKOcvOHMiLrpKklipTK1XbOk2Qzivpx5yZsiDIjAv9uU8TTIJ6Q==}
@@ -2000,6 +2073,9 @@ packages:
     resolution: {integrity: sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
+  chess.js@1.4.0:
+    resolution: {integrity: sha512-BBJgrrtKQOzFLonR0l+k64A98NLemPwNsCskwb+29bRwobUa4iTm51E1kwGPbWXAcfdDa18nad6vpPPKPWarqw==}
+
   class-variance-authority@0.7.1:
     resolution: {integrity: sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg==}
 
@@ -3069,6 +3145,8 @@ snapshots:
 
   '@cloudflare/workerd-windows-64@1.20261201.1':
     optional: true
+
+  '@cloudflare/workers-types@4.20260702.1': {}
 
   '@cloudflare/workers-utils@0.61.0(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)))':
     dependencies:
@@ -4594,6 +4672,8 @@ snapshots:
   chai@6.3.0: {}
 
   chalk@5.3.0: {}
+
+  chess.js@1.4.0: {}
 
   class-variance-authority@0.7.1:
     dependencies:

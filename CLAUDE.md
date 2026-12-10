@@ -10,10 +10,10 @@ pnpm workspaces + Turborepo (Node 22+, `corepack enable`). Run from the repo roo
 
 ```bash
 pnpm install
-pnpm dev          # shell on :5173, tictactoe :5174, snake :5175, racing :5176 (strictPort)
+pnpm dev          # shell on :5173, tictactoe :5174, snake :5175, racing :5176, chess :5177, chess-server (wrangler dev) :8787 (strictPort)
 pnpm build
 pnpm typecheck    # tsc -p . in every package
-pnpm test         # vitest run (only packages/sdk, apps/game-tictactoe, apps/game-snake and apps/game-racing have tests)
+pnpm test         # vitest run (only packages/sdk, apps/game-tictactoe, apps/game-snake, apps/game-racing, apps/game-chess and apps/chess-server have tests)
 pnpm lint         # ESLint (flat config: eslint.config.mjs)
 pnpm format       # Prettier write; `pnpm format:check` to verify
 ```
@@ -33,6 +33,7 @@ CI (`.github/workflows/ci.yml`) runs `lint`, `format:check`, then `turbo run typ
 
 - `apps/shell` — host. Has **no static remotes**: `src/lib/games.ts` fetches a manifest at runtime (`VITE_MANIFEST_URL`, else `/manifest.local.json` in dev, `/manifest.json` in prod) and calls `registerRemotes()` from `@module-federation/runtime`, then `loadRemote("<remote>/game")`. Adding a game means editing the manifest, not shell code.
 - `apps/game-*` — each is a federation remote exposing `./game` (`src/game.tsx`), whose default export is a `GameModule` `{ mount(el, ctx), unmount(el) }`. Games may use any framework (not necessarily React) as long as they implement this contract. Games never import each other and never handle auth.
+- `apps/chess-server` + `packages/chess-protocol` — the only backend: Cloudflare Worker + Durable Object (one per room, WebSocket Hibernation) for the Chess game; `room-logic.ts` is pure and tested, `chess-protocol` holds the shared message types (raw TS). The `game-chess` remote talks to it directly over WebSocket (`VITE_CHESS_SERVER_URL`), not through the shell bus.
 - `packages/sdk` — the shared contract: `GameContext`, `GameModule`, `GameManifestEntry` types, the typed event bus (`events.ts`), and Supabase client creation. Exported as raw TS source (`exports: ./src/index.ts`), no build step. Federation `dts` is disabled everywhere because types come from here.
 - `packages/ui` — shared Tailwind v4 theme tokens (`theme.css`, shadcn/ui variables + `brand-*`) and shadcn/ui components (new-york), also raw TS. Import `@playground/ui/components/<name>`; add new ones with `pnpm dlx shadcn@latest add <name>` run inside `packages/ui` (`components.json` lives there). Base styles (`border-border`) are only in the shell's CSS so games don't override it.
 
