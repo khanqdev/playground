@@ -628,7 +628,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-2.5">
+    <div className="flex w-full flex-col gap-2.5">
       {/* HUD */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

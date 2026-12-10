@@ -440,7 +440,7 @@ export interface Mats {
 export function createMaterials(): Mats {
   const lac = { clearcoat: 0.6, clearcoatRoughness: 0.25 };
   return {
-    w: new THREE.MeshPhysicalMaterial({ color: 0xf5f5f4, roughness: 0.38, ...lac }), // stone-100
+    w: new THREE.MeshPhysicalMaterial({ color: 0xb4bac2, roughness: 0.32, metalness: 0.3, ...lac }), // xám bạc, tương phản với ô sáng
     b: new THREE.MeshPhysicalMaterial({ color: 0x27272a, roughness: 0.3, ...lac }), // zinc-800
     wDetail: new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.5 }), // stone-600: mắt, khe
     bDetail: new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.5 }),
