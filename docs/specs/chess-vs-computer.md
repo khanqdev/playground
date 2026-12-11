@@ -1,6 +1,6 @@
 # Chess: chơi với máy
 
-Status: draft Mockup: docs/design/chess-vs-computer.html
+Status: approved Mockup: docs/design/chess-vs-computer.html
 
 ## Problem and goal
 
