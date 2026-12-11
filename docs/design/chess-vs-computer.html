@@ -1,0 +1,1614 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chess: chơi với máy - mockup</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      :root {
+        --radius: 0.625rem;
+        --background: oklch(1 0 0);
+        --foreground: oklch(0.145 0 0);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.145 0 0);
+        --popover: oklch(1 0 0);
+        --popover-foreground: oklch(0.145 0 0);
+        --primary: #4f46e5; /* brand-600 */
+        --primary-foreground: oklch(0.985 0 0);
+        --secondary: oklch(0.97 0 0);
+        --secondary-foreground: oklch(0.205 0 0);
+        --muted: oklch(0.97 0 0);
+        --muted-foreground: oklch(0.556 0 0);
+        --accent: oklch(0.97 0 0);
+        --accent-foreground: oklch(0.205 0 0);
+        --destructive: oklch(0.577 0.245 27.325);
+        --border: oklch(0.922 0 0);
+        --input: oklch(0.922 0 0);
+        --ring: #6366f1; /* brand-500 */
+      }
+      @theme {
+        --color-brand-50: #eef2ff;
+        --color-brand-500: #6366f1;
+        --color-brand-600: #4f46e5;
+        --color-brand-700: #4338ca;
+        --font-sans: "Inter", system-ui, sans-serif;
+      }
+      @theme inline {
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+      }
+      @layer base {
+        * {
+          border-color: var(--border);
+        }
+        body {
+          background: var(--muted);
+          color: var(--foreground);
+          font-family: var(--font-sans);
+        }
+      }
+      /*
+        Các @utility dưới đây giống hệt chess.html (chỉ để mockup đỡ lặp). Khi làm React dùng
+        <Button variant size>, <Badge>, RadioGroup... của @playground/ui, không tạo các class này.
+      */
+      @utility btn {
+        @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50;
+      }
+      @utility btn-default {
+        @apply btn h-9 bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90;
+      }
+      @utility btn-outline {
+        @apply btn h-9 border bg-background px-4 py-2 shadow-xs hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-ghost {
+        @apply btn h-9 px-4 py-2 hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-destructive-outline {
+        @apply btn h-9 border border-destructive/40 bg-background px-4 py-2 text-destructive shadow-xs hover:bg-destructive/10;
+      }
+      @utility btn-icon {
+        @apply btn size-11 hover:bg-accent hover:text-accent-foreground sm:size-9;
+      }
+      @utility frame-m {
+        @apply w-[360px] max-w-full shrink-0 rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility frame-w {
+        @apply w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility inner {
+        @apply mx-auto flex w-full max-w-[560px] flex-col gap-2.5;
+      }
+      @utility tag {
+        @apply mb-2 inline-block rounded-full bg-foreground px-2.5 py-0.5 text-xs font-medium text-background;
+      }
+      @utility badge {
+        @apply inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent bg-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground;
+      }
+      @utility stage {
+        @apply relative aspect-square w-full touch-none overflow-hidden rounded-lg border bg-gradient-to-b from-slate-200 to-slate-400 select-none;
+      }
+      @utility float-card {
+        @apply absolute top-1/2 left-1/2 z-10 flex w-[86%] max-w-80 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 rounded-xl border bg-background/95 p-4 text-center shadow-lg backdrop-blur;
+      }
+      @utility pbar {
+        @apply flex items-center gap-2 rounded-lg border px-2.5 py-1.5;
+      }
+      @utility toggle {
+        @apply flex h-11 flex-1 flex-col items-center justify-center rounded-md border bg-background text-sm font-medium hover:bg-accent sm:h-10;
+      }
+      @utility toggle-on {
+        @apply flex h-11 flex-1 flex-col items-center justify-center rounded-md border-2 border-primary bg-brand-50 text-sm font-semibold text-brand-700 sm:h-10;
+      }
+      /* Ô mức độ có dòng phụ: cao theo nội dung (2 dòng phụ ở 360 px) */
+      @utility toggle-lv {
+        @apply toggle h-auto! min-h-[3.5rem] px-1 py-1.5 text-center leading-tight;
+      }
+      @utility toggle-lv-on {
+        @apply toggle-on h-auto! min-h-[3.5rem] px-1 py-1.5 text-center leading-tight;
+      }
+      @utility input {
+        @apply h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm;
+      }
+      /* Ép hiện focus ring để review (bản thật chỉ hiện khi focus-visible) */
+      @utility focused {
+        @apply border-ring ring-[3px] ring-ring/50;
+      }
+
+      /* ----- Bàn cờ 3D minh hoạ bằng CSS 3D (bản thật là three.js), như chess.html ----- */
+      .board3d {
+        position: absolute;
+        inset: 0;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        perspective: 1100px;
+        perspective-origin: 50% 30%;
+      }
+      .frame3d {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform-style: preserve-3d;
+      }
+      .grid3d {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        transform-style: preserve-3d;
+      }
+      .sq {
+        position: relative;
+        transform-style: preserve-3d;
+      }
+      .pc {
+        position: absolute;
+        left: 50%;
+        bottom: 50%;
+        transform-origin: 50% 100%;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.25));
+      }
+    </style>
+  </head>
+  <body class="p-4 sm:p-8">
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="gw" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" class="[stop-color:var(--color-stone-300)]" />
+          <stop offset="0.45" class="[stop-color:var(--color-stone-50)]" />
+          <stop offset="1" class="[stop-color:var(--color-stone-400)]" />
+        </linearGradient>
+        <linearGradient id="gb" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" class="[stop-color:var(--color-zinc-900)]" />
+          <stop offset="0.45" class="[stop-color:var(--color-zinc-600)]" />
+          <stop offset="1" class="[stop-color:var(--color-zinc-950)]" />
+        </linearGradient>
+
+        <symbol id="p-p" viewBox="0 0 100 190">
+          <path
+            d="M18 190h64l-2-10q-10-4-14-10l-6-20q12-4 12-12l-14-2q10-12 10-24a18 18 0 1 0-36 0q0 12 10 24l-14 2q0 8 12 12l-6 20q-4 6-14 10z"
+          />
+        </symbol>
+        <symbol id="p-r" viewBox="0 0 100 190">
+          <path
+            d="M18 190h64l-2-10q-8-4-10-12l-4-58 8-6V75H64v11h-8V75H44v11h-8V75H26v29l8 6-4 58q-2 8-10 12z"
+          />
+        </symbol>
+        <symbol id="p-n" viewBox="0 0 100 190">
+          <path d="M18 190h64l-2-10q-8-4-10-12l-2-18q6-4 6-10H30q0 6 6 10l-4 18q-4 8-12 12z" />
+          <path
+            d="M34 140q2-22 14-36-8 2-18 8-8-2-8-10 12-18 22-30l2-12 8 10q16 4 20 26 4 24-4 44z"
+          />
+          <circle cx="42" cy="84" r="3" class="fill-zinc-400" />
+        </symbol>
+        <symbol id="p-b" viewBox="0 0 100 190">
+          <path
+            d="M18 190h64l-2-10q-10-4-14-12l-6-40q12-4 12-12l-12-2q12-16 8-32-4-14-16-24a6 6 0 1 0-4 0q-12 10-16 24-4 16 8 32l-12 2q0 8 12 12l-6 40q-4 8-14 12z"
+          />
+          <path d="M56 76 46 94" class="stroke-zinc-400" stroke-width="3" stroke-linecap="round" />
+        </symbol>
+        <symbol id="p-q" viewBox="0 0 100 190">
+          <path
+            d="M18 190h64l-2-10q-10-4-14-14l-6-56q12-4 12-12l-10-2 14-46-12 14-4-26-8 22-2-30-2 30-8-22-4 26-12-14 14 46-10 2q0 8 12 12l-6 56q-4 10-14 14z"
+          />
+          <circle cx="24" cy="48" r="4.5" />
+          <circle cx="40" cy="36" r="4.5" />
+          <circle cx="50" cy="27" r="4.5" />
+          <circle cx="60" cy="36" r="4.5" />
+          <circle cx="76" cy="48" r="4.5" />
+        </symbol>
+        <symbol id="p-k" viewBox="0 0 100 190">
+          <path
+            d="M18 190h64l-2-10q-10-4-14-14l-6-56q12-4 12-12l-10-2q12-26 4-42H34q-8 16 4 42l-10 2q0 8 12 12l-6 56q-4 10-14 14z"
+          />
+          <rect x="32" y="46" width="36" height="9" rx="3" />
+          <path d="M46 4h8v10h10v8H54v24h-8V22H36v-8h10z" />
+        </symbol>
+
+        <!-- Icon cũ như chess.html -->
+        <symbol id="ic-exit" viewBox="0 0 24 24">
+          <path
+            d="M18 6 6 18M6 6l12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="ic-reset" viewBox="0 0 24 24">
+          <path
+            d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-top" viewBox="0 0 24 24">
+          <rect
+            x="4"
+            y="4"
+            width="16"
+            height="16"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+          <path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2" />
+        </symbol>
+        <symbol id="ic-flag" viewBox="0 0 24 24">
+          <path
+            d="M5 21V4h11l-2 4 2 4H5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-warn" viewBox="0 0 24 24">
+          <path
+            d="M12 4 2.5 20h19zM12 10v4M12 17v.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-spin" viewBox="0 0 24 24">
+          <path
+            d="M12 3a9 9 0 1 0 9 9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <!-- Icon mới (ui.tsx): cpu, bulb, undo -->
+        <symbol id="ic-cpu" viewBox="0 0 24 24">
+          <rect
+            x="6"
+            y="6"
+            width="12"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+          <rect x="10" y="10" width="4" height="4" fill="currentColor" />
+          <path
+            d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="ic-bulb" viewBox="0 0 24 24">
+          <path
+            d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-undo" viewBox="0 0 24 24">
+          <path
+            d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!--
+      Cách đọc: mỗi <section> là một mục trong docs/specs/chess-vs-computer.md, "Screens and states" (số trong ngoặc).
+      Chỉ vẽ phần KHÁC chế độ online; phần giống thì ghi "như chess.html" (docs/design/chess.html).
+      Bàn cờ là CSS 3D dựng bằng script cuối file từ chuỗi FEN, chỉ để minh hoạ. Bản thật là canvas three.js.
+      Cột 560 px trong card shell: vẽ ở 360 px (frame-m) và ~768 px (frame-w).
+    -->
+    <main class="mx-auto flex max-w-5xl flex-col gap-12">
+      <header>
+        <h1 class="text-2xl font-bold">Chess: chơi với máy: mockup</h1>
+        <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+          Cùng bàn cờ 3D, thanh người chơi, danh sách nước đi, thẻ nổi và hộp xác nhận như
+          chess.html. Khác biệt: hàng chọn chế độ ở Sảnh, tab Chơi với máy, thanh của máy (icon máy,
+          không đồng hồ), hàng ba nút Gợi ý / Đi lại / Đầu hàng, màu ô gợi ý
+          <span class="font-medium text-cyan-700">cyan</span> và thẻ lỗi máy.
+        </p>
+        <nav class="mt-3 flex flex-wrap gap-1.5 text-xs" aria-label="Mục lục">
+          <a class="badge hover:bg-accent" href="#s1">1. Sảnh, Chơi online</a>
+          <a class="badge hover:bg-accent" href="#s2">2. Sảnh, Chơi với máy</a>
+          <a class="badge hover:bg-accent" href="#s3">3. Ván đang dở</a>
+          <a class="badge hover:bg-accent" href="#s4">4. Lượt người chơi</a>
+          <a class="badge hover:bg-accent" href="#s5">5. Máy đang nghĩ</a>
+          <a class="badge hover:bg-accent" href="#s6">6. Gợi ý</a>
+          <a class="badge hover:bg-accent" href="#s7">7. Đi lại disabled</a>
+          <a class="badge hover:bg-accent" href="#s8">8. Phong cấp, đầu hàng</a>
+          <a class="badge hover:bg-accent" href="#s9">9. Kết thúc ván</a>
+          <a class="badge hover:bg-accent" href="#s10">10. Lỗi máy</a>
+          <a class="badge hover:bg-accent" href="#s11">11. Mobile 360</a>
+          <a class="badge hover:bg-accent" href="#s12">12. Focus</a>
+          <a class="badge hover:bg-accent" href="#s13">13. Màu dấu trên bàn</a>
+        </nav>
+      </header>
+
+      <!-- ============ 1. SẢNH, TAB ONLINE ============ -->
+      <section aria-labelledby="s1">
+        <h2 id="s1" class="mb-1 text-lg font-semibold">1. Sảnh, tab Chơi online (spec mục 1)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Nội dung bên dưới như chess.html mục 1 (Tạo phòng, Vào phòng bằng mã). Chỉ thêm hàng chọn
+          chế độ ở trên cùng, rộng hết cột, đặt dưới tiêu đề "Chess" và bàn cờ xoay chậm.
+        </p>
+        <!-- note: hàng chế độ là role="radiogroup" aria-label="Chế độ", mỗi ô role="radio"; mũi tên trái/phải đổi ô. Lựa chọn nhớ trong playground:chess:prefs. Đổi chế độ không tải lại, chỉ đổi khối bên dưới. -->
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-w max-w-[560px]">
+            <span class="tag">~768 · Chơi online</span>
+            <div class="inner">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Chess</span>
+                <!-- ui: Button variant=ghost size=icon -->
+                <button class="btn-icon" aria-label="Thoát" title="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+              <div class="stage aspect-auto h-44">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
+                  data-tilt="58"
+                  data-scale="0.42"
+                ></div>
+              </div>
+              <!-- ui: RadioGroup (có sẵn), kiểu ô toggle -->
+              <div class="flex gap-2" role="radiogroup" aria-label="Chế độ">
+                <button class="toggle-on" role="radio" aria-checked="true">Chơi online</button>
+                <button class="toggle" role="radio" aria-checked="false">Chơi với máy</button>
+              </div>
+              <div
+                class="rounded-lg border border-dashed p-3 text-center text-sm text-muted-foreground"
+              >
+                Khối Tạo phòng mới + Vào phòng bằng mã: như chess.html mục 1
+              </div>
+            </div>
+          </div>
+          <div class="frame-m">
+            <span class="tag">Mobile 360 · Chơi online</span>
+            <div class="inner">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Chess</span>
+                <button class="btn-icon" aria-label="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+              <div class="flex gap-2" role="radiogroup" aria-label="Chế độ">
+                <button class="toggle-on" role="radio" aria-checked="true">Chơi online</button>
+                <button class="toggle" role="radio" aria-checked="false">Chơi với máy</button>
+              </div>
+              <div
+                class="rounded-lg border border-dashed p-3 text-center text-sm text-muted-foreground"
+              >
+                Như chess.html mục 1 (mobile)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. SẢNH, TAB MÁY ============ -->
+      <section aria-labelledby="s2">
+        <h2 id="s2" class="mb-1 text-lg font-semibold">2. Sảnh, tab Chơi với máy (spec mục 2)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Mặc định Vừa + Ngẫu nhiên. Nút "Bắt đầu" là Button default, không có trạng thái chờ vì
+          không gọi mạng. Dòng chú thích điểm nằm ngay dưới nút. Trái: người đã đăng nhập, Khó đang
+          chọn. Phải (360): khách có Supabase, thêm LoginHint, tất cả mặc định.
+        </p>
+        <!-- note: ô mức độ và ô màu là role="radiogroup"/"radio". Bấm Bắt đầu vào ván ngay (< 500 ms), không spinner. -->
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-w max-w-[560px]">
+            <span class="tag">~768 · đã đăng nhập · chọn Khó + Đen</span>
+            <div class="inner">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Chess</span>
+                <button class="btn-icon" aria-label="Thoát" title="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+              <div class="stage aspect-auto h-44">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
+                  data-tilt="58"
+                  data-scale="0.42"
+                ></div>
+                <!-- note: bàn cờ trang trí, xoay chậm như Sảnh hiện tại, tắt khi prefers-reduced-motion. -->
+              </div>
+              <div class="flex gap-2" role="radiogroup" aria-label="Chế độ">
+                <button class="toggle" role="radio" aria-checked="false">Chơi online</button>
+                <button class="toggle-on" role="radio" aria-checked="true">Chơi với máy</button>
+              </div>
+              <div class="rounded-lg border p-3">
+                <h3 class="mb-2 font-semibold">Chơi với máy</h3>
+                <p class="mb-1 text-xs font-medium text-muted-foreground">Mức độ</p>
+                <div class="mb-3 flex gap-2" role="radiogroup" aria-label="Mức độ">
+                  <button class="toggle-lv" role="radio" aria-checked="false">
+                    Dễ<span class="text-[10px] font-normal text-muted-foreground"
+                      >Mới học, hay sơ hở</span
+                    >
+                  </button>
+                  <button class="toggle-lv" role="radio" aria-checked="false">
+                    Vừa<span class="text-[10px] font-normal text-muted-foreground"
+                      >Chơi chắc, ít sơ hở</span
+                    >
+                  </button>
+                  <button class="toggle-lv-on" role="radio" aria-checked="true">
+                    Khó<span class="text-[10px] font-normal">Tính sâu, khó thắng</span>
+                  </button>
+                </div>
+                <p class="mb-1 text-xs font-medium text-muted-foreground">Bạn cầm quân</p>
+                <div class="mb-3 flex gap-2" role="radiogroup" aria-label="Màu quân">
+                  <button class="toggle flex-row gap-1.5" role="radio" aria-checked="false">
+                    <svg class="h-6 w-3.5" viewBox="0 0 100 190">
+                      <use
+                        href="#p-k"
+                        fill="url(#gw)"
+                        class="stroke-stone-400"
+                        stroke-width="4"
+                      /></svg
+                    >Trắng
+                  </button>
+                  <button class="toggle flex-row gap-1.5" role="radio" aria-checked="false">
+                    🎲 Ngẫu nhiên
+                  </button>
+                  <button class="toggle-on flex-row gap-1.5" role="radio" aria-checked="true">
+                    <svg class="h-6 w-3.5" viewBox="0 0 100 190">
+                      <use href="#p-k" fill="url(#gb)" /></svg
+                    >Đen
+                  </button>
+                </div>
+                <!-- ui: Button (default) -->
+                <button class="btn-default w-full">Bắt đầu</button>
+                <p class="mt-2 text-xs text-muted-foreground">
+                  Chỉ thắng ở mức Khó, không đi lại và không dùng gợi ý mới được tính điểm.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame-m">
+            <span class="tag">Mobile 360 · khách · mặc định</span>
+            <div class="inner">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Chess</span>
+                <button class="btn-icon" aria-label="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+              <div class="flex gap-2" role="radiogroup" aria-label="Chế độ">
+                <button class="toggle" role="radio" aria-checked="false">Chơi online</button>
+                <button class="toggle-on" role="radio" aria-checked="true">Chơi với máy</button>
+              </div>
+              <div class="rounded-lg border p-3">
+                <h3 class="mb-2 font-semibold">Chơi với máy</h3>
+                <p class="mb-1 text-xs font-medium text-muted-foreground">Mức độ</p>
+                <div class="mb-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Mức độ">
+                  <button class="toggle-lv" role="radio" aria-checked="false">
+                    Dễ<span class="text-[10px] font-normal text-muted-foreground"
+                      >Mới học, hay sơ hở</span
+                    >
+                  </button>
+                  <button class="toggle-lv-on" role="radio" aria-checked="true">
+                    Vừa<span class="text-[10px] font-normal">Chơi chắc, ít sơ hở</span>
+                  </button>
+                  <button class="toggle-lv" role="radio" aria-checked="false">
+                    Khó<span class="text-[10px] font-normal text-muted-foreground"
+                      >Tính sâu, khó thắng</span
+                    >
+                  </button>
+                </div>
+                <p class="mb-1 text-xs font-medium text-muted-foreground">Bạn cầm quân</p>
+                <div class="mb-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Màu quân">
+                  <button class="toggle" role="radio" aria-checked="false">Trắng</button>
+                  <button class="toggle-on" role="radio" aria-checked="true">Ngẫu nhiên</button>
+                  <button class="toggle" role="radio" aria-checked="false">Đen</button>
+                </div>
+                <button class="btn-default h-11 w-full">Bắt đầu</button>
+                <p class="mt-2 text-xs text-muted-foreground">
+                  Chỉ thắng ở mức Khó, không đi lại và không dùng gợi ý mới được tính điểm.
+                </p>
+              </div>
+              <div class="flex flex-col gap-2 rounded-lg bg-muted p-3 text-sm">
+                <p class="text-muted-foreground">Đăng nhập để lưu số ván thắng.</p>
+                <!-- ui: Button variant=outline; LoginHint chỉ khi !ctx.user && ctx.supabase -->
+                <button class="btn-outline h-11 w-full">Đăng nhập</button>
+              </div>
+              <!-- note: không có Supabase (không .env) thì ẩn cả LoginHint; vẫn chơi bình thường. -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. VÁN ĐANG DỞ ============ -->
+      <section aria-labelledby="s3">
+        <h2 id="s3" class="mb-1 text-lg font-semibold">3. Sảnh, có ván dở (spec mục 3)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Thẻ "Ván đang dở" nằm trên form, nền <code>brand-50</code>, viền <code>primary</code> nhạt
+          để nổi hơn form. "Tiếp tục" là default, "Bỏ ván" là ghost, không xác nhận. Thumbnail bàn
+          cờ nhỏ không bắt buộc, không vẽ. Bấm "Bắt đầu" bên dưới sẽ thay ván dở.
+        </p>
+        <!-- note: Bỏ ván xoá khoá playground:chess:ai ngay, thẻ biến mất, form giữ nguyên. -->
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-w max-w-[560px]">
+            <span class="tag">~768 · có ván dở</span>
+            <div class="inner">
+              <div class="flex gap-2" role="radiogroup" aria-label="Chế độ">
+                <button class="toggle" role="radio" aria-checked="false">Chơi online</button>
+                <button class="toggle-on" role="radio" aria-checked="true">Chơi với máy</button>
+              </div>
+              <div
+                class="flex items-center gap-3 rounded-lg border border-primary/40 bg-brand-50 p-3"
+              >
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-semibold text-brand-700">Ván đang dở</h3>
+                  <p class="text-sm text-muted-foreground">Vừa · Bạn cầm Trắng · 12 nước</p>
+                </div>
+                <!-- ui: Button (default) -->
+                <button class="btn-default">Tiếp tục</button>
+                <!-- ui: Button variant=ghost -->
+                <button class="btn-ghost">Bỏ ván</button>
+              </div>
+              <div
+                class="rounded-lg border border-dashed p-3 text-center text-sm text-muted-foreground"
+              >
+                Form Chơi với máy: như mục 2
+              </div>
+            </div>
+          </div>
+          <div class="frame-m">
+            <span class="tag">Mobile 360 · có ván dở</span>
+            <div class="inner">
+              <div class="flex gap-2" role="radiogroup" aria-label="Chế độ">
+                <button class="toggle" role="radio" aria-checked="false">Chơi online</button>
+                <button class="toggle-on" role="radio" aria-checked="true">Chơi với máy</button>
+              </div>
+              <div class="flex flex-col gap-2 rounded-lg border border-primary/40 bg-brand-50 p-3">
+                <div>
+                  <h3 class="font-semibold text-brand-700">Ván đang dở</h3>
+                  <p class="text-sm text-muted-foreground">Vừa · Bạn cầm Trắng · 12 nước</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button class="btn-default h-11">Tiếp tục</button>
+                  <button class="btn-ghost h-11">Bỏ ván</button>
+                </div>
+              </div>
+              <div
+                class="rounded-lg border border-dashed p-3 text-center text-sm text-muted-foreground"
+              >
+                Form Chơi với máy: như mục 2
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. LƯỢT NGƯỜI CHƠI ============ -->
+      <section aria-labelledby="s4">
+        <h2 id="s4" class="mb-1 text-lg font-semibold">
+          4. Đang chơi, lượt người chơi: you-to-move (spec mục 4)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Khác online: Badge "Với máy · Vừa" thay mã phòng (không chấm kết nối), thanh máy có icon
+          máy và không đồng hồ, thanh mình không đồng hồ (viền <code>primary</code> nhạt báo đến
+          lượt), dòng "Đến lượt bạn" dưới bàn, hàng nút Gợi ý / Đi lại / Đầu hàng. Đang chọn Mã f3
+          như chess.html (chấm = đi được, vòng = ăn được, 2 ô vàng = nước vừa đi của máy).
+        </p>
+        <!-- note: quân trượt 200 ms; vùng aria-live đọc "Máy: Mã f6. Đến lượt bạn." Không có đồng hồ ở bất kỳ đâu trong chế độ này. -->
+        <div class="frame-w max-w-[560px]">
+          <span class="tag">~768 · lượt của bạn (Trắng)</span>
+          <div class="inner">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold">Chess</span>
+                <!-- ui: Badge variant=secondary -->
+                <span class="badge"
+                  ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Vừa</span
+                >
+              </div>
+              <div class="flex">
+                <button class="btn-icon" aria-label="Đặt lại góc nhìn" title="Đặt lại góc nhìn">
+                  <svg class="size-5"><use href="#ic-reset" /></svg>
+                </button>
+                <button class="btn-icon" aria-label="Nhìn từ trên" title="Nhìn từ trên">
+                  <svg class="size-5"><use href="#ic-top" /></svg>
+                </button>
+                <button class="btn-icon" aria-label="Thoát" title="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+            </div>
+            <!-- Thanh máy: chấm màu quân + icon máy + tên, không đồng hồ -->
+            <div class="pbar">
+              <span class="size-3 rounded-full bg-zinc-900" aria-hidden="true"></span>
+              <div class="min-w-0 flex-1">
+                <p class="flex items-center gap-1.5 truncate text-sm font-medium">
+                  <svg class="size-4 text-muted-foreground"><use href="#ic-cpu" /></svg>Máy · Vừa
+                </p>
+                <p class="flex h-4 items-center text-xs text-muted-foreground">Chưa ăn quân nào</p>
+              </div>
+            </div>
+            <div class="stage">
+              <div
+                class="board3d"
+                data-fen="r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R"
+                data-sel="f3"
+                data-moves="g1,d4,h4,g5"
+                data-caps="e5"
+                data-last="g8,f6"
+              ></div>
+            </div>
+            <p class="text-center text-xs font-medium text-primary">Đến lượt bạn</p>
+            <div class="pbar border-primary/40">
+              <span
+                class="size-3 rounded-full border border-stone-400 bg-stone-50"
+                aria-hidden="true"
+              ></span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium">Khách</p>
+                <p class="flex h-4 items-center text-xs text-muted-foreground">Chưa ăn quân nào</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <!-- ui: Button variant=outline -->
+              <button class="btn-outline" aria-label="Gợi ý một nước đi">
+                <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+              </button>
+              <button class="btn-outline" aria-label="Đi lại: bỏ nước vừa rồi của bạn và của máy">
+                <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+              </button>
+              <button class="btn-destructive-outline">
+                <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+              </button>
+            </div>
+            <div class="rounded-lg border">
+              <p class="border-b px-3 py-1.5 text-xs font-medium text-muted-foreground">Nước đi</p>
+              <ol
+                class="grid max-h-28 grid-cols-[2.25rem_1fr_1fr] overflow-y-auto px-1 py-1 font-mono text-sm"
+              >
+                <li class="contents">
+                  <span class="px-2 py-0.5 text-muted-foreground">1.</span
+                  ><span class="px-2 py-0.5">e4</span><span class="px-2 py-0.5">e5</span>
+                </li>
+                <li class="contents">
+                  <span class="px-2 py-0.5 text-muted-foreground">2.</span
+                  ><span class="px-2 py-0.5">Nf3</span><span class="px-2 py-0.5">Nc6</span>
+                </li>
+                <li class="contents">
+                  <span class="px-2 py-0.5 text-muted-foreground">3.</span
+                  ><span class="px-2 py-0.5">Bc4</span><span class="px-2 py-0.5">Bc5</span>
+                </li>
+                <li class="contents">
+                  <span class="px-2 py-0.5 text-muted-foreground">4.</span
+                  ><span class="px-2 py-0.5">c3</span
+                  ><span
+                    class="rounded bg-brand-50 px-2 py-0.5 font-semibold text-brand-700"
+                    aria-current="true"
+                    >Nf6</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5. MÁY ĐANG NGHĨ ============ -->
+      <section aria-labelledby="s5">
+        <h2 id="s5" class="mb-1 text-lg font-semibold">
+          5. Máy đang nghĩ: bot-thinking (spec mục 5)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Thanh máy nền <code>primary</code> như đồng hồ đang chạy ở online, spinner + "Đang
+          nghĩ...". Quân người chơi không chọn được (bàn không có dấu chọn). Gợi ý
+          <code>disabled</code>, Đi lại vẫn bấm được (huỷ máy, bỏ 1 nửa nước). Thanh mình trở lại
+          viền thường.
+        </p>
+        <!-- note: spinner là CSS (animate-spin), không làm rAF của canvas chạy liên tục. Nước của máy hiện không sớm hơn 600 ms kể từ lúc bạn đi, kể cả khi máy tính xong sớm. Vùng aria-live đọc "Máy đang nghĩ" một lần mỗi lượt. -->
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-w max-w-[560px]">
+            <span class="tag">~768 · máy đang nghĩ (mức Vừa)</span>
+            <div class="inner">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold">Chess</span>
+                  <span class="badge"
+                    ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Vừa</span
+                  >
+                </div>
+                <div class="flex">
+                  <button class="btn-icon" aria-label="Đặt lại góc nhìn">
+                    <svg class="size-5"><use href="#ic-reset" /></svg>
+                  </button>
+                  <button class="btn-icon" aria-label="Nhìn từ trên">
+                    <svg class="size-5"><use href="#ic-top" /></svg>
+                  </button>
+                  <button class="btn-icon" aria-label="Thoát">
+                    <svg class="size-5"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pbar border-primary bg-primary text-primary-foreground shadow-sm">
+                <span
+                  class="size-3 rounded-full bg-zinc-900 ring-1 ring-white/60"
+                  aria-hidden="true"
+                ></span>
+                <div class="min-w-0 flex-1">
+                  <p class="flex items-center gap-1.5 truncate text-sm font-medium">
+                    <svg class="size-4"><use href="#ic-cpu" /></svg>Máy · Vừa
+                  </p>
+                  <p class="flex h-4 items-center text-xs text-primary-foreground/80">
+                    Chưa ăn quân nào
+                  </p>
+                </div>
+                <p class="flex items-center gap-1.5 text-sm font-medium" role="status">
+                  <svg class="size-4 animate-spin motion-reduce:animate-none">
+                    <use href="#ic-spin" /></svg
+                  >Đang nghĩ...
+                </p>
+              </div>
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R"
+                  data-last="g1,f3"
+                ></div>
+              </div>
+              <p class="text-center text-xs text-muted-foreground">Máy đang nghĩ...</p>
+              <div class="pbar">
+                <span
+                  class="size-3 rounded-full border border-stone-400 bg-stone-50"
+                  aria-hidden="true"
+                ></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium">Khách</p>
+                  <p class="flex h-4 items-center text-xs text-muted-foreground">
+                    Chưa ăn quân nào
+                  </p>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline" disabled aria-label="Gợi ý một nước đi">
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline" aria-label="Đi lại: bỏ nước vừa đi của bạn">
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+              <p class="text-xs text-muted-foreground">
+                Danh sách nước đi: như mục 4, nước của bạn (Nf3) là nước mới nhất.
+              </p>
+            </div>
+          </div>
+
+          <div class="frame-m">
+            <span class="tag">Mobile 360 · máy đang nghĩ</span>
+            <div class="inner gap-2">
+              <div class="flex items-center justify-between">
+                <span class="badge"
+                  ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Vừa</span
+                >
+                <div class="flex">
+                  <button class="btn-icon" aria-label="Đặt lại góc nhìn">
+                    <svg class="size-5"><use href="#ic-reset" /></svg>
+                  </button>
+                  <button class="btn-icon" aria-label="Nhìn từ trên">
+                    <svg class="size-5"><use href="#ic-top" /></svg>
+                  </button>
+                  <button class="btn-icon" aria-label="Thoát">
+                    <svg class="size-5"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pbar border-primary bg-primary py-1 text-primary-foreground shadow-sm">
+                <span
+                  class="size-3 rounded-full bg-zinc-900 ring-1 ring-white/60"
+                  aria-hidden="true"
+                ></span>
+                <p class="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium">
+                  <svg class="size-4"><use href="#ic-cpu" /></svg>Máy · Vừa
+                </p>
+                <p class="flex items-center gap-1.5 text-sm font-medium" role="status">
+                  <svg class="size-4 animate-spin motion-reduce:animate-none">
+                    <use href="#ic-spin" /></svg
+                  >Đang nghĩ...
+                </p>
+              </div>
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R"
+                  data-last="g1,f3"
+                ></div>
+              </div>
+              <p class="text-center text-xs text-muted-foreground">Máy đang nghĩ...</p>
+              <div class="pbar py-1">
+                <span
+                  class="size-3 rounded-full border border-stone-400 bg-stone-50"
+                  aria-hidden="true"
+                ></span>
+                <p class="flex-1 truncate text-sm font-medium">Khách</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline h-11 px-2" disabled>
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 6. GỢI Ý ============ -->
+      <section aria-labelledby="s6">
+        <h2 id="s6" class="mb-1 text-lg font-semibold">
+          6. Gợi ý: loading và ô gợi ý (spec mục 6)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Nút Gợi ý loading: spinner, <code>disabled</code>, <code>aria-busy</code>. Sau đó tô 2 ô
+          màu <span class="font-medium text-cyan-700">cyan</span> (khác vàng = nước vừa đi, indigo =
+          ô chọn / chấm đi, đỏ = chiếu): ô đi viền đứt nét + nền nhạt, ô đến nền đậm + viền liền, cả
+          hai nhấp nháy chậm. Hai ô phân biệt được cả khi không thấy màu nhờ viền đứt và viền liền.
+          Vẽ ở góc 3D và Nhìn từ trên.
+        </p>
+        <!-- note: ô gợi ý nhấp nháy chậm (chu kỳ 2 s), tắt khi prefers-reduced-motion (chỉ giữ màu tĩnh). Gợi ý mất khi người chơi đi quân bất kỳ hoặc bấm Gợi ý lần nữa. Máy tìm gợi ý tối đa 800 ms. Vùng aria-live đọc "Gợi ý: Mã g1 f3". -->
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-m">
+            <span class="tag">Gợi ý đang tải</span>
+            <div class="inner gap-2">
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR"
+                  data-last="e7,e5"
+                ></div>
+              </div>
+              <p class="text-center text-xs font-medium text-primary">Đến lượt bạn</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline h-11 px-2" disabled aria-busy="true">
+                  <svg class="size-4 animate-spin motion-reduce:animate-none">
+                    <use href="#ic-spin" /></svg
+                  >Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="frame-m">
+            <span class="tag">Có gợi ý · góc 3D</span>
+            <div class="inner gap-2">
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR"
+                  data-last="e7,e5"
+                  data-hint="g1,f3"
+                ></div>
+              </div>
+              <p class="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+                Trình đọc màn hình: "Gợi ý: Mã g1 f3."
+              </p>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="frame-m">
+            <span class="tag">Có gợi ý · Nhìn từ trên (20°)</span>
+            <div class="inner gap-2">
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-tilt="20"
+                  data-scale="0.7"
+                  data-fen="rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR"
+                  data-last="e7,e5"
+                  data-hint="g1,f3"
+                ></div>
+              </div>
+              <p class="text-xs text-muted-foreground">
+                Gợi ý một nước ăn quân: ô đến vẫn có viền liền cyan, không lẫn với vòng ăn quân
+                indigo.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 7. ĐI LẠI DISABLED ============ -->
+      <section aria-labelledby="s7">
+        <h2 id="s7" class="mb-1 text-lg font-semibold">
+          7. Đi lại <code>disabled</code> khi cầm Đen, đầu ván (spec mục 7)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Chưa có nước nào của người chơi nên Đi lại bị vô hiệu, cả lúc máy đang đi nước đầu (trái)
+          lẫn sau khi máy đã đi e4 và tới lượt bạn (phải). Bàn xoay phía Đen. Đi lại sáng lên ngay
+          sau nước đi đầu tiên của bạn.
+        </p>
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-m">
+            <span class="tag">Cầm Đen · máy đi nước đầu</span>
+            <div class="inner gap-2">
+              <div class="flex items-center justify-between">
+                <span class="badge"
+                  ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Khó</span
+                >
+                <button class="btn-icon" aria-label="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+              <div class="pbar border-primary bg-primary py-1 text-primary-foreground shadow-sm">
+                <span
+                  class="size-3 rounded-full border border-stone-400 bg-stone-50"
+                  aria-hidden="true"
+                ></span>
+                <p class="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium">
+                  <svg class="size-4"><use href="#ic-cpu" /></svg>Máy · Khó
+                </p>
+                <p class="flex items-center gap-1.5 text-sm font-medium" role="status">
+                  <svg class="size-4 animate-spin motion-reduce:animate-none">
+                    <use href="#ic-spin" /></svg
+                  >Đang nghĩ...
+                </p>
+              </div>
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-flip="1"
+                  data-fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
+                ></div>
+              </div>
+              <p class="text-center text-xs text-muted-foreground">Máy đang nghĩ...</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline h-11 px-2" disabled>
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2" disabled>
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="frame-m">
+            <span class="tag">Cầm Đen · máy đã đi e4, tới lượt bạn</span>
+            <div class="inner gap-2">
+              <div class="flex items-center justify-between">
+                <span class="badge"
+                  ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Khó</span
+                >
+                <button class="btn-icon" aria-label="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+              <div class="pbar py-1">
+                <span
+                  class="size-3 rounded-full border border-stone-400 bg-stone-50"
+                  aria-hidden="true"
+                ></span>
+                <p class="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium">
+                  <svg class="size-4 text-muted-foreground"><use href="#ic-cpu" /></svg>Máy · Khó
+                </p>
+              </div>
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-flip="1"
+                  data-fen="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR"
+                  data-last="e2,e4"
+                ></div>
+              </div>
+              <p class="text-center text-xs font-medium text-primary">Đến lượt bạn</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2" disabled>
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+              <!-- note: nút disabled vẫn nên có title "Chưa có nước nào của bạn để đi lại" để giải thích; không bắt buộc. -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 8. PHONG CẤP, ĐẦU HÀNG ============ -->
+      <section aria-labelledby="s8">
+        <h2 id="s8" class="mb-1 text-lg font-semibold">
+          8. Phong cấp, xác nhận đầu hàng (spec mục 8)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Hộp phong cấp: như chess.html mục 4. Hộp xác nhận đầu hàng dùng lại AlertDialog, chỉ đổi
+          câu phụ vì đối thủ là máy. Không có hộp "Rời ván?": icon Thoát thoát ngay.
+        </p>
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-m">
+            <span class="tag">Xác nhận đầu hàng</span>
+            <!-- ui: new AlertDialog (shadcn) -->
+            <div
+              class="rounded-xl border bg-background p-4 shadow-lg"
+              role="alertdialog"
+              aria-labelledby="ad1"
+            >
+              <h3 id="ad1" class="font-semibold">Đầu hàng ván này?</h3>
+              <p class="mt-1 text-sm text-muted-foreground">Máy sẽ thắng ngay.</p>
+              <div class="mt-4 flex justify-end gap-2">
+                <button class="btn-outline">Huỷ</button>
+                <button class="btn h-9 bg-destructive px-4 text-white hover:bg-destructive/90">
+                  Đầu hàng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 9. KẾT THÚC VÁN ============ -->
+      <section aria-labelledby="s9">
+        <h2 id="s9" class="mb-1 text-lg font-semibold">9. Kết thúc ván: over (spec mục 9)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Thẻ nổi trên bàn như chess.html mục 7: biểu tượng, tiêu đề, lý do, dòng điểm, rồi nút.
+          Thay "+1 ván thắng" bằng dòng điểm theo 5 trường hợp của spec. Nút: "Ván mới" (default, cả
+          hàng), "Đi lại" (outline) và "Về sảnh" (ghost) chung một hàng; riêng đầu hàng không có "Đi
+          lại" nên "Ván mới" + "Về sảnh" chia đôi hàng.
+        </p>
+        <!-- note: thẻ hiện sau khi quân cuối trượt xong (200 ms), fade 150 ms. Đi lại sau chiếu hết/hòa: thẻ đóng, bàn đặt lại thế cờ ngay không tween. Ván kết thúc thì xoá ván dở khỏi localStorage. -->
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-m">
+            <span class="tag">(a) Thắng Khó · được điểm · đã đăng nhập</span>
+            <div class="stage">
+              <div
+                class="board3d"
+                data-fen="r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR"
+                data-check="e8"
+                data-last="h5,f7"
+              ></div>
+              <div class="float-card">
+                <p class="text-3xl" aria-hidden="true">🏆</p>
+                <h3 class="text-xl font-bold">Bạn thắng!</h3>
+                <p class="text-sm text-muted-foreground">Chiếu hết · Khó</p>
+                <span class="badge bg-emerald-100 text-emerald-800">+1 ván thắng đã lưu</span>
+                <div class="mt-1 grid w-full grid-cols-2 gap-2">
+                  <button class="btn-default col-span-2 h-11">Ván mới</button>
+                  <button class="btn-outline h-11">Đi lại</button>
+                  <button class="btn-ghost h-11">Về sảnh</button>
+                </div>
+              </div>
+            </div>
+            <p class="mt-2 max-w-prose text-xs text-muted-foreground">
+              Khách thắng Khó có điểm: dòng điểm thành "Chơi khách: không lưu" (chữ
+              <code>text-xs text-muted-foreground</code>, không badge xanh), còn lại giống hệt.
+            </p>
+          </div>
+
+          <div class="frame-m">
+            <span class="tag">(b) Thắng mức Vừa · không điểm</span>
+            <div class="stage">
+              <div
+                class="board3d"
+                data-fen="r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR"
+                data-check="e8"
+                data-last="h5,f7"
+              ></div>
+              <div class="float-card">
+                <p class="text-3xl" aria-hidden="true">🏆</p>
+                <h3 class="text-xl font-bold">Bạn thắng!</h3>
+                <p class="text-sm text-muted-foreground">Chiếu hết · Vừa</p>
+                <p class="text-xs text-muted-foreground">Thắng mức Khó để được tính điểm</p>
+                <div class="mt-1 grid w-full grid-cols-2 gap-2">
+                  <button class="btn-default col-span-2 h-11">Ván mới</button>
+                  <button class="btn-outline h-11">Đi lại</button>
+                  <button class="btn-ghost h-11">Về sảnh</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame-m">
+            <span class="tag">(c) Thắng Khó nhưng có trợ giúp</span>
+            <div class="stage">
+              <div
+                class="board3d"
+                data-fen="r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR"
+                data-check="e8"
+                data-last="h5,f7"
+              ></div>
+              <div class="float-card">
+                <p class="text-3xl" aria-hidden="true">🏆</p>
+                <h3 class="text-xl font-bold">Bạn thắng!</h3>
+                <p class="text-sm text-muted-foreground">Chiếu hết · Khó</p>
+                <p class="text-xs text-muted-foreground">Có đi lại hoặc gợi ý: không tính điểm</p>
+                <div class="mt-1 grid w-full grid-cols-2 gap-2">
+                  <button class="btn-default col-span-2 h-11">Ván mới</button>
+                  <button class="btn-outline h-11">Đi lại</button>
+                  <button class="btn-ghost h-11">Về sảnh</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame-m">
+            <span class="tag">(d) Thua · chiếu hết</span>
+            <div class="stage">
+              <div
+                class="board3d"
+                data-fen="rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR"
+                data-check="e1"
+                data-last="d8,h4"
+              ></div>
+              <div class="float-card">
+                <h3 class="text-xl font-bold">Bạn thua</h3>
+                <p class="text-sm text-muted-foreground">Chiếu hết · Vừa</p>
+                <div class="mt-1 grid w-full grid-cols-2 gap-2">
+                  <button class="btn-default col-span-2 h-11">Ván mới</button>
+                  <button class="btn-outline h-11">Đi lại</button>
+                  <button class="btn-ghost h-11">Về sảnh</button>
+                </div>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-muted-foreground">Thua hoặc hòa: không có dòng điểm.</p>
+          </div>
+
+          <div class="frame-m">
+            <span class="tag">(e) Hòa · hết nước đi</span>
+            <div class="stage">
+              <div class="board3d" data-fen="7k/5Q2/6K1/8/8/8/8/8" data-last="e7,f7"></div>
+              <div class="float-card">
+                <p class="text-3xl" aria-hidden="true">🤝</p>
+                <h3 class="text-xl font-bold">Hòa</h3>
+                <p class="text-sm text-muted-foreground">Hết nước đi (stalemate) · Vừa</p>
+                <div class="mt-1 grid w-full grid-cols-2 gap-2">
+                  <button class="btn-default col-span-2 h-11">Ván mới</button>
+                  <button class="btn-outline h-11">Đi lại</button>
+                  <button class="btn-ghost h-11">Về sảnh</button>
+                </div>
+              </div>
+            </div>
+            <p class="mt-2 max-w-prose text-xs text-muted-foreground">
+              Lý do hòa khác: "Không đủ quân chiếu hết", "Lặp lại 3 lần", "Luật 50 nước".
+            </p>
+          </div>
+
+          <div class="frame-m">
+            <span class="tag">(f) Thua do đầu hàng · không có Đi lại</span>
+            <div class="stage">
+              <div
+                class="board3d"
+                data-fen="r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R"
+                data-last="g8,f6"
+              ></div>
+              <div class="float-card">
+                <h3 class="text-xl font-bold">Bạn thua</h3>
+                <p class="text-sm text-muted-foreground">Bạn đã đầu hàng · Vừa</p>
+                <div class="mt-1 grid w-full grid-cols-2 gap-2">
+                  <button class="btn-default h-11">Ván mới</button>
+                  <button class="btn-ghost h-11">Về sảnh</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 10. LỖI MÁY ============ -->
+      <section aria-labelledby="s10">
+        <h2 id="s10" class="mb-1 text-lg font-semibold">10. Lỗi máy: bot-error (spec mục 10)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Thẻ nổi trên bàn cờ, bàn mờ nhẹ nhưng vẫn thấy thế cờ. Thanh máy trở lại kiểu thường (hết
+          nền primary). Gợi ý và Đi lại tắt trong lúc có lỗi; Đầu hàng vẫn dùng được. Bấm "Thử lại"
+          thì thẻ biến mất, thanh máy "Đang nghĩ...".
+        </p>
+        <!-- note: thẻ có role="alert". Thử lại tạo Worker mới và gửi lại cùng yêu cầu. Ván không mất, đã lưu trong localStorage. -->
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-m">
+            <span class="tag">Mobile 360 · máy gặp lỗi</span>
+            <div class="inner gap-2">
+              <div class="flex items-center justify-between">
+                <span class="badge"
+                  ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Vừa</span
+                >
+                <button class="btn-icon" aria-label="Thoát">
+                  <svg class="size-5"><use href="#ic-exit" /></svg>
+                </button>
+              </div>
+              <div class="pbar py-1">
+                <span class="size-3 rounded-full bg-zinc-900" aria-hidden="true"></span>
+                <p class="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium">
+                  <svg class="size-4 text-destructive"><use href="#ic-cpu" /></svg>Máy · Vừa
+                </p>
+              </div>
+              <div class="stage">
+                <div
+                  class="board3d opacity-60"
+                  data-fen="rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R"
+                  data-last="g1,f3"
+                ></div>
+                <div class="float-card" role="alert">
+                  <svg class="size-8 text-destructive"><use href="#ic-warn" /></svg>
+                  <p class="text-sm font-medium">Máy gặp lỗi khi tính nước đi.</p>
+                  <p class="text-xs text-muted-foreground">Ván của bạn vẫn được giữ.</p>
+                  <div class="mt-1 grid w-full grid-cols-2 gap-2">
+                    <button class="btn-default h-11">Thử lại</button>
+                    <button class="btn-outline h-11">Về sảnh</button>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline h-11 px-2" disabled>
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2" disabled>
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 11. MOBILE 360 ============ -->
+      <section aria-labelledby="s11">
+        <h2 id="s11" class="mb-1 text-lg font-semibold">
+          11. Mobile 360: lượt người chơi, hàng nút, thẻ kết quả (spec mục 11)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Hàng ba nút <code>grid-cols-3 gap-2</code>, mỗi nút <code>h-11</code> (44 px), icon 16 px
+          + chữ ngắn, <code>px-2</code> để "Đầu hàng" không bị cắt ở 360 px. Từ <code>sm</code> trở
+          lên nút về <code>h-9</code> như mục 4. Thanh máy và thẻ kết quả mobile: xem mục 5 và 9.
+          Dưới đây là một màn trọn vẹn: cầm Trắng, thanh nước đi một hàng cuộn ngang như chess.html.
+        </p>
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-m">
+            <span class="tag">Mobile 360 · lượt bạn · Dễ</span>
+            <div class="inner gap-2">
+              <div class="flex items-center justify-between">
+                <span class="badge"
+                  ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Dễ</span
+                >
+                <div class="flex">
+                  <button class="btn-icon" aria-label="Đặt lại góc nhìn">
+                    <svg class="size-5"><use href="#ic-reset" /></svg>
+                  </button>
+                  <button class="btn-icon" aria-label="Nhìn từ trên">
+                    <svg class="size-5"><use href="#ic-top" /></svg>
+                  </button>
+                  <button class="btn-icon" aria-label="Thoát">
+                    <svg class="size-5"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pbar py-1">
+                <span class="size-3 rounded-full bg-zinc-900" aria-hidden="true"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="flex items-center gap-1.5 truncate text-sm font-medium">
+                    <svg class="size-4 text-muted-foreground"><use href="#ic-cpu" /></svg>Máy · Dễ
+                  </p>
+                  <p class="flex h-4 items-center gap-px">
+                    <svg class="h-4 w-2.5" viewBox="0 0 100 190">
+                      <use href="#p-p" fill="url(#gw)" class="stroke-stone-400" stroke-width="5" />
+                    </svg>
+                  </p>
+                </div>
+              </div>
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkb1r/ppp2ppp/3p1n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R"
+                  data-last="d7,d6"
+                ></div>
+              </div>
+              <p class="text-center text-xs font-medium text-primary">Đến lượt bạn</p>
+              <div class="pbar border-primary/40 py-1">
+                <span
+                  class="size-3 rounded-full border border-stone-400 bg-stone-50"
+                  aria-hidden="true"
+                ></span>
+                <p class="flex-1 truncate text-sm font-medium">Khách</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button class="btn-destructive-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+              <ol
+                class="flex gap-1 overflow-x-auto rounded-lg border px-2 py-1.5 font-mono text-xs whitespace-nowrap"
+              >
+                <li class="text-muted-foreground">2.</li>
+                <li>Nf3</li>
+                <li class="mr-1">Nc6</li>
+                <li class="text-muted-foreground">3.</li>
+                <li>Bc4</li>
+                <li class="mr-1">Nf6</li>
+                <li class="text-muted-foreground">4.</li>
+                <li>O-O</li>
+                <li class="rounded bg-brand-50 px-1 font-semibold text-brand-700">d6</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 12. FOCUS ============ -->
+      <section aria-labelledby="s12">
+        <h2 id="s12" class="mb-1 text-lg font-semibold">12. Focus bàn phím (spec mục 12)</h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Ring <code>ring-[3px] ring-ring/50</code> + <code>border-ring</code> có sẵn trong Button /
+          RadioGroup (ép hiện ở đây cho review). Ô bàn cờ: viền <code>ring</code> nội bộ như
+          chess.html (ô c3 bên phải). Thứ tự Tab trong ván: icon HUD, bàn cờ (một điểm dừng, mũi tên
+          di chuyển ô trỏ), Gợi ý, Đi lại, Đầu hàng.
+        </p>
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="frame-m">
+            <span class="tag">Nút mới + ô chế độ</span>
+            <div class="inner gap-3">
+              <div class="flex gap-2" role="radiogroup" aria-label="Chế độ">
+                <button class="toggle" role="radio" aria-checked="false">Chơi online</button>
+                <button class="toggle-on focused" role="radio" aria-checked="true">
+                  Chơi với máy
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="btn-outline focused h-11 px-2">
+                  <svg class="size-4"><use href="#ic-bulb" /></svg>Gợi ý
+                </button>
+                <button class="btn-outline h-11 px-2">
+                  <svg class="size-4"><use href="#ic-undo" /></svg>Đi lại
+                </button>
+                <button
+                  class="btn-destructive-outline h-11 border-ring px-2 ring-[3px] ring-destructive/30"
+                >
+                  <svg class="size-4"><use href="#ic-flag" /></svg>Đầu hàng
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <button class="btn-default focused h-11 flex-1">Tiếp tục</button>
+                <button class="btn-ghost focused h-11 flex-1">Bỏ ván</button>
+              </div>
+              <p class="text-xs text-muted-foreground">
+                Nút Đầu hàng dùng ring màu <code>destructive</code> nhạt (đúng như Button
+                destructive trong shadcn).
+              </p>
+            </div>
+          </div>
+          <div class="frame-m">
+            <span class="tag">Ô trỏ bàn phím · gợi ý cùng lúc</span>
+            <div class="inner gap-2">
+              <div class="stage">
+                <div
+                  class="board3d"
+                  data-fen="rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR"
+                  data-last="e7,e5"
+                  data-hint="g1,f3"
+                  data-cursor="f3"
+                ></div>
+              </div>
+              <p class="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+                Trình đọc màn hình: "f3, ô trống, ô gợi ý. Mã g1 có thể đi tới đây."
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 13. MÀU DẤU ============ -->
+      <section aria-labelledby="s13">
+        <h2 id="s13" class="mb-1 text-lg font-semibold">
+          13. Màu các dấu trên ô, thêm màu gợi ý (cho PALETTE trong scene.ts)
+        </h2>
+        <p class="mb-4 max-w-prose text-sm text-muted-foreground">
+          Thêm đúng một màu: gợi ý. Hex chép từ Tailwind để three.js dùng được.
+        </p>
+        <div class="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <div class="flex items-center gap-3 rounded-lg border p-2">
+            <span class="size-10 rounded bg-cyan-400/60 ring-2 ring-cyan-500 ring-inset"></span>
+            <div>
+              <p class="font-medium">Ô đến của gợi ý (mới)</p>
+              <p class="font-mono text-xs text-muted-foreground">
+                cyan-400 · #22d3ee alpha 0,6 + viền cyan-500 · #06b6d4
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 rounded-lg border p-2">
+            <span
+              class="size-10 rounded border-2 border-dashed border-cyan-600 bg-cyan-400/30"
+            ></span>
+            <div>
+              <p class="font-medium">Ô đi của gợi ý (mới)</p>
+              <p class="font-mono text-xs text-muted-foreground">
+                cyan-400 alpha 0,3 + viền đứt cyan-600 · #0891b2
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 rounded-lg border p-2">
+            <span class="size-10 rounded bg-yellow-300/50"></span>
+            <div>
+              <p class="font-medium">Nước vừa đi (có sẵn)</p>
+              <p class="font-mono text-xs text-muted-foreground">yellow-300 · #fde047</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 rounded-lg border p-2">
+            <span class="size-10 rounded bg-brand-500/45 ring-2 ring-brand-500 ring-inset"></span>
+            <div>
+              <p class="font-medium">Ô đang chọn (có sẵn)</p>
+              <p class="font-mono text-xs text-muted-foreground">brand-500 · #6366f1</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 rounded-lg border p-2">
+            <span class="size-10 rounded bg-red-500/60"></span>
+            <div>
+              <p class="font-medium">Vua bị chiếu (có sẵn)</p>
+              <p class="font-mono text-xs text-muted-foreground">red-500 · #ef4444</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!--
+      Script chỉ để dựng hình minh hoạ bàn cờ từ FEN. Không phải logic game.
+      data-fen, data-flip, data-tilt, data-scale, data-sel/moves/caps/last/check/cursor: như chess.html.
+      data-hint="từ,đến": ô gợi ý (mới).
+    -->
+    <script>
+      const NAMES = { p: "p-p", r: "p-r", n: "p-n", b: "p-b", q: "p-q", k: "p-k" };
+      const files = "abcdefgh";
+      function parse(fen) {
+        const rows = fen.split(" ")[0].split("/");
+        const map = {};
+        rows.forEach((row, i) => {
+          let f = 0;
+          for (const ch of row) {
+            if (/\d/.test(ch)) f += +ch;
+            else map[files[f++] + (8 - i)] = ch;
+          }
+        });
+        return map;
+      }
+      function render(el) {
+        const d = el.dataset;
+        const tilt = +(d.tilt || 50);
+        const flip = d.flip === "1";
+        const list = (s) => (s ? s.split(",") : []);
+        const moves = list(d.moves),
+          caps = list(d.caps),
+          last = list(d.last),
+          hint = list(d.hint);
+        const map = parse(d.fen);
+        const W = el.parentElement.clientWidth;
+        const sq = (W * (+d.scale || 0.8)) / 8;
+        const pad = sq * 0.32;
+        let cells = "";
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const rank = flip ? r + 1 : 8 - r;
+            const file = files[flip ? 7 - c : c];
+            const id = file + rank;
+            const dark = (files.indexOf(file) + rank) % 2 === 0;
+            let mark = "";
+            if (last.includes(id)) mark += `<div class="absolute inset-0 bg-yellow-300/50"></div>`;
+            if (hint[0] === id)
+              mark += `<div class="absolute inset-0 animate-pulse border-[3px] border-dashed border-cyan-600 bg-cyan-400/30 motion-reduce:animate-none"></div>`;
+            if (hint[1] === id)
+              mark += `<div class="absolute inset-0 animate-pulse bg-cyan-400/60 ring-[4px] ring-cyan-500 ring-inset motion-reduce:animate-none"></div>`;
+            if (d.check === id)
+              mark += `<div class="absolute inset-0 bg-[radial-gradient(circle,var(--color-red-500)_0%,color-mix(in_oklab,var(--color-red-500)_50%,transparent)_45%,transparent_72%)]"></div>`;
+            if (d.sel === id)
+              mark += `<div class="absolute inset-0 bg-brand-500/45 ring-2 ring-brand-500 ring-inset"></div>`;
+            if (moves.includes(id))
+              mark += `<div class="absolute top-1/2 left-1/2 size-[30%] -translate-1/2 rounded-full bg-brand-600/55"></div>`;
+            if (caps.includes(id))
+              mark += `<div class="absolute inset-[6%] rounded-full border-[4px] border-brand-600/60"></div>`;
+            if (d.cursor === id)
+              mark += `<div class="absolute inset-0 ring-[3px] ring-ring ring-inset"></div>`;
+            let piece = "";
+            const p = map[id];
+            if (p) {
+              const t = p.toLowerCase();
+              const white = p !== t;
+              const w = sq * 0.92;
+              const lift = d.sel === id ? sq * 0.15 : 0;
+              const mirror = t === "n" && white === flip ? " scaleX(-1)" : "";
+              const glow =
+                d.sel === id
+                  ? "filter:drop-shadow(0 0 4px var(--color-brand-500)) drop-shadow(0 0 2px var(--color-brand-500));"
+                  : "";
+              piece = `<svg class="pc" viewBox="0 0 100 190" style="width:${w}px;height:${w * 1.9}px;${glow}transform:translateX(-50%) translateZ(${lift}px) rotateX(${-tilt}deg)${mirror}"><use href="#${NAMES[t]}" fill="url(#${white ? "gw" : "gb"})" ${white ? 'stroke="var(--color-stone-400)" stroke-width="2"' : ""}/></svg>`;
+            }
+            cells += `<div class="sq ${dark ? "bg-amber-700" : "bg-amber-100"}" style="width:${sq}px;height:${sq}px">${mark}${piece}</div>`;
+          }
+        }
+        const fl = [...files]
+          .map(
+            (f, i) =>
+              `<span class="absolute text-center" style="left:${pad + i * sq}px;width:${sq}px;bottom:${pad * 0.08}px">${flip ? files[7 - i] : f}</span>`,
+          )
+          .join("");
+        const rk = [...Array(8)]
+          .map(
+            (_, i) =>
+              `<span class="absolute text-center" style="top:${pad + i * sq}px;height:${sq}px;line-height:${sq}px;left:0;width:${pad}px">${flip ? i + 1 : 8 - i}</span>`,
+          )
+          .join("");
+        el.innerHTML = `<div class="scene"><div class="frame3d rounded-md bg-stone-800 shadow-[0_30px_40px_-10px_rgb(0_0_0/0.45)]" style="padding:${pad}px;transform:translate(-50%,-50%) rotateX(${tilt}deg)"><div class="pointer-events-none absolute inset-0 font-mono font-semibold text-amber-100" style="font-size:${Math.max(8, sq * 0.22)}px">${fl}${rk}</div><div class="grid3d">${cells}</div></div></div>`;
+      }
+      const all = () => document.querySelectorAll(".board3d").forEach(render);
+      all();
+      addEventListener("resize", all);
+    </script>
+  </body>
+</html>
