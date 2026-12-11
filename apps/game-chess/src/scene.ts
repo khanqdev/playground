@@ -23,6 +23,8 @@ export const PALETTE = {
   selected: 0x6366f1, // brand-500
   move: 0x4f46e5, // brand-600
   last: 0xfde047, // yellow-300
+  hint: 0x22d3ee, // cyan-400: gợi ý của máy
+  hintTo: 0x0891b2, // cyan-600: viền ô đến
   check: "239, 68, 68", // red-500
   cursor: 0x6366f1, // brand-500 (ring)
 };
@@ -73,6 +75,8 @@ export interface Marks {
   moves: string[];
   captures: string[];
   last: { from: string; to: string } | null;
+  /** Gợi ý của máy (chỉ khi chơi với máy). */
+  hint?: { from: string; to: string } | null;
   check: string | null;
   cursor: string | null;
 }
@@ -579,6 +583,12 @@ export function createScene(): ChessScene {
             [m.last.to, PALETTE.last],
           ] as [string, number][])
         : []),
+      ...(m.hint
+        ? ([
+            [m.hint.from, PALETTE.hint],
+            [m.hint.to, PALETTE.hint],
+          ] as [string, number][])
+        : []),
       ...(m.selected ? ([[m.selected, PALETTE.selected]] as [string, number][]) : []),
     ]);
     fillMarks(glow, m.check ? [[m.check, 0xffffff]] : []);
@@ -591,6 +601,7 @@ export function createScene(): ChessScene {
       m.captures.map((s) => [s, PALETTE.move]),
     );
     fillMarks(outline, [
+      ...(m.hint ? ([[m.hint.to, PALETTE.hintTo]] as [string, number][]) : []),
       ...(m.selected ? ([[m.selected, PALETTE.selected]] as [string, number][]) : []),
       ...(m.cursor ? ([[m.cursor, PALETTE.cursor]] as [string, number][]) : []),
     ]);

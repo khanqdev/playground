@@ -9,7 +9,7 @@ apps/
   game-tictactoe/   # Game mẫu, expose "./game" với mount/unmount
   game-snake/       # Rắn săn mồi (Canvas 2D, cổng 5175)
   game-racing/      # Đua xe vượt làn (3D bằng three.js, cổng 5176)
-  game-chess/       # Chess: cờ vua 3D online 2 người (three.js, cổng 5177)
+  game-chess/       # Chess: cờ vua 3D, online 2 người hoặc chơi với máy (three.js, cổng 5177)
   chess-server/     # Backend của Chess: Cloudflare Worker + Durable Object, WebSocket (cổng 8787)
 packages/
   chess-protocol/   # Kiểu tin nhắn WebSocket dùng chung giữa game-chess và chess-server
@@ -34,7 +34,7 @@ pnpm dev
 - Tic-tac-toe chạy riêng: http://localhost:5174
 - Rắn săn mồi chạy riêng: http://localhost:5175
 - Đua xe vượt làn chạy riêng: http://localhost:5176
-- Chess chạy riêng: http://localhost:5177, server cờ (Worker, `wrangler dev`): http://localhost:8787
+- Chess chạy riêng: http://localhost:5177, server cờ (Worker, `wrangler dev`): http://localhost:8787. Chế độ chơi với máy (3 mức, engine alpha-beta trong Web Worker, ván dở lưu ở `localStorage`) không cần server cờ.
 
 Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174`, `localhost:5175`, `localhost:5176` và `localhost:5177`).
 Không có `.env` thì vẫn chơi được ở chế độ khách, chỉ là không đăng nhập và không lưu điểm.
