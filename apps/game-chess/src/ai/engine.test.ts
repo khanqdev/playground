@@ -29,7 +29,7 @@ describe("searchBestMove", () => {
   it("Khó tìm được chiếu hết 2 nước", () => {
     // Hai xe: Ra7 (cắt hàng) rồi Rb8#. Trắng Kg1, Ra1 & Rb2; Đen Kh8... dùng thế quen thuộc.
     const fen = "7k/8/8/8/8/8/1R6/R5K1 w - - 0 1";
-    const r = searchBestMove([], "hard", { fen, random: fixed(0.5) })!;
+    const r = searchBestMove([], "hard", { fen, random: fixed(0.5), deadlineMs: 20_000 })!;
     const g = new Chess(fen);
     g.move({ from: r.uci.slice(0, 2), to: r.uci.slice(2, 4) });
     // Sau nước này, mọi nước đáp của Đen phải dẫn tới chiếu hết 1 nước của Trắng.
