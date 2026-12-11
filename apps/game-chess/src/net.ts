@@ -24,7 +24,7 @@ const MAX_BACKOFF_MS = 10_000;
 
 // ---------- localStorage (có thể bị chặn: khi đó chỉ mất khả năng nối lại sau khi tải lại trang) ----------
 
-function storage<T>(key: string, read: (raw: string) => T | null): T | null {
+export function storage<T>(key: string, read: (raw: string) => T | null): T | null {
   try {
     const raw = localStorage.getItem(key);
     return raw === null ? null : read(raw);
@@ -33,7 +33,7 @@ function storage<T>(key: string, read: (raw: string) => T | null): T | null {
   }
 }
 
-function store(key: string, value: string | null) {
+export function store(key: string, value: string | null) {
   try {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
@@ -67,9 +67,20 @@ export interface Prefs {
   timeControl: CreateRoomBody["timeControl"];
   color: CreateRoomBody["color"];
   view: "3d" | "top";
+  /** Chế độ đang chọn ở Sảnh và lựa chọn cho ván với máy. */
+  mode: "online" | "ai";
+  aiLevel: "easy" | "medium" | "hard";
+  aiColor: CreateRoomBody["color"];
 }
 const PREFS_KEY = "playground:chess:prefs";
-export const DEFAULT_PREFS: Prefs = { timeControl: "10+0", color: "random", view: "3d" };
+export const DEFAULT_PREFS: Prefs = {
+  timeControl: "10+0",
+  color: "random",
+  view: "3d",
+  mode: "online",
+  aiLevel: "medium",
+  aiColor: "random",
+};
 
 export function loadPrefs(): Prefs {
   const p = storage(PREFS_KEY, (raw) => JSON.parse(raw) as Partial<Prefs>) ?? {};
@@ -80,6 +91,12 @@ export function loadPrefs(): Prefs {
     color:
       p.color === "w" || p.color === "b" || p.color === "random" ? p.color : DEFAULT_PREFS.color,
     view: p.view === "top" ? "top" : "3d",
+    mode: p.mode === "ai" ? "ai" : "online",
+    aiLevel: p.aiLevel === "easy" || p.aiLevel === "hard" ? p.aiLevel : "medium",
+    aiColor:
+      p.aiColor === "w" || p.aiColor === "b" || p.aiColor === "random"
+        ? p.aiColor
+        : DEFAULT_PREFS.aiColor,
   };
 }
 export const savePrefs = (p: Prefs) => store(PREFS_KEY, JSON.stringify(p));

@@ -29,6 +29,17 @@ const PATHS: Record<string, ReactNode> = {
   ),
   warn: <path d="M12 4 2.5 20h19zM12 10v4M12 17v.5" />,
   spin: <path d="M12 3a9 9 0 1 0 9 9" />,
+  cpu: (
+    <>
+      <rect x="6" y="6" width="12" height="12" rx="2" />
+      <rect x="10" y="10" width="4" height="4" fill="currentColor" />
+      <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" />
+    </>
+  ),
+  bulb: (
+    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+  ),
+  undo: <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />,
 };
 
 export function Icon({ name, className }: { name: keyof typeof PATHS; className?: string }) {
@@ -184,6 +195,8 @@ export function PlayerBar({
   clockRef,
   clockLabel,
   dim,
+  bot,
+  thinking,
 }: {
   color: Color;
   name: string;
@@ -193,9 +206,13 @@ export function PlayerBar({
   offline?: boolean;
   active: boolean;
   low: boolean;
-  clockRef: Ref<HTMLSpanElement>;
-  clockLabel: string;
+  /** Không có thì không vẽ đồng hồ (chơi với máy). */
+  clockRef?: Ref<HTMLSpanElement>;
+  clockLabel?: string;
   dim?: boolean;
+  /** Thanh của máy: có icon máy; `thinking` thì nổi bật với "Đang nghĩ...". */
+  bot?: boolean;
+  thinking?: boolean;
 }) {
   return (
     <div
@@ -208,6 +225,7 @@ export function PlayerBar({
       )}
     >
       <ColorDot color={color} />
+      {bot && <Icon name="cpu" className="text-muted-foreground" />}
       <div className="min-w-0 flex-1">
         <p
           className={cn(
@@ -231,20 +249,29 @@ export function PlayerBar({
           </p>
         )}
       </div>
-      <span
-        ref={clockRef}
-        aria-label={clockLabel}
-        className={cn(
-          "rounded-md px-2.5 py-1 font-mono text-lg font-semibold tabular-nums",
-          low
-            ? "bg-destructive text-white shadow-sm"
-            : active
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "bg-muted text-muted-foreground",
-        )}
-      >
-        {formatClock(0)}
-      </span>
+      {clockRef ? (
+        <span
+          ref={clockRef}
+          aria-label={clockLabel}
+          className={cn(
+            "rounded-md px-2.5 py-1 font-mono text-lg font-semibold tabular-nums",
+            low
+              ? "bg-destructive text-white shadow-sm"
+              : active
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-muted text-muted-foreground",
+          )}
+        >
+          {formatClock(0)}
+        </span>
+      ) : (
+        thinking && (
+          <span className="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-sm font-medium text-primary-foreground shadow-sm">
+            <Icon name="spin" />
+            Đang nghĩ...
+          </span>
+        )
+      )}
     </div>
   );
 }
