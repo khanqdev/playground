@@ -23,7 +23,7 @@
   {
     "id": "chess",
     "name": "Chess",
-    "description": "Mời bạn bè chơi cờ vua online trên bàn cờ 3D.",
+    "description": "Cờ vua 3D: chơi online với bạn bè hoặc với máy.",
     "remote": "chess",
     "entry": "http://localhost:5177/remoteEntry.js"
   }

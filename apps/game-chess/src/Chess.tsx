@@ -23,6 +23,16 @@ import { Input } from "@playground/ui/components/input";
 import { cn } from "@playground/ui/lib/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOW_MS, formatClock, remainingMs, turnOf } from "./clock";
+import { createBot, type Bot } from "./ai/bot";
+import { LEVEL_LABEL } from "./ai/protocol";
+import {
+  clearAiGame,
+  loadAiGame,
+  markAiScored,
+  saveAiGame,
+  wasAiScored,
+  type AiGame,
+} from "./ai/store";
 import { Lobby, LoginHint } from "./Lobby";
 import {
   analyze,
@@ -31,6 +41,8 @@ import {
   legalTargets,
   materialDiff,
   opposite,
+  outcome,
+  parseUci,
   pieceLabel,
   resultText,
 } from "./logic";
@@ -52,7 +64,7 @@ import { PIECE_NAMES_VI, type PieceType } from "./pieces";
 import { NO_MARKS, createScene, type Arrow, type ChessScene, type ViewMode } from "./scene";
 import { FloatCard, Icon, MoveList, PlayerBar, StatusDot } from "./ui";
 
-type Phase = "lobby" | "creating" | "room" | "error" | "unsupported";
+type Phase = "lobby" | "creating" | "room" | "ai" | "error" | "unsupported";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const PROMO_ORDER: PieceType[] = ["q", "r", "b", "n"];
@@ -70,6 +82,16 @@ const ERROR_TEXT: Record<NetError, string> = {
 };
 
 const roomFromUrl = () => new URLSearchParams(window.location.search).get("room");
+const aiFromUrl = () => new URLSearchParams(window.location.search).get("mode") === "ai";
+const setUrlAi = (on: boolean) =>
+  window.history.replaceState(
+    window.history.state,
+    "",
+    window.location.pathname + (on ? "?mode=ai" : ""),
+  );
+/** Tối thiểu 600 ms từ lúc người chơi đi mới hiện nước của máy (cho cảm giác máy nghĩ). */
+const BOT_MIN_MS = 600;
+const BOT_NAME = (l: AiGame["level"]) => `Máy · ${LEVEL_LABEL[l]}`;
 const setUrlRoom = (id: string | null) =>
   window.history.replaceState(
     window.history.state,
@@ -84,17 +106,29 @@ export function Chess({ ctx }: { ctx: GameContext }) {
     const raw = roomFromUrl();
     return raw ? normalizeRoomId(raw) : null;
   });
+  // Ván dở trong trình duyệt: khôi phục ngay nếu URL là ?mode=ai, còn không thì hiện thẻ "Ván đang dở" ở Sảnh.
+  const [saved, setSaved] = useState(loadAiGame);
+  const [initialAi] = useState(() => (!initialRoom && aiFromUrl() ? saved : null));
   const [phase, setPhase] = useState<Phase>(
-    initialRoom ? (isRoomId(initialRoom) ? "room" : "error") : "lobby",
+    initialRoom ? (isRoomId(initialRoom) ? "room" : "error") : initialAi ? "ai" : "lobby",
   );
+  const [ai, setAi] = useState<AiGame | null>(initialAi);
+  const [botError, setBotError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
+  const [hintLoading, setHintLoading] = useState(false);
   const [error, setError] = useState<NetError>("not-found");
   const [roomId, setRoomId] = useState<string | null>(
     initialRoom && isRoomId(initialRoom) ? initialRoom : null,
   );
   const [room, setRoom] = useState<RoomState | null>(null);
-  const [you, setYou] = useState<Color | null>(null);
+  const [you, setYou] = useState<Color | null>(initialAi?.you ?? null);
   const [conn, setConn] = useState<ConnState>("connecting");
-  const [prefs, setPrefs] = useState(loadPrefs);
+  const [prefs, setPrefs] = useState(() => {
+    const p = loadPrefs();
+    // ?mode=ai mà không có ván dở: mở thẳng tab Chơi với máy.
+    return !initialRoom && !initialAi && aiFromUrl() ? { ...p, mode: "ai" as const } : p;
+  });
   const [view, setView] = useState<ViewMode>(prefs.view);
   const [selected, setSelected] = useState<string | null>(null);
   const [promo, setPromo] = useState<{ from: string; to: string; x: number } | null>(null);
@@ -113,7 +147,10 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   const aliveRef = useRef(true);
   const seatRef = useRef<Seat | null>(null);
   const roomRef = useRef<RoomState | null>(null);
-  const youRef = useRef<Color | null>(null);
+  const youRef = useRef<Color | null>(initialAi?.you ?? null);
+  const aiRef = useRef<AiGame | null>(initialAi);
+  const botRef = useRef<Bot | null>(null);
+  const hintSeq = useRef(0);
   const lowRef = useRef(low);
   const clockEls = useRef<Record<Color, HTMLSpanElement | null>>({ w: null, b: null });
   const rendered = useRef<{ sig: string | null; game: number; plies: number }>({
@@ -150,23 +187,38 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   }, [ctx]);
 
   // ---------- Dẫn xuất từ trạng thái phòng ----------
+  const inAi = phase === "ai" && !!ai;
   const moves = useMemo(
-    () => (room ? (pending ? [...room.moves, pending.uci] : room.moves) : []),
-    [room, pending],
+    () =>
+      ai && phase === "ai"
+        ? ai.moves
+        : room
+          ? pending
+            ? [...room.moves, pending.uci]
+            : room.moves
+          : [],
+    [room, pending, ai, phase],
   );
   const an = useMemo(
-    () => analyze(moves, pending ? undefined : (room?.fen ?? START_FEN)),
-    [moves, pending, room?.fen],
+    () =>
+      analyze(
+        moves,
+        ai && phase === "ai" ? undefined : pending ? undefined : (room?.fen ?? START_FEN),
+      ),
+    [moves, pending, room?.fen, ai, phase],
   );
   const status = room?.status ?? "waiting";
   const open = conn === "open";
-  const myTurn =
-    phase === "room" &&
-    open &&
-    status === "playing" &&
-    !!you &&
-    !pending &&
-    turnOf(moves.length) === you;
+  const botTurn = inAi && !ai.result && turnOf(moves.length) !== ai.you;
+  const thinking = botTurn && !botError;
+  const myTurn = inAi
+    ? !ai.result && turnOf(moves.length) === ai.you
+    : phase === "room" &&
+      open &&
+      status === "playing" &&
+      !!you &&
+      !pending &&
+      turnOf(moves.length) === you;
   const effSelected = myTurn ? selected : null;
   const effPromo = myTurn ? promo : null;
   const targets = useMemo(
@@ -307,10 +359,15 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   useEffect(() => {
     aliveRef.current = true;
     if (sceneRef.current && initialRoom && isRoomId(initialRoom)) join(initialRoom);
+    // Về/đang ở ván với máy khi mở lại từ URL: đặt URL cho khớp.
+    if (aiRef.current) setUrlAi(true);
+    else if (!initialRoom && aiFromUrl()) setUrlAi(false);
     return () => {
       aliveRef.current = false;
       netRef.current?.close();
       netRef.current = null;
+      botRef.current?.dispose();
+      botRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ nối khi mount (phòng lấy từ URL).
   }, []);
@@ -367,6 +424,168 @@ export function Chess({ ctx }: { ctx: GameContext }) {
     savePrefs(next);
   };
 
+  // ---------- Chơi với máy ----------
+  const commitAi = useCallback((next: AiGame) => {
+    aiRef.current = next;
+    setAi(next);
+    if (next.result) clearAiGame();
+    else saveAiGame(next);
+  }, []);
+
+  /** Xoá mọi thứ gắn với thế cờ cũ: gợi ý, ô chọn, lỗi máy. */
+  const resetAiUi = useCallback(() => {
+    hintSeq.current++;
+    setHint(null);
+    setHintLoading(false);
+    setSelected(null);
+    setPromo(null);
+    setBotError(false);
+    setCursor(null);
+    setKbd(false);
+  }, []);
+
+  const beginAi = useCallback(
+    (game: AiGame) => {
+      youRef.current = game.you;
+      setYou(game.you);
+      resetAiUi();
+      commitAi(game);
+      setUrlAi(true);
+      setPhase("ai");
+    },
+    [commitAi, resetAiUi],
+  );
+
+  const newAi = useCallback(
+    (level: AiGame["level"], choice: ColorChoice) =>
+      beginAi({
+        v: 1,
+        id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        level,
+        you: choice === "random" ? (Math.random() < 0.5 ? "w" : "b") : choice,
+        moves: [],
+        result: null,
+        assisted: false,
+      }),
+    [beginAi],
+  );
+
+  const leaveAi = useCallback(() => {
+    botRef.current?.cancel();
+    resetAiUi();
+    aiRef.current = null;
+    setAi(null);
+    youRef.current = null;
+    setYou(null);
+    setSaved(loadAiGame());
+    setPrefs((p) => {
+      const next = { ...p, mode: "ai" as const };
+      savePrefs(next);
+      return next;
+    });
+    setUrlAi(false);
+    setPhase("lobby");
+  }, [resetAiUi]);
+
+  const playAi = useCallback(
+    (uci: string) => {
+      const cur = aiRef.current;
+      if (!cur || cur.result) return;
+      const moves = [...cur.moves, uci];
+      const result = outcome(analyze(moves).game, turnOf(cur.moves.length));
+      resetAiUi();
+      commitAi({ ...cur, moves, result });
+      // Điểm: chỉ thắng mức Khó bằng chiếu hết, không đi lại/gợi ý, đúng một lần cho mỗi ván.
+      if (
+        result?.winner === cur.you &&
+        result.reason === "checkmate" &&
+        cur.level === "hard" &&
+        !cur.assisted &&
+        !wasAiScored(cur.id)
+      ) {
+        markAiScored(cur.id);
+        ctx.bus.emit(GAME_EVENTS.SCORE_SUBMIT, { gameId: ctx.gameId, score: 1 });
+      }
+    },
+    [commitAi, resetAiUi, ctx],
+  );
+
+  const playerMoves = ai ? (ai.you === "w" ? Math.ceil(moves.length / 2) : moves.length >> 1) : 0;
+  const canTakeback = inAi && playerMoves > 0 && ai.result?.reason !== "resign" && !botError;
+  const takeback = () => {
+    const cur = aiRef.current;
+    if (!cur || !canTakeback) return;
+    const drop = turnOf(cur.moves.length) === cur.you ? 2 : 1;
+    resetAiUi();
+    commitAi({
+      ...cur,
+      moves: cur.moves.slice(0, cur.moves.length - drop),
+      result: null,
+      assisted: true,
+    });
+    setAnnounce("Đã đi lại");
+  };
+
+  const askHint = () => {
+    const cur = aiRef.current;
+    if (hint) return setHint(null);
+    if (!cur || cur.result || hintLoading || turnOf(cur.moves.length) !== cur.you) return;
+    if (!cur.assisted) commitAi({ ...cur, assisted: true });
+    const seq = ++hintSeq.current;
+    setHintLoading(true);
+    botRef.current ??= createBot();
+    botRef.current
+      .request("hint", cur.moves, cur.level)
+      .then((uci) => {
+        if (!aliveRef.current || seq !== hintSeq.current) return;
+        const m = parseUci(uci);
+        const ch = an.pieces.get(m.from) ?? "p";
+        setHint({ from: m.from, to: m.to });
+        setHintLoading(false);
+        setAnnounce(`Gợi ý: ${PIECE_NAMES_VI[ch.toLowerCase() as PieceType]} ${m.from} ${m.to}`);
+      })
+      .catch(() => {
+        if (!aliveRef.current || seq !== hintSeq.current) return;
+        setHintLoading(false);
+        flash("Không tính được gợi ý. Thử lại sau.");
+      });
+  };
+
+  const resignAi = () => {
+    const cur = aiRef.current;
+    if (!cur || cur.result) return;
+    resetAiUi();
+    commitAi({ ...cur, result: { winner: opposite(cur.you), reason: "resign" } });
+  };
+
+  // Máy đến lượt thì nhờ Worker tính; đổi thế cờ (đi lại, ván mới, thoát) thì huỷ yêu cầu đang chạy.
+  const aiKey = ai ? `${ai.id}:${ai.moves.length}:${ai.result ? 1 : 0}` : "";
+  useEffect(() => {
+    const cur = aiRef.current;
+    if (phase !== "ai" || !cur || cur.result || botError) return;
+    if (turnOf(cur.moves.length) === cur.you) return;
+    let live = true;
+    let timer = 0;
+    const start = performance.now();
+    botRef.current ??= createBot();
+    botRef.current
+      .request("move", cur.moves, cur.level)
+      .then((uci) => {
+        if (!live) return;
+        const wait = Math.max(0, BOT_MIN_MS - (performance.now() - start));
+        timer = later(() => live && playAi(uci), wait);
+      })
+      .catch(() => {
+        if (live) setBotError(true);
+      });
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      botRef.current?.cancel();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `aiKey` đại diện cho thế cờ; ván đọc qua aiRef.
+  }, [phase, aiKey, botError, retry]);
+
   // ---------- Đồng bộ cảnh 3D ----------
   const lobbyView = phase === "lobby" || phase === "creating";
   useEffect(() => {
@@ -408,18 +627,19 @@ export function Chess({ ctx }: { ctx: GameContext }) {
 
   useEffect(() => {
     sceneRef.current?.setMarks(
-      room
+      room || inAi
         ? {
             selected: effSelected,
             moves: targets.moves,
             captures: targets.captures,
             last: an.last,
+            hint: inAi && myTurn ? hint : null,
             check: an.check,
             cursor: kbd && myTurn ? cursor : null,
           }
         : NO_MARKS,
     );
-  }, [room, effSelected, targets, an, cursor, kbd, myTurn]);
+  }, [room, inAi, hint, effSelected, targets, an, cursor, kbd, myTurn]);
 
   // Mờ bàn khi chờ đối thủ / nối lại.
   const locked = phase === "room" && (!room || !open);
@@ -475,19 +695,53 @@ export function Chess({ ctx }: { ctx: GameContext }) {
       );
   }, [room?.status, room?.result, room?.moves.length, you]);
 
+  const aiAnnounced = useRef(0);
+  const aiLen = ai?.moves.length ?? 0;
+  useEffect(() => {
+    if (!ai || phase !== "ai") {
+      aiAnnounced.current = 0;
+      return;
+    }
+    const prev = aiAnnounced.current;
+    aiAnnounced.current = aiLen;
+    if (aiLen === prev + 1 && an.last && turnOf(aiLen - 1) !== ai.you) {
+      const ch = an.pieces.get(an.last.to) ?? "p";
+      setAnnounce(
+        `Máy: ${PIECE_NAMES_VI[ch.toLowerCase() as PieceType]} ${an.last.to}. Đến lượt bạn.`,
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ đọc khi số nước đổi.
+  }, [aiLen, phase]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc "Máy đang nghĩ" một lần mỗi lượt.
+    if (thinking) setAnnounce("Máy đang nghĩ");
+  }, [thinking, aiLen]);
+  useEffect(() => {
+    if (ai?.result) {
+      const r = resultText(ai.result, ai.you, ai.moves.length);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc kết quả ván.
+      setAnnounce(`${r.title} ${r.reason}`);
+    }
+  }, [ai?.result, ai?.you, ai?.moves.length]);
+
   // ---------- Thao tác ----------
   const send = useCallback((m: Parameters<Net["send"]>[0]) => netRef.current?.send(m), []);
 
   const doMove = useCallback(
     (from: string, to: string, promotion?: PieceType) => {
-      if (!room) return;
       const uci = from + to + (promotion ?? "");
+      if (inAi) {
+        setSelected(null);
+        setPromo(null);
+        return playAi(uci);
+      }
+      if (!room) return;
       setPending({ ply: room.moves.length, uci });
       setSelected(null);
       setPromo(null);
       send({ type: "move", ply: room.moves.length, uci });
     },
-    [room, send],
+    [room, send, inAi, playAi],
   );
 
   const onSquare = (sq: string | null) => {
@@ -519,7 +773,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   useEffect(() => {
     keyRef.current = (e) => {
       const arrow = ARROWS[e.key];
-      if (arrow && sceneRef.current && phase === "room") {
+      if (arrow && sceneRef.current && (phase === "room" || phase === "ai")) {
         e.preventDefault();
         const cur = cursor ?? (you === "b" ? "e7" : "e2");
         if (!kbd && cursor) return setKbd(true);
@@ -548,12 +802,13 @@ export function Chess({ ctx }: { ctx: GameContext }) {
     const ch = sq ? an.pieces.get(sq) : null;
     const where = sq ? `${sq}, ${ch ? pieceLabel(ch) : "ô trống"}. ` : "";
     const sel = effSelected ? `Đang chọn ${effSelected}. ` : "";
-    const chk = an.check && room?.status === "playing" ? "Vua đang bị chiếu. " : "";
+    const chk =
+      an.check && (inAi ? !ai?.result : room?.status === "playing") ? "Vua đang bị chiếu. " : "";
     c.setAttribute(
       "aria-label",
       `Bàn cờ. ${where}${sel}${chk}Dùng phím mũi tên để di chuyển, Enter để chọn hoặc đi, Esc để bỏ chọn.`,
     );
-  }, [cursor, kbd, an, effSelected, room?.status]);
+  }, [cursor, kbd, an, effSelected, room?.status, inAi, ai?.result]);
 
   const copyLink = async () => {
     if (!roomId) return;
@@ -593,7 +848,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   const meColor: Color = you ?? "w";
   const oppColor = opposite(meColor);
   const seatOf = (c: Color) => (c === "w" ? room?.white : room?.black);
-  const showBars = phase === "room";
+  const showBars = phase === "room" || inAi;
   const inRoom = phase === "room";
   const playing = inRoom && status === "playing";
   const turn = turnOf(moves.length);
@@ -604,6 +859,23 @@ export function Chess({ ctx }: { ctx: GameContext }) {
   const drawFromOpp = room?.drawOfferBy === oppColor;
   const drawFromMe = room?.drawOfferBy === meColor;
   const stageHidden = phase === "error" || phase === "unsupported";
+  const aiResult = ai?.result ? resultText(ai.result, ai.you, ai.moves.length) : null;
+  const aiWon = aiResult?.outcome === "win";
+  const aiScored =
+    aiWon && ai?.result?.reason === "checkmate" && ai.level === "hard" && !ai.assisted;
+  const aiBar = (c: Color, self: boolean) => (
+    <PlayerBar
+      color={c}
+      name={self ? name : BOT_NAME(ai!.level)}
+      you={self}
+      bot={!self}
+      thinking={!self && thinking}
+      captured={an.captured[opposite(c)]}
+      diff={materialDiff(an.captured, c)}
+      active={!self && thinking}
+      low={false}
+    />
+  );
   const timeLabel = room?.timeControl ?? prefs.timeControl;
 
   const bar = (c: Color, self: boolean) => {
@@ -633,6 +905,12 @@ export function Chess({ ctx }: { ctx: GameContext }) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="font-semibold">Chess</span>
+          {inAi && (
+            <Badge variant="secondary" className="gap-1.5">
+              <Icon name="cpu" className="size-3.5" />
+              Với máy · {LEVEL_LABEL[ai.level]}
+            </Badge>
+          )}
           {roomId && inRoom && (
             <Badge variant="secondary" className="gap-1.5 font-mono" title="Mã phòng">
               <StatusDot state={connDot} />
@@ -644,7 +922,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
           )}
         </div>
         <div className="flex">
-          {inRoom && (
+          {(inRoom || inAi) && (
             <>
               <Button
                 variant="ghost"
@@ -682,7 +960,7 @@ export function Chess({ ctx }: { ctx: GameContext }) {
         </div>
       </div>
 
-      {showBars && bar(oppColor, false)}
+      {showBars && (inAi ? aiBar(oppColor, false) : bar(oppColor, false))}
 
       {/* Bàn cờ 3D: canvas được gắn vào đây; các lớp phủ nằm đè lên */}
       <div
@@ -844,6 +1122,67 @@ export function Chess({ ctx }: { ctx: GameContext }) {
             )}
           </FloatCard>
         )}
+        {inAi && ai.result && aiResult && (
+          <FloatCard
+            label="Kết quả ván"
+            className="top-auto bottom-2 translate-y-0 bg-background/90 p-3 backdrop-blur-none"
+          >
+            <h3 className="text-xl font-bold">{aiResult.title}</h3>
+            <p className="text-sm text-muted-foreground">{aiResult.reason}</p>
+            {aiScored && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                {ctx.user ? "+1 ván thắng đã lưu" : "Chơi khách: không lưu"}
+              </span>
+            )}
+            {aiWon && !aiScored && (
+              <p className="text-xs text-muted-foreground">
+                {ai.level !== "hard"
+                  ? "Thắng mức Khó để được tính điểm"
+                  : "Có đi lại hoặc gợi ý: không tính điểm"}
+              </p>
+            )}
+            <div
+              className={cn(
+                "mt-1 grid w-full gap-2",
+                ai.result.reason === "resign" ? "grid-cols-2" : "grid-cols-3",
+              )}
+            >
+              <Button className="h-11" onClick={() => newAi(ai.level, prefs.aiColor)}>
+                Ván mới
+              </Button>
+              {ai.result.reason !== "resign" && (
+                <Button variant="outline" className="h-11" onClick={takeback}>
+                  Đi lại
+                </Button>
+              )}
+              <Button variant="outline" className="h-11" onClick={leaveAi}>
+                Về sảnh
+              </Button>
+            </div>
+          </FloatCard>
+        )}
+        {inAi && botError && !ai.result && (
+          <FloatCard label="Lỗi máy" className="gap-3">
+            <Icon name="warn" className="size-6 text-destructive" />
+            <p className="text-sm font-medium" role="alert">
+              Máy gặp lỗi khi tính nước đi.
+            </p>
+            <div className="grid w-full grid-cols-2 gap-2">
+              <Button
+                className="h-11"
+                onClick={() => {
+                  setBotError(false);
+                  setRetry((n) => n + 1);
+                }}
+              >
+                Thử lại
+              </Button>
+              <Button variant="outline" className="h-11" onClick={leaveAi}>
+                Về sảnh
+              </Button>
+            </div>
+          </FloatCard>
+        )}
         {toast && (
           <p
             role="status"
@@ -854,11 +1193,24 @@ export function Chess({ ctx }: { ctx: GameContext }) {
         )}
       </div>
 
-      {showBars && bar(meColor, true)}
+      {showBars && (inAi ? aiBar(meColor, true) : bar(meColor, true))}
 
       {/* Phần dưới: thay đổi theo trạng thái */}
       {lobbyView && (
         <Lobby
+          mode={prefs.mode}
+          aiLevel={prefs.aiLevel}
+          aiColor={prefs.aiColor}
+          aiSaved={saved}
+          onMode={(m) => updatePrefs({ mode: m })}
+          onAiLevel={(l) => updatePrefs({ aiLevel: l })}
+          onAiColor={(c) => updatePrefs({ aiColor: c })}
+          onAiStart={() => newAi(prefs.aiLevel, prefs.aiColor)}
+          onAiResume={() => saved && beginAi(saved)}
+          onAiDiscard={() => {
+            clearAiGame();
+            setSaved(null);
+          }}
           timeControl={prefs.timeControl}
           color={prefs.color}
           creating={phase === "creating"}
@@ -900,7 +1252,45 @@ export function Chess({ ctx }: { ctx: GameContext }) {
           </div>
         </>
       )}
-      {inRoom && room && room.status !== "waiting" && <MoveList san={an.san} />}
+      {inAi && !ai.result && (
+        <>
+          <p className="h-4 text-center text-xs text-muted-foreground" aria-hidden="true">
+            {thinking ? "Máy đang nghĩ..." : myTurn ? "Đến lượt bạn" : ""}
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            <Button
+              variant="outline"
+              className="h-11 sm:h-9"
+              disabled={!myTurn || botError || (hintLoading && !hint)}
+              aria-busy={hintLoading}
+              aria-label="Gợi ý một nước đi"
+              onClick={askHint}
+            >
+              <Icon name={hintLoading ? "spin" : "bulb"} />
+              Gợi ý
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 sm:h-9"
+              disabled={!canTakeback}
+              aria-label="Đi lại: bỏ nước vừa đi"
+              onClick={takeback}
+            >
+              <Icon name="undo" />
+              Đi lại
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive sm:h-9"
+              onClick={() => setConfirm("resign")}
+            >
+              <Icon name="flag" />
+              Đầu hàng
+            </Button>
+          </div>
+        </>
+      )}
+      {((inRoom && room && room.status !== "waiting") || inAi) && <MoveList san={an.san} />}
 
       {(phase === "error" || phase === "unsupported") && (
         <div className="flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-lg border bg-muted p-4 text-center">
@@ -953,13 +1343,15 @@ export function Chess({ ctx }: { ctx: GameContext }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Đầu hàng ván này?</AlertDialogTitle>
-            <AlertDialogDescription>Đối thủ sẽ thắng ngay.</AlertDialogDescription>
+            <AlertDialogDescription>
+              {inAi ? "Máy sẽ thắng ngay." : "Đối thủ sẽ thắng ngay."}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Huỷ</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={() => send({ type: "resign" })}
+              onClick={() => (inAi ? resignAi() : send({ type: "resign" }))}
             >
               Đầu hàng
             </AlertDialogAction>

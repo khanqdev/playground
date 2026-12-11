@@ -1,5 +1,14 @@
+import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
-import { analyze, isPromotion, legalTargets, materialDiff, parseUci, resultText } from "./logic";
+import {
+  analyze,
+  isPromotion,
+  legalTargets,
+  materialDiff,
+  outcome,
+  parseUci,
+  resultText,
+} from "./logic";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -61,5 +70,25 @@ describe("resultText", () => {
     expect(resultText({ winner: "w", reason: "timeout" }, "b", 20).reason).toContain("Bạn hết giờ");
     expect(resultText({ winner: null, reason: "threefold" }, "w", 30).title).toBe("Hòa");
     expect(resultText({ winner: null, reason: "aborted" }, "w", 0).outcome).toBe("aborted");
+  });
+});
+
+describe("outcome", () => {
+  it("nhận ra chiếu hết, hết nước đi, không đủ quân, lặp 3 lần, luật 50 nước", () => {
+    const mate = new Chess();
+    for (const m of ["f2f3", "e7e5", "g2g4", "d8h4"])
+      mate.move({ from: m.slice(0, 2), to: m.slice(2, 4) });
+    expect(outcome(mate, "b")).toEqual({ winner: "b", reason: "checkmate" });
+    expect(outcome(new Chess("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"), "w")).toEqual({
+      winner: null,
+      reason: "stalemate",
+    });
+    expect(outcome(new Chess("8/8/8/4k3/8/8/8/4K3 w - - 0 1"), "b")?.reason).toBe("insufficient");
+    expect(outcome(new Chess("4k3/8/8/8/8/8/4R3/4K3 w - - 100 80"), "b")?.reason).toBe("fifty");
+    const rep = new Chess();
+    for (const m of ["g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8"])
+      rep.move({ from: m.slice(0, 2), to: m.slice(2, 4) });
+    expect(outcome(rep, "b")?.reason).toBe("threefold");
+    expect(outcome(new Chess(), "b")).toBeNull();
   });
 });

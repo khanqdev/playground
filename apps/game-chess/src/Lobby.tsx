@@ -1,4 +1,4 @@
-// Sảnh: tạo phòng (chọn thời gian, màu) hoặc vào phòng bằng mã.
+// Sảnh: chọn chế độ; online: tạo phòng (chọn thời gian, màu) hoặc vào phòng bằng mã; với máy: chọn mức và màu.
 import {
   ROOM_ID_ALPHABET,
   ROOM_ID_LENGTH,
@@ -8,6 +8,8 @@ import {
 import { Button } from "@playground/ui";
 import { Input } from "@playground/ui/components/input";
 import { useState } from "react";
+import { LEVEL_LABEL, LEVELS, type Level } from "./ai/protocol";
+import type { AiGame } from "./ai/store";
 import { ColorDot, Icon, RadioGroup } from "./ui";
 
 const TIMES: { value: TimeControl; label: string; sub: string }[] = [
@@ -39,7 +41,29 @@ const COLORS: { value: ColorChoice; label: React.ReactNode }[] = [
   },
 ];
 
+const MODES: { value: "online" | "ai"; label: string }[] = [
+  { value: "online", label: "Chơi online" },
+  { value: "ai", label: "Chơi với máy" },
+];
+
+const LEVEL_SUB: Record<Level, string> = {
+  easy: "Mới học, hay sơ hở",
+  medium: "Chơi chắc, ít sơ hở",
+  hard: "Tính sâu, khó thắng",
+};
+const LEVEL_OPTIONS = LEVELS.map((l) => ({ value: l, label: LEVEL_LABEL[l], sub: LEVEL_SUB[l] }));
+
 export function Lobby({
+  mode,
+  aiLevel,
+  aiColor,
+  aiSaved,
+  onMode,
+  onAiLevel,
+  onAiColor,
+  onAiStart,
+  onAiResume,
+  onAiDiscard,
   timeControl,
   color,
   creating,
@@ -50,6 +74,16 @@ export function Lobby({
   onJoin,
   onLogin,
 }: {
+  mode: "online" | "ai";
+  aiLevel: Level;
+  aiColor: ColorChoice;
+  aiSaved: AiGame | null;
+  onMode(m: "online" | "ai"): void;
+  onAiLevel(l: Level): void;
+  onAiColor(c: ColorChoice): void;
+  onAiStart(): void;
+  onAiResume(): void;
+  onAiDiscard(): void;
   timeControl: TimeControl;
   color: ColorChoice;
   creating: boolean;
@@ -62,8 +96,63 @@ export function Lobby({
 }) {
   const [code, setCode] = useState("");
   const full = code.length === ROOM_ID_LENGTH;
+  const modes = <RadioGroup label="Chế độ" value={mode} options={MODES} onChange={onMode} />;
+  if (mode === "ai")
+    return (
+      <>
+        {modes}
+        {aiSaved && (
+          <div className="flex flex-col gap-2 rounded-lg border border-primary/40 bg-brand-50 p-3 sm:flex-row sm:items-center sm:gap-3">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold text-brand-700">Ván đang dở</h3>
+              <p className="text-sm text-muted-foreground">
+                {LEVEL_LABEL[aiSaved.level]} · Bạn cầm {aiSaved.you === "w" ? "Trắng" : "Đen"} ·{" "}
+                {Math.ceil(aiSaved.moves.length / 2)} nước
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <Button className="h-11 sm:h-9" onClick={onAiResume}>
+                Tiếp tục
+              </Button>
+              <Button variant="ghost" className="h-11 sm:h-9" onClick={onAiDiscard}>
+                Bỏ ván
+              </Button>
+            </div>
+          </div>
+        )}
+        <section className="rounded-lg border p-3" aria-labelledby="chess-ai">
+          <h3 id="chess-ai" className="mb-2 font-semibold">
+            Chơi với máy
+          </h3>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Mức độ</p>
+          <RadioGroup
+            label="Mức độ"
+            value={aiLevel}
+            options={LEVEL_OPTIONS}
+            onChange={onAiLevel}
+            className="mb-3"
+          />
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Bạn cầm quân</p>
+          <RadioGroup
+            label="Màu quân"
+            value={aiColor}
+            options={COLORS}
+            onChange={onAiColor}
+            className="mb-3"
+          />
+          <Button className="h-11 w-full sm:h-9" onClick={onAiStart}>
+            Bắt đầu
+          </Button>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Chỉ thắng ở mức Khó, không đi lại và không dùng gợi ý mới được tính điểm.
+          </p>
+        </section>
+        {showLogin && <LoginHint onLogin={onLogin} text="Đăng nhập để lưu số ván thắng." />}
+      </>
+    );
   return (
     <>
+      {modes}
       <section className="rounded-lg border p-3" aria-labelledby="chess-create">
         <h3 id="chess-create" className="mb-2 font-semibold">
           Tạo phòng mới

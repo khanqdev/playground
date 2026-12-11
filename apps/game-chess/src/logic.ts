@@ -75,6 +75,16 @@ export function analyze(moves: string[], fen?: string): Analysis {
   };
 }
 
+/** Kết quả ván tính bằng chess.js sau nước của `mover` (đầu hàng do người gọi đặt). */
+export function outcome(game: Chess, mover: Color): GameResult | null {
+  if (game.isCheckmate()) return { winner: mover, reason: "checkmate" };
+  if (game.isStalemate()) return { winner: null, reason: "stalemate" };
+  if (game.isInsufficientMaterial()) return { winner: null, reason: "insufficient" };
+  if (game.isThreefoldRepetition()) return { winner: null, reason: "threefold" };
+  if (game.isDrawByFiftyMoves()) return { winner: null, reason: "fifty" };
+  return null;
+}
+
 /** Chênh lệch vật chất của `color` (dương = đang hơn quân). */
 export function materialDiff(captured: Record<Color, PieceType[]>, color: Color): number {
   const sum = (l: PieceType[]) => l.reduce((n, t) => n + VALUE[t], 0);
