@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "experimentalDecorators": false,
+    "useDefineForClassFields": false
+  },
+  "angularCompilerOptions": { "strictTemplates": true },
+  "include": ["src", "vite.config.ts"]
+}

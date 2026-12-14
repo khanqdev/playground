@@ -1,0 +1,17 @@
+/* Không dùng preflight để không reset CSS của shell khi game được nhúng. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+@import "@playground/ui/theme.css";
+@source "./";
+
+/* Không có preflight nên tự bỏ lề/đệm mặc định của tiêu đề, đoạn và danh sách trong game. */
+@layer base {
+  ludo-game :where(h2, h3, p, ul) {
+    margin: 0;
+  }
+  ludo-game :where(ul) {
+    padding: 0;
+    list-style: none;
+  }
+}
