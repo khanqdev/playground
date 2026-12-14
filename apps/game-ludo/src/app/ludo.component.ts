@@ -21,7 +21,7 @@ import {
   type Seat,
 } from "../engine/rules";
 import { clearGame, loadGame, markScored, saveGame, wasScored } from "../engine/store";
-import type { LudoScene, Pick, ViewMode } from "../scene/scene";
+import type { LudoScene, Pick } from "../scene/scene";
 import { BoardComponent } from "./board.component";
 import { LobbyComponent } from "./lobby.component";
 import { GAME_CTX } from "./tokens";
@@ -33,7 +33,6 @@ const DOT: Record<Color, string> = {
   blue: "bg-blue-600",
 };
 const KIND_LABEL = { human: "Người", easy: "Máy (Dễ)", medium: "Máy (Vừa)" };
-const VIEWS: { mode: ViewMode; label: string }[] = [{ mode: "default", label: "Mặc định" }];
 
 @Component({
   selector: "ludo-game",
@@ -52,13 +51,11 @@ export class LudoComponent {
   readonly dot = DOT;
   readonly colorLabel = COLOR_LABEL;
   readonly kindLabel = KIND_LABEL;
-  readonly views = VIEWS;
   readonly state = signal<GameState | null>(null);
   readonly screen = signal<"lobby" | "resume" | "play">("lobby");
   readonly webgl = signal<"loading" | "ok" | "fail">("loading");
   readonly busy = signal(false);
   readonly log = signal<string[]>([]);
-  readonly view = signal<ViewMode>("default");
   readonly saveFailed = signal(false);
   readonly rulesOpen = signal(false);
   readonly lastDice = signal<number | null>(null);
@@ -182,10 +179,6 @@ export class LudoComponent {
   }
   login() {
     this.ctx.bus.emit(GAME_EVENTS.AUTH_LOGIN, { gameId: this.ctx.gameId });
-  }
-  setView(mode: ViewMode) {
-    this.view.set(mode);
-    this.scene?.setView(mode);
   }
   highlight(piece: number | null) {
     const s = this.state();
