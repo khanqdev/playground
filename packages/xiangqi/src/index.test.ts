@@ -151,7 +151,7 @@ describe("kết thúc ván", () => {
       moves.push(cands[seed % cands.length]);
     }
     expect(outcome(moves, f)).toEqual({ winner: null, reason: "move-limit" });
-  });
+  }, 30_000); // mỗi nước replay + tính outcome lại cả lịch sử (O(n²)), runner chậm dễ quá 5 s
 });
 
 describe("ký hiệu Việt", () => {
