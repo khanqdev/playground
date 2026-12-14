@@ -745,230 +745,232 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
         </Button>
       </div>
 
-      {showBoard && (inAi ? aiBar(oppColor, false) : bar(oppColor, false))}
-
       {showBoard && (
-        <div className="relative w-full overflow-hidden rounded-lg border max-sm:-mx-3 max-sm:w-[calc(100%+1.5rem)]">
-          <Board
-            pieces={an.pieces}
-            you={meColor}
-            selected={effSelected}
-            targets={targets}
-            last={an.last}
-            check={gameOn ? an.check : null}
-            hint={inAi && myTurn ? hint : null}
-            cursor={kbd && myTurn ? cursor : null}
-            plies={moves.length}
-            game={room?.game ?? 0}
-            dim={locked || waiting}
-            label={boardLabel}
-            onPick={(sq) => {
-              setKbd(false);
-              onSquare(sq);
-            }}
-            onKeyDown={onKey}
-          />
-          {an.check && gameOn && (
-            <p
-              role="status"
-              className="absolute top-1 left-1/2 z-10 -translate-x-1/2 rounded-full bg-destructive px-3 py-0.5 text-sm font-semibold text-white shadow"
-            >
-              Chiếu tướng!
-            </p>
-          )}
-          {inRoom && !room && <Overlay>Đang kết nối...</Overlay>}
-          {inRoom && room && !open && <Overlay>Đang kết nối lại...</Overlay>}
-          {waiting && roomId && (
-            <FloatCard label="Đang chờ đối thủ">
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Icon name="spin" />
-                Đang chờ đối thủ...
-              </p>
+        <>
+          <div className="relative w-full overflow-hidden rounded-lg border max-sm:-mx-3 max-sm:w-[calc(100%+1.5rem)]">
+            <Board
+              pieces={an.pieces}
+              you={meColor}
+              selected={effSelected}
+              targets={targets}
+              last={an.last}
+              check={gameOn ? an.check : null}
+              hint={inAi && myTurn ? hint : null}
+              cursor={kbd && myTurn ? cursor : null}
+              plies={moves.length}
+              game={room?.game ?? 0}
+              dim={locked || waiting}
+              label={boardLabel}
+              onPick={(sq) => {
+                setKbd(false);
+                onSquare(sq);
+              }}
+              onKeyDown={onKey}
+            />
+            {an.check && gameOn && (
               <p
-                className="font-mono text-2xl font-bold tracking-[0.2em] sm:text-3xl sm:tracking-[0.25em]"
-                aria-label={`Mã phòng ${roomId.split("").join(" ")}`}
+                role="status"
+                className="absolute top-1 left-1/2 z-10 -translate-x-1/2 rounded-full bg-destructive px-3 py-0.5 text-sm font-semibold text-white shadow"
               >
-                {roomId}
+                Chiếu tướng!
               </p>
-              <div className="flex w-full gap-2 max-sm:grid max-sm:grid-cols-2">
-                <Input
-                  readOnly
-                  aria-label="Link mời"
-                  value={inviteLink(roomId)}
-                  className="font-mono text-xs max-sm:hidden"
-                  onFocus={(e) => e.currentTarget.select()}
-                />
-                <Button
-                  size="sm"
-                  variant={copied ? "outline" : "default"}
-                  className={cn("max-sm:h-11", copied && "border-emerald-500 text-emerald-700")}
-                  onClick={copyLink}
+            )}
+            {inRoom && !room && <Overlay>Đang kết nối...</Overlay>}
+            {inRoom && room && !open && <Overlay>Đang kết nối lại...</Overlay>}
+            {waiting && roomId && (
+              <FloatCard label="Đang chờ đối thủ">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Icon name="spin" />
+                  Đang chờ đối thủ...
+                </p>
+                <p
+                  className="font-mono text-2xl font-bold tracking-[0.2em] sm:text-3xl sm:tracking-[0.25em]"
+                  aria-label={`Mã phòng ${roomId.split("").join(" ")}`}
                 >
-                  <Icon name={copied ? "check" : "copy"} />
-                  {copied ? "Đã sao chép" : "Sao chép link"}
-                </Button>
-                {typeof navigator.share === "function" && (
-                  <Button size="sm" className="max-sm:h-11" onClick={share}>
-                    <Icon name="share" />
-                    Chia sẻ
+                  {roomId}
+                </p>
+                <div className="flex w-full gap-2 max-sm:grid max-sm:grid-cols-2">
+                  <Input
+                    readOnly
+                    aria-label="Link mời"
+                    value={inviteLink(roomId)}
+                    className="font-mono text-xs max-sm:hidden"
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                  <Button
+                    size="sm"
+                    variant={copied ? "outline" : "default"}
+                    className={cn("max-sm:h-11", copied && "border-emerald-500 text-emerald-700")}
+                    onClick={copyLink}
+                  >
+                    <Icon name={copied ? "check" : "copy"} />
+                    {copied ? "Đã sao chép" : "Sao chép link"}
                   </Button>
-                )}
-              </div>
-              <p className="text-sm">
-                {timeLabel} · Bạn cầm <span className="font-semibold">{sideName(meColor)}</span>
-              </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground max-sm:h-11"
-                onClick={leaveRoom}
-              >
-                Huỷ phòng
-              </Button>
-            </FloatCard>
-          )}
-          {drawFromOpp && playing && open && (
-            <div
-              role="alertdialog"
-              aria-label="Đối thủ xin hòa"
-              className="absolute inset-x-2 top-8 z-10 flex items-center gap-2 rounded-lg border bg-background/95 p-2 shadow-md"
-            >
-              <p className="flex-1 text-sm font-medium">Đối thủ xin hòa</p>
-              <Button
-                variant="outline"
-                className="px-3"
-                onClick={() => send({ type: "draw:decline" })}
-              >
-                Từ chối
-              </Button>
-              <Button className="px-3" onClick={() => send({ type: "draw:accept" })}>
-                Đồng ý
-              </Button>
-            </div>
-          )}
-          {inRoom && room?.status === "over" && result && open && (
-            <FloatCard
-              label="Kết quả ván"
-              className="top-auto bottom-2 translate-y-0 bg-background/90 p-3 backdrop-blur-none"
-            >
-              <h3 className="text-xl font-bold">{result.title}</h3>
-              <p className="text-sm text-muted-foreground">{result.reason}</p>
-              {result.outcome === "win" && ctx.user && (
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-                  +1 ván thắng đã lưu
-                </span>
-              )}
-              {!ctx.user && result.outcome !== "aborted" && (
-                <p className="text-xs text-muted-foreground">Chơi khách: không lưu.</p>
-              )}
-              {rematchFromOpp && (
-                <div className="w-full rounded-lg bg-brand-50 p-2 text-sm text-brand-700">
-                  Đối thủ muốn chơi ván mới (đổi màu).
+                  {typeof navigator.share === "function" && (
+                    <Button size="sm" className="max-sm:h-11" onClick={share}>
+                      <Icon name="share" />
+                      Chia sẻ
+                    </Button>
+                  )}
                 </div>
-              )}
-              <div className="mt-1 grid w-full grid-cols-2 gap-2">
-                {rematchFromOpp ? (
-                  <Button className="h-11" onClick={() => send({ type: "rematch:accept" })}>
-                    Đồng ý
+                <p className="text-sm">
+                  {timeLabel} · Bạn cầm <span className="font-semibold">{sideName(meColor)}</span>
+                </p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground max-sm:h-11"
+                  onClick={leaveRoom}
+                >
+                  Huỷ phòng
+                </Button>
+              </FloatCard>
+            )}
+            {drawFromOpp && playing && open && (
+              <div
+                role="alertdialog"
+                aria-label="Đối thủ xin hòa"
+                className="absolute inset-x-2 top-8 z-10 flex items-center gap-2 rounded-lg border bg-background/95 p-2 shadow-md"
+              >
+                <p className="flex-1 text-sm font-medium">Đối thủ xin hòa</p>
+                <Button
+                  variant="outline"
+                  className="px-3"
+                  onClick={() => send({ type: "draw:decline" })}
+                >
+                  Từ chối
+                </Button>
+                <Button className="px-3" onClick={() => send({ type: "draw:accept" })}>
+                  Đồng ý
+                </Button>
+              </div>
+            )}
+            {inRoom && room?.status === "over" && result && open && (
+              <FloatCard
+                label="Kết quả ván"
+                className="top-auto bottom-2 translate-y-0 bg-background/90 p-3 backdrop-blur-none"
+              >
+                <h3 className="text-xl font-bold">{result.title}</h3>
+                <p className="text-sm text-muted-foreground">{result.reason}</p>
+                {result.outcome === "win" && ctx.user && (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                    +1 ván thắng đã lưu
+                  </span>
+                )}
+                {!ctx.user && result.outcome !== "aborted" && (
+                  <p className="text-xs text-muted-foreground">Chơi khách: không lưu.</p>
+                )}
+                {rematchFromOpp && (
+                  <div className="w-full rounded-lg bg-brand-50 p-2 text-sm text-brand-700">
+                    Đối thủ muốn chơi ván mới (đổi màu).
+                  </div>
+                )}
+                <div className="mt-1 grid w-full grid-cols-2 gap-2">
+                  {rematchFromOpp ? (
+                    <Button className="h-11" onClick={() => send({ type: "rematch:accept" })}>
+                      Đồng ý
+                    </Button>
+                  ) : (
+                    <Button
+                      className="h-11"
+                      disabled={rematchFromMe}
+                      onClick={() => send({ type: "rematch:offer" })}
+                    >
+                      {rematchFromMe ? (
+                        <>
+                          <Icon name="spin" />
+                          Đang chờ...
+                        </>
+                      ) : (
+                        "Ván mới"
+                      )}
+                    </Button>
+                  )}
+                  <Button variant="outline" className="h-11" onClick={leaveRoom}>
+                    Về sảnh
                   </Button>
-                ) : (
+                </div>
+                {rematchFromMe && (
+                  <p className="text-xs text-muted-foreground">Đang chờ đối thủ đồng ý...</p>
+                )}
+              </FloatCard>
+            )}
+            {inAi && ai.result && aiResult && (
+              <FloatCard
+                label="Kết quả ván"
+                className="top-auto bottom-2 translate-y-0 bg-background/90 p-3 backdrop-blur-none"
+              >
+                <h3 className="text-xl font-bold">{aiResult.title}</h3>
+                <p className="text-sm text-muted-foreground">{aiResult.reason}</p>
+                {aiScored && (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                    {ctx.user ? "+1 ván thắng đã lưu" : "Chơi khách: không lưu"}
+                  </span>
+                )}
+                {aiWon && !aiScored && (
+                  <p className="text-xs text-muted-foreground">
+                    {ai.level !== "hard"
+                      ? "Thắng mức Khó để được tính điểm"
+                      : "Có đi lại hoặc gợi ý: không tính điểm"}
+                  </p>
+                )}
+                <div
+                  className={cn(
+                    "mt-1 grid w-full gap-2",
+                    ai.result.reason === "resign" ? "grid-cols-2" : "grid-cols-3",
+                  )}
+                >
+                  <Button className="h-11" onClick={() => newAi(ai.level, prefs.aiColor)}>
+                    Ván mới
+                  </Button>
+                  {ai.result.reason !== "resign" && (
+                    <Button variant="outline" className="h-11" onClick={takeback}>
+                      Đi lại
+                    </Button>
+                  )}
+                  <Button variant="outline" className="h-11" onClick={leaveAi}>
+                    Về sảnh
+                  </Button>
+                </div>
+              </FloatCard>
+            )}
+            {inAi && botError && !ai.result && (
+              <FloatCard label="Lỗi máy" className="gap-3">
+                <Icon name="warn" className="size-6 text-destructive" />
+                <p className="text-sm font-medium" role="alert">
+                  Máy gặp lỗi khi tính nước đi.
+                </p>
+                <div className="grid w-full grid-cols-2 gap-2">
                   <Button
                     className="h-11"
-                    disabled={rematchFromMe}
-                    onClick={() => send({ type: "rematch:offer" })}
+                    onClick={() => {
+                      setBotError(false);
+                      setRetry((n) => n + 1);
+                    }}
                   >
-                    {rematchFromMe ? (
-                      <>
-                        <Icon name="spin" />
-                        Đang chờ...
-                      </>
-                    ) : (
-                      "Ván mới"
-                    )}
+                    Thử lại
                   </Button>
-                )}
-                <Button variant="outline" className="h-11" onClick={leaveRoom}>
-                  Về sảnh
-                </Button>
-              </div>
-              {rematchFromMe && (
-                <p className="text-xs text-muted-foreground">Đang chờ đối thủ đồng ý...</p>
-              )}
-            </FloatCard>
-          )}
-          {inAi && ai.result && aiResult && (
-            <FloatCard
-              label="Kết quả ván"
-              className="top-auto bottom-2 translate-y-0 bg-background/90 p-3 backdrop-blur-none"
-            >
-              <h3 className="text-xl font-bold">{aiResult.title}</h3>
-              <p className="text-sm text-muted-foreground">{aiResult.reason}</p>
-              {aiScored && (
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-                  {ctx.user ? "+1 ván thắng đã lưu" : "Chơi khách: không lưu"}
-                </span>
-              )}
-              {aiWon && !aiScored && (
-                <p className="text-xs text-muted-foreground">
-                  {ai.level !== "hard"
-                    ? "Thắng mức Khó để được tính điểm"
-                    : "Có đi lại hoặc gợi ý: không tính điểm"}
-                </p>
-              )}
-              <div
-                className={cn(
-                  "mt-1 grid w-full gap-2",
-                  ai.result.reason === "resign" ? "grid-cols-2" : "grid-cols-3",
-                )}
+                  <Button variant="outline" className="h-11" onClick={leaveAi}>
+                    Về sảnh
+                  </Button>
+                </div>
+              </FloatCard>
+            )}
+            {toast && (
+              <p
+                role="status"
+                className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-sm whitespace-nowrap text-background shadow-lg"
               >
-                <Button className="h-11" onClick={() => newAi(ai.level, prefs.aiColor)}>
-                  Ván mới
-                </Button>
-                {ai.result.reason !== "resign" && (
-                  <Button variant="outline" className="h-11" onClick={takeback}>
-                    Đi lại
-                  </Button>
-                )}
-                <Button variant="outline" className="h-11" onClick={leaveAi}>
-                  Về sảnh
-                </Button>
-              </div>
-            </FloatCard>
-          )}
-          {inAi && botError && !ai.result && (
-            <FloatCard label="Lỗi máy" className="gap-3">
-              <Icon name="warn" className="size-6 text-destructive" />
-              <p className="text-sm font-medium" role="alert">
-                Máy gặp lỗi khi tính nước đi.
+                {toast}
               </p>
-              <div className="grid w-full grid-cols-2 gap-2">
-                <Button
-                  className="h-11"
-                  onClick={() => {
-                    setBotError(false);
-                    setRetry((n) => n + 1);
-                  }}
-                >
-                  Thử lại
-                </Button>
-                <Button variant="outline" className="h-11" onClick={leaveAi}>
-                  Về sảnh
-                </Button>
-              </div>
-            </FloatCard>
-          )}
-          {toast && (
-            <p
-              role="status"
-              className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-sm whitespace-nowrap text-background shadow-lg"
-            >
-              {toast}
-            </p>
-          )}
-        </div>
+            )}
+          </div>
+          <div className="flex gap-4">
+            {inAi ? aiBar(oppColor, false) : bar(oppColor, false)}
+            {inAi ? aiBar(meColor, true) : bar(meColor, true)}
+          </div>
+        </>
       )}
-
-      {showBoard && (inAi ? aiBar(meColor, true) : bar(meColor, true))}
 
       {/* Phần dưới: thay đổi theo trạng thái */}
       {lobbyView && (

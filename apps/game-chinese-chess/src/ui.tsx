@@ -188,7 +188,7 @@ export function PlayerBar({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-lg border px-2.5 py-1.5",
+        "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 grow ",
         you && active && "border-primary/40",
         low && "border-destructive/40",
         offline && "border-amber-300 bg-amber-50",

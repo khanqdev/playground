@@ -167,15 +167,8 @@ export function Board(p: BoardProps) {
       >
         Sở hà · Hán giới
       </text>
-      {bottom.map((n, i) => (
-        <g key={n} fontSize={13} fill={LINE} textAnchor="middle">
-          <text x={x(i)} y={H - 8}>
-            {n}
-          </text>
-          <text x={x(i)} y={16}>
-            {10 - n}
-          </text>
-        </g>
+      {bottom.map((n) => (
+        <g key={n} fontSize={13} fill={LINE} textAnchor="middle"></g>
       ))}
 
       <g className={cn(p.dim && "opacity-50")}>
