@@ -9,13 +9,19 @@ import {
   type CreateRoomResponse,
 } from "@playground/chess-protocol";
 import { ChessRoom } from "./room";
+import { LudoRoom } from "./ludo-room";
 import { XiangqiRoom } from "./xiangqi-room";
+import {
+  sanitizeName,
+  type CreateRoomResponse as LudoCreateRoomResponse,
+} from "@playground/ludo-protocol";
 
-export { ChessRoom, XiangqiRoom };
+export { ChessRoom, LudoRoom, XiangqiRoom };
 
 interface Env {
   ROOMS: DurableObjectNamespace<ChessRoom>;
   XIANGQI_ROOMS: DurableObjectNamespace<XiangqiRoom>;
+  LUDO_ROOMS: DurableObjectNamespace<LudoRoom>;
   ALLOWED_ORIGINS: string;
 }
 
@@ -30,6 +36,59 @@ function randomRoomId(): string {
     }
   }
   return id;
+}
+
+async function ludo(
+  request: Request,
+  env: Env,
+  url: URL,
+  json: (body: unknown, status?: number) => Response,
+  cors: Record<string, string>,
+): Promise<Response> {
+  const path = url.pathname.slice("/ludo".length);
+  const ROOMS = env.LUDO_ROOMS;
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...cors,
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "86400",
+      },
+    });
+  }
+
+  if (path === "/rooms" && request.method === "POST") {
+    const text = await request.text();
+    let name: unknown;
+    try {
+      if (text.length > 1024) throw new Error();
+      name = JSON.parse(text).name;
+      if (typeof name !== "string") throw new Error();
+    } catch {
+      return json({ error: "bad-body" }, 400);
+    }
+    for (let i = 0; i < 5; i++) {
+      const roomId = randomRoomId();
+      const made = await ROOMS.get(ROOMS.idFromName(roomId)).init(roomId, sanitizeName(name));
+      if (made) return json({ roomId, ...made } satisfies LudoCreateRoomResponse, 201);
+    }
+    return json({ error: "busy" }, 503);
+  }
+
+  const m = path.match(/^\/rooms\/([^/]+)(\/ws)?$/);
+  if (m && request.method === "GET") {
+    const roomId = normalizeRoomId(decodeURIComponent(m[1]));
+    if (!isRoomId(roomId)) return new Response("Not found", { status: 404, headers: cors });
+    const stub = ROOMS.get(ROOMS.idFromName(roomId));
+    if (!m[2]) return (await stub.exists()) ? json({ exists: true }) : json({ exists: false }, 404);
+    if (request.headers.get("Upgrade") !== "websocket")
+      return new Response("Upgrade Required", { status: 426 });
+    return stub.fetch(request);
+  }
+  return new Response("Not found", { status: 404, headers: cors });
 }
 
 export default {
@@ -48,6 +107,9 @@ export default {
       });
 
     const url = new URL(request.url);
+    // `/ludo/rooms...`: Cờ cá ngựa, phòng ở namespace riêng, tạo phòng chỉ cần tên.
+    if (url.pathname.startsWith("/ludo/")) return ludo(request, env, url, json, cors);
+
     // `/xiangqi/rooms...` dùng cùng logic route với `/rooms...` nhưng phòng nằm ở namespace cờ tướng.
     const xiangqi = url.pathname.startsWith("/xiangqi/");
     const path = xiangqi ? url.pathname.slice("/xiangqi".length) : url.pathname;

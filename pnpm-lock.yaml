@@ -41,6 +41,12 @@ importers:
       '@playground/chess-protocol':
         specifier: workspace:*
         version: link:../../packages/chess-protocol
+      '@playground/ludo-engine':
+        specifier: workspace:*
+        version: link:../../packages/ludo-engine
+      '@playground/ludo-protocol':
+        specifier: workspace:*
+        version: link:../../packages/ludo-protocol
       '@playground/xiangqi':
         specifier: workspace:*
         version: link:../../packages/xiangqi
