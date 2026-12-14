@@ -53,21 +53,6 @@
             </button>
           </div>
         }
-        <div class="absolute top-2 right-2 flex gap-1 md:hidden" role="group" aria-label="Góc nhìn">
-          @for (v of views; track v.mode) {
-            <button
-              type="button"
-              class="h-9 rounded-md px-2 text-xs font-medium backdrop-blur"
-              [class]="
-                view() === v.mode ? 'bg-primary text-primary-foreground' : 'bg-background/80'
-              "
-              [attr.aria-pressed]="view() === v.mode"
-              (click)="setView(v.mode)"
-            >
-              {{ v.label }}
-            </button>
-          }
-        </div>
       }
       @if (canRoll()) {
         <div

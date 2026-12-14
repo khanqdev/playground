@@ -53,7 +53,6 @@ import {
 import type { GameState } from "../engine/rules";
 import { dieOrientation, FACE_VALUES } from "./dice";
 
-export type ViewMode = "default" | "top" | "close";
 export interface Pick {
   seat: number;
   piece: number;
@@ -87,11 +86,8 @@ const YARD_CORNER: Record<Color, [number, number]> = {
   yellow: [1, 1],
   blue: [-1, 1],
 };
-const VIEWS: Record<ViewMode, { d: number; polar: number }> = {
-  default: { d: 25, polar: 0.92 }, // ~53° so với phương thẳng đứng
-  top: { d: 34, polar: 0.02 },
-  close: { d: 11, polar: 1.1 },
-};
+// Góc nhìn mặc định duy nhất: ~53° so với phương thẳng đứng. Người chơi vẫn kéo/zoom tự do bằng chuột.
+const VIEW = { d: 25, polar: 0.92 };
 const PICK_RADIUS = 24; // px
 const PAN_MIN = new Vector3(-7, 0, -7);
 const PAN_MAX = new Vector3(7, 0, 7);
@@ -151,11 +147,7 @@ export class LudoScene {
   private pawnGeo: BufferGeometry;
   private pmrem: PMREMGenerator;
   private seatColors: Color[] = [];
-  private mode: ViewMode = "default";
   private az = Math.atan2(-1, -1);
-  private focusColor: Color = "red";
-  /** Người chơi đã tự kéo/zoom: ngừng tự xoay theo ghế cho tới khi bấm nút Góc nhìn. */
-  private userMoved = false;
   private firstFrame = false;
   private down: { x: number; y: number; t: number } | null = null;
   private ro: ResizeObserver;
@@ -202,7 +194,6 @@ export class LudoScene {
     this.controls.maxDistance = 90;
     this.controls.maxPolarAngle = Math.PI / 2 - 0.04; // xem được sát mặt bàn nhưng không chui xuống dưới
     this.controls.screenSpacePanning = false; // kéo chuột phải/hai ngón: trượt trên mặt bàn
-    this.controls.addEventListener("start", () => (this.userMoved = true));
 
     this.buildBoard();
     this.pawnGeo = this.buildPawns();
@@ -608,30 +599,19 @@ export class LudoScene {
     this.die.quaternion.copy(q); // luôn dừng đúng mặt, kể cả khi tab ẩn giữa lúc lăn
   }
 
-  setView(mode: ViewMode) {
-    this.mode = mode;
-    this.userMoved = false;
-    this.applyView(true);
-  }
-
-  /** Tự xoay về phía ghế (trừ khi người chơi vừa chạm camera hoặc bật giảm chuyển động). */
+  /** Quay camera về góc mặc định nhìn từ phía ghế (mỗi lượt người chơi, kể cả khi họ đã kéo xoay). */
   focusSeat(color: Color) {
-    this.focusColor = color;
     const [cx, cz] = YARD_CORNER[color];
     this.az = Math.atan2(cx, cz);
-    if (this.reduced || this.userMoved) return;
+    if (this.reduced) return;
     this.applyView(true);
   }
 
   private applyView(animate: boolean) {
-    const v = VIEWS[this.mode];
+    const v = VIEW;
     const aspect = this.camera.aspect || 1;
     const goalD = v.d * this.fit(aspect); // khung vuông hoặc dọc: lùi để thấy đủ bàn
     const goalTarget = new Vector3();
-    if (this.mode === "close") {
-      const [cx, cz] = YARD_CORNER[this.focusColor];
-      goalTarget.set(cx * 3, 0, cz * 3);
-    }
     const off = this.camera.position.clone().sub(this.controls.target);
     const from = {
       az: Math.atan2(off.x, off.z),
