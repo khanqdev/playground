@@ -176,5 +176,5 @@ Không cần vẽ loading/lỗi tải (shell đã có). Ghi chú tương tác ch
 
 Mình đề xuất, chờ Kam duyệt (ghi mặc định ở trên):
 
-6. **Số liệu mặc định:** 5 Lượt đổi + 5 Gợi ý ban đầu, +1 mỗi bàn (tối đa 9); 2,5 s mỗi ô, giảm 5% mỗi bàn tới 50%; ba cỡ bàn 10x6 / 14x8 / 16x9.
-7. **Thoát giữa ván:** vẫn gửi điểm hiện có; Chơi lại giữa ván thì bỏ điểm (có hộp xác nhận).
+7. **Số liệu mặc định:** 5 Lượt đổi + 5 Gợi ý ban đầu, +1 mỗi bàn (tối đa 9); 2,5 s mỗi ô, giảm 5% mỗi bàn tới 50%; ba cỡ bàn 10x6 / 14x8 / 16x9.
+8. **Thoát giữa ván:** vẫn gửi điểm hiện có; Chơi lại giữa ván thì bỏ điểm (có hộp xác nhận).
