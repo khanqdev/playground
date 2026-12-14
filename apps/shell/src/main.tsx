@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Layout } from "./Layout";
 import { AuthProvider } from "./lib/auth";
 import { Home } from "./pages/Home";
@@ -17,6 +17,7 @@ createRoot(document.getElementById("root")!).render(
             <Route index element={<Home />} />
             <Route path="login" element={<Login />} />
             <Route path="games/:id" element={<Play />} />
+            <Route path="games/*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>
