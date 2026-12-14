@@ -9,13 +9,13 @@ Status: draft Mockup: docs/design/chinese-chess.html
 - **Mục tiêu:**
   - **Chơi online 2 người:** tạo phòng, gửi link mời, vào ván; có đồng hồ, xin hòa, đầu hàng, ván mới (đổi màu), tự nối lại khi rớt mạng. Hành vi y như Chess online (`docs/specs/chess.md`).
   - **Chơi với máy:** 3 mức Dễ / Vừa / Khó, máy tính nước trong Web Worker ngay ở trình duyệt, không cần backend; có Gợi ý, Đi lại, Đầu hàng, Ván mới, giữ ván dở khi tải lại. Hành vi y như `docs/specs/chess-vs-computer.md`.
-  - Luật cờ tướng đầy đủ (xem "Rules and logic"), bàn cờ **2D bằng SVG**, quân tròn có chữ Hán.
+  - Luật cờ tướng đầy đủ (xem "Rules and logic"), bàn cờ **2D bằng SVG**, quân tròn dùng bộ icon SVG của Kam (`assets/icons/`).
   - Thắng được 1 điểm qua `score:submit` (`game_id = "chinese-chess"`), theo cùng quy tắc như Chess.
 - **Ngoài phạm vi (để sau):** luật "đuổi dai" (bắt dai quân không phải tướng), các luật cấm phức tạp của Liên đoàn châu Á, ghép cặp ngẫu nhiên, người xem, chat, Elo, lịch sử ván, xuất/nhập biên bản, thế cờ tuỳ chọn, cờ úp/cờ thế, sách khai cuộc, engine mạnh (Pikafish/Fairy-Stockfish), kéo thả quân (vẫn bấm chọn rồi bấm điểm đích), âm thanh, đổi giao diện bàn/quân, bàn cờ 3D, tách code dùng chung giữa hai game cờ thành package (xem "Tech decisions").
 - **Thay đổi ngoài game:**
   1. App mới `apps/game-chinese-chess`.
   2. Package mới `packages/xiangqi`: luật cờ tướng thuần TS, dùng chung cho game (UI + engine) và server.
-  3. `apps/chess-server`: thêm Durable Object `XiangqiRoom` và route `/xiangqi/rooms...`; tách phần logic theo luật ra một "bộ luật" để hai loại phòng dùng chung phần ghế/đồng hồ/lời mời. Route và hành vi của Chess không đổi.
+  3. `apps/chess-server`: thêm Durable Object `XiangqiRoom` và route `/xiangqi/rooms...` bằng **file mới** (`xiangqi-room.ts`, `xiangqi-logic.ts`); **không sửa** `room.ts`, `room-logic.ts` và hai file test của Chess. Chỉ sửa cộng thêm ở `index.ts` (định tuyến `/xiangqi`) và `wrangler.jsonc` (binding, migration `v2`, origin 5178).
   4. `packages/chess-protocol`: chỉ mở rộng union `GameReason` (3 lý do mới).
   5. Thêm game vào hai file manifest. Shell **không đổi** (dòng `auth:login` giữ query string đã có từ Chess).
 
@@ -170,9 +170,9 @@ Game nằm trong card nội dung của shell (max-w-3xl, `p-4`), một cột r�
    - Tỉ lệ 9:10 (giao điểm), lề đủ cho quân ở mép; nền gỗ sáng, đường kẻ nâu đậm; hai cung có đường chéo; **sông** giữa với chữ "楚河 漢界" (hoặc "Sở hà · Hán giới"); dấu chữ thập nhỏ ở vị trí Pháo và Tốt ban đầu.
    - Số cột 1–9 ở **cả hai mép**: mép dưới theo phía người chơi (1 ở bên phải), mép trên theo phía đối thủ.
    - Người chơi luôn ở **phía dưới** (cầm Đen thì bàn lật).
-   - Quân: đĩa tròn màu ngà có viền kép, chữ Hán đỏ (帥 仕 相 俥 炮 傌 兵) cho Đỏ và đen (將 士 象 車 砲 馬 卒) cho Đen. Đường kính ~0,88 khoảng cách giữa hai giao điểm. Vẽ thêm biến thể **"Chữ Việt"** (Tg, S, T, X, P, M, B) cho cài đặt kiểu quân.
+   - Quân: đĩa tròn có viền kép, **dùng bộ icon SVG có sẵn `assets/icons/*.svg`** (Kam tạo: `king`, `advisor`, `elephant`, `horse`, `chariot`, `canon`, `soldier`; viewBox 40x44, nét trắng trên nền trong suốt, **mỗi loại quân một hình dùng cho cả hai bên**). Hai bên phân biệt bằng màu đĩa: **Đỏ = đĩa đỏ, Đen = đĩa đen**, glyph trắng (tương phản cao, không phụ thuộc font). Đường kính đĩa ~0,88 khoảng cách giữa hai giao điểm; glyph chiếm ~70% đường kính. Không còn biến thể "Chữ Việt".
    - Dấu trên bàn, phân biệt rõ cả với người mù màu đỏ-xanh: quân đang chọn (nâng nhẹ + viền sáng), điểm đi được (chấm), điểm ăn được (vòng quanh quân), nước vừa đi (góc vuông nhỏ ở điểm từ và điểm đến), **tướng bị chiếu** (vòng đỏ phát sáng), **gợi ý** (màu riêng, viền nhấp nháy chậm), điểm đang trỏ bằng bàn phím (ring).
-2. **HUD:** tên "Cờ tướng"; Badge mã phòng + chấm kết nối (online) hoặc Badge "Với máy · Vừa" (với máy); icon "Kiểu quân: chữ Hán / chữ Việt", icon Thoát (`Button variant="ghost" size="icon"`, `aria-label`, >= 44 x 44 px trên mobile). Không có icon góc nhìn.
+2. **HUD:** tên "Cờ tướng"; Badge mã phòng + chấm kết nối (online) hoặc Badge "Với máy · Vừa" (với máy); icon Thoát (`Button variant="ghost" size="icon"`, `aria-label`, >= 44 x 44 px trên mobile). Không có icon góc nhìn.
 3. **Sảnh:** hàng chọn chế độ; tab online (4 ô thời gian, 15+10 mặc định; 3 ô màu Đỏ/Ngẫu nhiên/Đen; "Tạo phòng"; khối "Vào phòng" nhập mã); tab với máy (3 ô mức có dòng phụ, 3 ô màu, "Bắt đầu", dòng chú thích điểm, thẻ "Ván đang dở" nếu có). Biến thể khách có Supabase: `LoginHint`. Trang trí phía trên: bàn cờ 2D thu nhỏ thế khởi đầu (tuỳ designer).
 4. **Đang tạo phòng / Phòng chờ / Lỗi phòng / Đang kết nối lại / Mất kết nối:** như chess.html, thay bàn 3D bằng bàn 2D.
 5. **Đang chơi online:** thanh đối thủ (chấm màu Đỏ/Đen, tên, **quân đã ăn** dạng đĩa nhỏ, không có chênh lệch điểm, đồng hồ), bàn cờ, thanh của mình, hàng nút ("Xin hòa", "Đầu hàng"), danh sách nước (hai cột **Đỏ/Đen**, ký hiệu kiểu Việt). Đồng hồ bên đến lượt nổi bật; dưới 20 s màu `destructive` và phần mười.
@@ -200,7 +200,7 @@ Không cần vẽ: loading/lỗi tải game (shell lo), trang đăng nhập.
 - **URL:** `?room=<mã>` (online), `?mode=ai` (với máy), đặt bằng `history.replaceState`; `?room=` ưu tiên.
 - **localStorage** (mọi chỗ đọc bọc try/catch, dữ liệu sai coi như không có và xoá):
   - `playground:chinese-chess:seat:<roomId>`: vé ghế.
-  - `playground:chinese-chess:prefs`: `{ mode, timeControl, color, aiLevel, aiColor, glyphs: "han" | "viet" }`.
+  - `playground:chinese-chess:prefs`: `{ mode, timeControl, color, aiLevel, aiColor }`.
   - `playground:chinese-chess:ai`: `AiGame` (ghi sau mỗi thay đổi, xoá khi ván kết thúc).
   - `playground:chinese-chess:ai-scored:<id>`, `playground:chinese-chess:scored:<roomId>:<game>`: cờ đã emit điểm.
 - **API server** (trong `apps/chess-server`, Worker `playground-chess-server`), giống hệt API Chess nhưng tiền tố `/xiangqi`:
@@ -216,13 +216,14 @@ Không cần vẽ: loading/lỗi tải game (shell lo), trang đăng nhập.
 
 ## Tech decisions
 
-- **Server: mở rộng `apps/chess-server`, không tạo server riêng.** Lý do:
-  - Khoảng 70% code server không phụ thuộc luật: router, kiểm `Origin`/CORS, sinh mã phòng, vé ghế, Hibernation, rate limit, đồng hồ, alarm, xin hòa, ván mới, hết hạn phòng. Tạo server riêng là chép lại chừng đó code và thêm một Worker, một URL, một biến môi trường phải giữ đồng bộ.
-  - Một Worker, một deploy, một `ALLOWED_ORIGINS`, cùng `VITE_CHESS_SERVER_URL`.
-  - Cách làm: trong `room-logic.ts` tách phần phụ thuộc luật thành một kiểu `Rules` nhỏ (gợi ý: `isMove(s)`, `apply(moves, uci) → { fen, result } | null`, `fen(moves)`, `canWin(moves, color)` cho hết giờ); `chessRules` bọc chess.js (hành vi hiện tại), `xiangqiRules` bọc `packages/xiangqi`. Hàm logic phòng nhận `rules` làm tham số. `room.ts` có class gốc dùng chung và hai class `ChessRoom`, `XiangqiRoom` chỉ khác `rules`. `wrangler.jsonc`: binding `XIANGQI_ROOMS`, migration mới `{ "tag": "v2", "new_sqlite_classes": ["XiangqiRoom"] }` (không sửa tag v1).
-  - Rủi ro: refactor đụng code Chess đã QA. Giảm rủi ro: `room-logic.test.ts` và `room-logic.qa.test.ts` hiện có phải qua **không sửa nội dung kiểm tra** (chỉ được sửa cách gọi nếu chữ ký hàm đổi), và qa chạy lại các tiêu chí online của `chess.md`.
-  - Phương án bị loại: server riêng `apps/chinese-chess-server` (độc lập hoàn toàn nhưng nhân bản ~400 dòng và thêm Worker/biến môi trường); một DO class chung có trường `variant` (trộn hai loại trạng thái trong một class, khó test).
-  - Tên Worker giữ `playground-chess-server` (đổi tên là đổi URL prod của Chess; không đáng).
+- **Server: thêm vào cùng Worker `apps/chess-server` nhưng bằng file mới, không động vào code Chess** (Kam yêu cầu không được ảnh hưởng Chess). Cách làm:
+  - Giữ nguyên `room.ts`, `room-logic.ts`, `room-logic.test.ts`, `room-logic.qa.test.ts`. Không tách `Rules`, không refactor.
+  - File mới `xiangqi-logic.ts` (hàm thuần, dùng `packages/xiangqi`) và `xiangqi-room.ts` (class `XiangqiRoom`): copy từ Chess rồi sửa phần luật (nước đi, kết quả, hết giờ khi không còn quân tấn công). Có test riêng `xiangqi-logic.test.ts`.
+  - Sửa cộng thêm: `index.ts` (route `/xiangqi/rooms...` giao cho `XIANGQI_ROOMS`, đường Chess không đổi), `wrangler.jsonc` (binding `XIANGQI_ROOMS`, migration mới `{ "tag": "v2", "new_sqlite_classes": ["XiangqiRoom"] }` không sửa tag v1, thêm `http://localhost:5178` và origin prod vào `ALLOWED_ORIGINS`).
+  - Đánh đổi: nhân bản ~400 dòng (ghế, đồng hồ, alarm, xin hòa, ván mới, rate limit); sửa lỗi ở phòng Chess sau này không tự áp sang cờ tướng. Tách code chung chỉ làm khi có game cờ thứ ba (khớp quyết định 15).
+  - Rủi ro còn lại duy nhất cho Chess: sửa `index.ts`/`wrangler.jsonc` cùng Worker, nên deploy chung. Chốt chặn: test Chess qua không sửa, và qa chạy lại tiêu chí online của `chess.md` (AC 16).
+  - Phương án khác: Worker riêng `apps/chinese-chess-server` thì cô lập hoàn toàn (kể cả deploy) nhưng thêm một Worker, một URL, một biến môi trường. Chưa chọn vì cùng mức nhân bản code mà tốn thêm vận hành; đổi sang nếu Kam muốn tách hẳn.
+  - Tên Worker giữ `playground-chess-server`.
 - **Protocol: dùng lại `packages/chess-protocol`, không tạo protocol mới.** Tin nhắn, `RoomState`, thời gian, giới hạn đều dùng được nguyên vẹn; chỉ thêm 3 lý do kết thúc. Tạo protocol thứ hai sẽ chép y nguyên các kiểu này. Tên package có chữ "chess" nhưng hiểu là "các game cờ"; không đổi tên.
 - **Luật: tự viết `packages/xiangqi` (raw TS như `packages/sdk`, có vitest), không thêm dependency.** Tra cứu 12/2026:
   - `elephantops` (0.1.x): đủ luật cơ bản nhưng **GPL-3.0-or-later** và còn rất mới; không thấy hỗ trợ luật lặp/chiếu dai.
@@ -235,7 +236,7 @@ Không cần vẽ: loading/lỗi tải game (shell lo), trang đăng nhập.
   - Mới: `Board.tsx` (SVG bàn và quân, đánh dấu, bàn phím), `XiangqiGame.tsx` (state, giống vai trò `Chess.tsx` nhưng không có three.js), `ai/engine.ts` + `engine.test.ts`.
   - **Không** tách code chung của hai game cờ (net, clock, bot, Lobby) thành package lúc này: hai bản copy là nợ kỹ thuật chấp nhận được; tách khi có game cờ thứ ba.
   - **Không dùng three.js, canvas hay thư viện bàn cờ.** SVG thuần trong React: 90 giao điểm + tối đa 32 quân, cập nhật theo trạng thái, animation bằng CSS transition. Không có rAF chạy liên tục.
-- **Chữ Hán trên quân:** dùng font hệ thống với stack có CJK (`"Noto Serif SC", "Songti SC", "STSong", "SimSun", "Noto Sans CJK SC", serif`), không tải webfont. Có tuỳ chọn "Chữ Việt" (HUD, lưu prefs) cho người chưa quen chữ Hán và cho máy thiếu font CJK. Shortcut: máy Linux không có font CJK sẽ hiện ô vuông ở chế độ chữ Hán; nâng cấp sang SVG path nhúng sẵn 14 chữ nếu qa gặp.
+- **Icon quân:** import 7 file trong `assets/icons/` làm React component SVG (inline, `fill="currentColor"` hoặc giữ `white`); đặt trong đĩa SVG vẽ bằng code. Không dùng font, không tải thêm gì, nên không còn rủi ro thiếu font CJK. Nếu cần chuyển file vào `apps/game-chinese-chess/src/` thì giữ nguyên bản gốc ở `assets/icons/`.
 - **Máy:** engine trong Web Worker tạo từ Blob cùng origin `import` chunk worker của remote, y như `apps/game-chess/src/ai/bot.ts` (lý do: `new Worker(urlKhácOrigin)` bị chặn khi remote chạy trong shell). Timeout cứng 5 s, `cancel()` bằng terminate, `dispose()` khi unmount.
 - **Hiệu năng:**
   - Main thread: không long task > 50 ms (khi máy nghĩ, gợi ý, đi lại, khôi phục ván, nhận `state`). `replay` + `outcome` một ván 300 nửa nước < 20 ms trên main thread; `legalTargets` < 2 ms.
@@ -251,7 +252,7 @@ Không cần vẽ: loading/lỗi tải game (shell lo), trang đăng nhập.
 **Chung**
 
 1. `pnpm dev` chạy thêm game :5178; trang chủ có "Cờ tướng", mở được `/games/chinese-chess`. Không đổi code shell, không đổi `packages/sdk`.
-2. Bàn cờ 2D đúng 9 x 10, có cung, sông, số cột hai mép; thế khởi đầu đúng FEN ở "Rules and logic"; người chơi luôn ở phía dưới (cầm Đen thì bàn lật). Chuyển "Chữ Hán / Chữ Việt" đổi chữ trên mọi quân và được nhớ sau khi tải lại.
+2. Bàn cờ 2D đúng 9 x 10, có cung, sông, số cột hai mép; thế khởi đầu đúng FEN ở "Rules and logic"; người chơi luôn ở phía dưới (cầm Đen thì bàn lật). Quân dùng đúng 7 icon trong `assets/icons/`; Đỏ = đĩa đỏ, Đen = đĩa đen.
 3. Bấm quân mình đến lượt hiện đúng điểm đi được (chấm) và ăn được (vòng); bấm điểm đích thì quân trượt tới; nước vừa đi được đánh dấu; tướng bị chiếu có vòng đỏ và nhãn "Chiếu tướng!".
 
 **Luật (test trong `packages/xiangqi`, và thử tay trên UI)**
@@ -290,25 +291,25 @@ Không cần vẽ: loading/lỗi tải game (shell lo), trang đăng nhập.
 
 **Giao diện, a11y, chất lượng**
 
-26. Mobile 360 px: không cuộn ngang, bàn rộng hết khung, mỗi điểm trên bàn bấm trúng dễ (vùng bấm >= 32 px), nút HUD và hàng nút >= 44 px cao. Chữ Hán hiển thị đúng trên Windows, macOS, iOS, Android (Chrome).
+26. Mobile 360 px: không cuộn ngang, bàn rộng hết khung, mỗi điểm trên bàn bấm trúng dễ (vùng bấm >= 32 px), nút HUD và hàng nút >= 44 px cao. Icon quân hiển thị giống nhau trên Windows, macOS, iOS, Android (Chrome).
 27. Chơi hết một ván (online và với máy) chỉ bằng bàn phím được; trình đọc màn hình đọc nước đối thủ/máy kiểu "Đen: Mã 8 tiến 7", "Chiếu tướng" và kết quả.
 28. Khi đứng yên không có rAF chạy liên tục; quân trượt mượt (60 fps) trên điện thoại tầm trung.
 29. Test có: `packages/xiangqi` (tiêu chí 4–10), `room-logic` cho phòng cờ tướng (nước hợp lệ/không, sai lượt, `ply` cũ, kết quả theo luật cờ tướng, hết giờ khi không còn quân tấn công), `engine.test.ts`, `store.test.ts`, `clock.test.ts`. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` đều qua.
 
 ## Câu hỏi mở / quyết định chờ Kam xác nhận
 
-1. **Server:** mở rộng `apps/chess-server` (thêm DO `XiangqiRoom`, route `/xiangqi/...`, tách phần luật ra `Rules`), không tạo server riêng. Đề xuất: đồng ý. (Khác: server riêng, độc lập hơn nhưng nhân bản ~400 dòng.)
+1. **Server:** ✅ Kam hỏi có kế thừa `chess-server` mà không ảnh hưởng Chess được không. Trả lời: **được, không sửa file logic Chess nào** (xem "Tech decisions"): file mới `xiangqi-room.ts`/`xiangqi-logic.ts`, `ChessRoom`, `room-logic.ts` và test của Chess giữ nguyên; chỉ cộng thêm route và binding. Đổi lại nhân bản ~400 dòng, sửa lỗi ở phòng Chess sau này không tự áp sang cờ tướng.
 2. **Protocol:** dùng lại `packages/chess-protocol`, chỉ thêm 3 lý do kết thúc. Đề xuất: đồng ý.
-3. **Luật:** tự viết `packages/xiangqi`, không dùng thư viện (các gói có sẵn GPL-3.0 hoặc còn non). Đề xuất: đồng ý.
+3. **Luật:** tự viết `packages/xiangqi`, không dùng thư viện (các gói có sẵn GPL-3.0 hoặc còn non). ✅ Kam đồng ý (14/12).
 4. **Thời gian online:** dùng lại 3+2, 5+0, 10+0, 15+10; mặc định **15+10** (ván cờ tướng thường dài hơn cờ vua). Đề xuất: đồng ý.
-5. **Hòa lặp / chiếu dai:** lặp 3 lần thì xét chiếu dai (bên chiếu liên tục thua), còn lại hòa; **không** xét "đuổi dai". Đề xuất: đồng ý.
-6. **Giới hạn nước:** 60 nước (120 nửa nước) không ăn quân thì hòa; không còn quân tấn công ở cả hai bên thì hòa. Đề xuất: đồng ý.
-7. **Hết nước đi:** bên hết nước **thua** (luật cờ tướng), cùng xử lý như chiếu bí về điểm. Đề xuất: đồng ý.
+5. **Hòa lặp / chiếu dai:** lặp 3 lần thì xét chiếu dai (bên chiếu liên tục thua), còn lại hòa; **không** xét "đuổi dai". ✅ Kam đồng ý (14/12).
+6. **Giới hạn nước:** 60 nước (120 nửa nước) không ăn quân thì hòa; không còn quân tấn công ở cả hai bên thì hòa. ✅ Kam đồng ý (14/12).
+7. **Hết nước đi:** bên hết nước **thua** (luật cờ tướng), cùng xử lý như chiếu bí về điểm. ✅ Kam đồng ý (14/12).
 8. **Khách chơi online:** được, như Chess. Đề xuất: đồng ý.
-9. **Quân:** chữ Hán bằng font hệ thống, có tuỳ chọn "Chữ Việt" (Tg, S, T, X, P, M, B). Đề xuất: đồng ý. (Khác: nhúng SVG path 14 chữ để không phụ thuộc font, tốn công hơn.)
+9. **Quân:** ✅ Kam tự làm bộ 7 icon SVG (`assets/icons/`), thay cho font hệ thống. Hệ quả: bỏ tuỳ chọn "Chữ Việt" (chỉ là đường lui khi thiếu font CJK), Đỏ/Đen phân biệt bằng màu đĩa. Cần Kam xác nhận bỏ "Chữ Việt".
 10. **Màu:** Đỏ / Đen, Đỏ đi trước; người chơi chọn Đỏ / Ngẫu nhiên (mặc định) / Đen; ván mới online đổi màu. Đề xuất: đồng ý.
 11. **Ký hiệu nước đi:** kiểu Việt (`P2-5`, `M8.7`, `X1/1`) trong danh sách nước; ICCS chỉ dùng nội bộ. Đề xuất: đồng ý.
-12. **Chơi với máy:** 3 mức Dễ/Vừa/Khó, Gợi ý và Đi lại không giới hạn, không đồng hồ, không xin hòa, giữ ván dở, giống hệt Chess. Đề xuất: đồng ý.
-13. **Điểm:** thắng online = 1; với máy chỉ thắng mức Khó không trợ giúp = 1; `game_id = "chinese-chess"`. Đề xuất: đồng ý.
+12. **Chơi với máy:** 3 mức Dễ/Vừa/Khó, Gợi ý và Đi lại không giới hạn, không đồng hồ, không xin hòa, giữ ván dở, giống hệt Chess. ✅ Kam đồng ý (14/12).
+13. **Điểm:** thắng online = 1; với máy chỉ thắng mức Khó không trợ giúp = 1; `game_id = "chinese-chess"`. ✅ Kam đồng ý (14/12).
 14. **Tên và cổng:** tên hiển thị "Cờ tướng", id `chinese-chess`, federation `chinese_chess`, cổng dev **5178**, Worker game `playground-chinese-chess`, Worker server giữ `playground-chess-server`. Đề xuất: đồng ý.
 15. **Code chung hai game cờ:** copy rồi sửa (net, clock, bot, Lobby), chưa tách package. Đề xuất: đồng ý; tách khi có game cờ thứ ba.
