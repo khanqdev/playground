@@ -45,6 +45,10 @@ export type GameReason =
   | "insufficient"
   | "threefold"
   | "fifty"
+  // Cờ tướng
+  | "perpetual-check"
+  | "repetition"
+  | "move-limit"
   | "agreement"
   | "aborted";
 
