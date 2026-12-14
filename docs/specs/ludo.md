@@ -37,17 +37,17 @@ Luật không phụ thuộc 2D hay 3D. Đây là bộ luật phổ biến của 
 - **Đổ xúc xắc:** kết quả quyết định bằng logic (`dice.ts`) **trước**, rồi hoạt ảnh 3D lăn 0,6 s dừng đúng mặt đó (không phải mô phỏng vật lý quyết định kết quả). Số nguyên 1..6 đều xác suất, lấy từ `crypto.getRandomValues` (loại bỏ thiên lệch khi chia lấy dư). Không có "gian lận" bằng chọn số.
 - **Ra quân [Kam quyết]:** quân trong chuồng chỉ ra khi đổ **6**, đặt lên ô xuất phát (`p = 0`) và không di chuyển thêm. Không bắt buộc ra quân nếu có nước khác đi được.
 - **Đi quân:** quân ngoài chuồng đi đúng `n` ô (`n` là số vừa đổ) theo chiều kim đồng hồ, rồi vào đường về đích. Phải đổ **vừa đủ** để vào ô đích (`p + n <= 56`); quá thì quân đó không đi được.
-- **Quân có nước đi:** quân trong chuồng khi `n = 6` và ô xuất phát không bị chặn (xem dưới); quân ngoài chuồng khi `p + n <= 56`. Không có quân nào đi được → qua lượt. Có nhiều quân đi được thì **bắt buộc đi một quân** (không được bỏ qua), nhưng người chơi tự chọn quân. Không có luật "bắt buộc đá quân".
-- **Ô an toàn:** 4 ô xuất phát và 4 ô sao (cách ô xuất phát 8 ô: vòng tuyệt đối 9, 22, 35, 48). Trên ô an toàn nhiều màu cùng đứng được và không ai bị đá.
-- **Đá quân [Kam quyết]:** quân dừng trên ô vòng thường (không an toàn, không phải đường về đích) đang có quân đối thủ thì **tất cả** quân đối thủ trên ô đó bị đá về chuồng. Quân cùng màu đứng chung một ô không đá nhau và không tạo khối chặn (bản 1 không có khối).
-- **Ra quân vào ô xuất phát của mình:** ô xuất phát là ô an toàn nên ra quân không đá ai, và không ai đá được quân vừa ra.
+- **Quân có nước đi:** quân trong chuồng khi `n = 6` và ô xuất phát (`p = 0`) không có quân của mình; quân ngoài chuồng khi `p + n <= 56`. Không có quân nào đi được → qua lượt. Có nhiều quân đi được thì **bắt buộc đi một quân** (không được bỏ qua), nhưng người chơi tự chọn quân. Không có luật "bắt buộc đá quân".
+- **Không có ô an toàn (Kam đổi ngày 14/12/2026, thay quyết định cũ):** ô xuất phát và ô sao không còn bảo vệ quân, bàn không vẽ sao ở 4 ô sao (chỉ giữ sao trắng đánh dấu 4 ô xuất phát). Đường về đích chỉ có quân của chủ nên không bị đá.
+- **Đá quân [Kam quyết, đã đổi]:** quân **đi qua hoặc dừng** trên ô vòng có quân đối thủ thì **tất cả** quân đối thủ trên các ô đó bị đá về chuồng. Quân cùng màu đứng chung một ô không đá nhau và không tạo khối chặn.
+- **Ra quân:** đổ 6 thì quân ra ô xuất phát (`p = 0`) và đá mọi quân đối thủ đang đứng ở đó. Nếu ô xuất phát đang có quân của mình thì **không được ra quân** (phải đi quân khác, hoặc qua lượt nếu không còn nước nào).
 - **Đổ thêm lượt:** được đổ thêm khi (a) đổ 6, (b) vừa đá quân, (c) vừa đưa quân vào ô đích. Cộng dồn không giới hạn trừ luật 3 lần 6.
 - **Ba lần 6 liên tiếp:** lần đổ 6 thứ ba của cùng một chuỗi lượt bị huỷ, không đi quân, mất lượt.
 - **Kết thúc:** ghế đầu tiên có đủ 4 quân ở `p = 56` thắng, ván dừng ngay. Không xếp hạng các ghế còn lại.
 - **Camera:** mặc định nghiêng khoảng 53° so với phương thẳng đứng, tự xoay 0,6 s về phía ghế Người đến lượt (ghế Máy thì giữ nguyên góc, để không chóng mặt); người chơi kéo xoay/zoom tự do (không chui xuống dưới bàn, không pan) và tự xoay tạm dừng nếu người chơi vừa chạm camera. Nút **Góc nhìn**: Mặc định / Từ trên xuống (thẳng đứng, dễ bấm) / Gần. Màn dọc: camera tự lùi để thấy đủ bàn.
 - **Máy:** hàm thuần `chooseMove(state, level)` chọn trong các nước hợp lệ, không cần Worker (mỗi lượt vài chục phép so sánh, < 1 ms):
   - Dễ: chọn ngẫu nhiên giữa các nước đi được.
-  - Vừa: chấm điểm theo thứ tự ưu tiên: đưa quân về đích > đá quân > ra quân > đưa quân lên ô an toàn > rời ô đang bị đe doạ (đối thủ đứng cách sau lưng 1-6 ô) > đi quân xa nhất; hoà thì chọn ngẫu nhiên.
+  - Vừa: chấm điểm theo thứ tự ưu tiên: đưa quân về đích > đá quân (kể cả khi đi qua) > ra quân > vào đường về đích > rời ô đang bị đe doạ (đối thủ đứng cách sau lưng 1-6 ô) > đi quân xa nhất; hoà thì chọn ngẫu nhiên.
   - Máy "nghĩ" giả lập 700 ms trước khi đổ và 500 ms trước khi đi để người chơi theo dõi được; giảm xuống 0 khi `prefers-reduced-motion`.
 - **Ván dở:** lưu `GameState` vào `localStorage` sau mỗi thay đổi; xoá khi ván kết thúc.
 
@@ -132,7 +132,7 @@ Luật (mỗi mục có test vitest ở `src/engine`):
 3. Ra quân: chỉ khi đổ 6; ra xong đặt ở `p = 0`, không đi thêm; đổ khác 6 mà mọi quân ở chuồng thì qua lượt.
 4. Đi quân đúng `n` ô theo chiều kim đồng hồ, đúng ô vòng tuyệt đối của từng màu (test 4 màu, gồm khi vòng qua ô 51 → 0).
 5. Quân đi vào đường về đích đúng ở `p = 51` và không đi tiếp qua vòng; quân không thể vượt ô đích; chỉ vào ô đích khi đổ vừa đủ.
-6. Đá quân: dừng trên ô thường có quân đối thủ thì tất cả quân đối thủ trên ô đó về chuồng và được đổ thêm; ô an toàn (xuất phát và sao) không bị đá, nhiều màu đứng chung.
+6. Đá quân: đi qua hoặc dừng trên ô có quân đối thủ thì tất cả quân đối thủ trên các ô đó về chuồng và được đổ thêm; không có ô an toàn, ra quân đá quân đối thủ ở ô xuất phát; ô xuất phát có quân của mình thì không ra quân được.
 7. Quân cùng màu cùng ô không đá nhau.
 8. Đổ 6, đá quân, đưa quân về đích đều được đổ thêm; lần đổ 6 thứ ba liên tiếp mất lượt và quân không đi.
 9. Không quân nào đi được thì tự qua lượt; có nhiều quân đi được thì không qua lượt được.
@@ -161,7 +161,7 @@ Mục 1-3 Kam đã chọn đúng đề xuất (14/12/2026, thẻ quyết định
 
 1. **Phạm vi bản 1 (Kam đã chọn).** Đề xuất: chơi với máy + chung một máy, **chưa làm online**. Lý do: online là một spec riêng (server mới 2-4 ghế, giao thức mới), mà mục tiêu chính của game này là chứng minh Angular chạy được trong shell. Phương án khác: làm online ngay trong bản 1 (tăng nhiều công việc và rủi ro lên Worker chung).
 2. **Ra quân bằng mấy (Kam đã chọn).** Đề xuất: **chỉ 6**. Phương án khác: 1 hoặc 6 (nhanh hơn, hợp luật một số vùng).
-3. **Đá quân (Kam đã chọn).** Đề xuất: đá hết quân đối thủ trên ô, ô an toàn (xuất phát + 4 ô sao) không bị đá, không có khối chặn. Phương án khác: có khối chặn khi 2 quân cùng màu đứng chung.
+3. **Đá quân (Kam đã chọn).** Đề xuất: đá hết quân đối thủ trên ô, không có khối chặn. (Cập nhật 14/12/2026: Kam bỏ ô an toàn, đá cả khi đi qua; xem mục Rules.) Phương án khác: có khối chặn khi 2 quân cùng màu đứng chung.
 4. **Về đích.** Đề xuất: phải đổ vừa đủ; ván kết thúc ngay khi có người đầu tiên đưa đủ 4 quân về đích. Phương án khác: xếp hạng đến hết (phức tạp thêm màn hình).
 5. **Điểm.** Đề xuất: Đỏ thắng và có ít nhất một ghế Máy thì +1 điểm (giống Chess); toàn ghế Người thì không có điểm.
 6. **Mức máy.** Đề xuất: 2 mức Dễ / Vừa (không có Khó).

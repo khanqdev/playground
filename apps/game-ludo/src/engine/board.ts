@@ -33,8 +33,6 @@ export const RING_CELLS: [number, number][] = (() => {
 })();
 
 export const START_CELL: Record<Color, number> = { red: 1, green: 14, yellow: 27, blue: 40 };
-const STAR_CELLS = [9, 22, 35, 48];
-export const SAFE_CELLS: number[] = [...Object.values(START_CELL), ...STAR_CELLS];
 
 export const HOME_CELLS: Record<Color, [number, number][]> = {
   red: [1, 2, 3, 4, 5].map((c) => [7, c]),

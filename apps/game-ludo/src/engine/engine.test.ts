@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { absCell, COLORS, RING_CELLS, SAFE_CELLS, START_CELL, type Color } from "./board";
+import { absCell, COLORS, RING_CELLS, START_CELL, type Color } from "./board";
 import { chooseMove } from "./bot";
 import { rollDie } from "./dice";
 import { applyMove, applyRoll, legalMoves, newGame, type GameState, type Seat } from "./rules";
@@ -16,7 +16,6 @@ const roll = (s: GameState, n: number) => applyRoll(s, n).state;
 describe("bàn", () => {
   it("52 ô vòng khác nhau, ô xuất phát đúng", () => {
     expect(new Set(RING_CELLS.map((c) => c.join())).size).toBe(52);
-    expect(SAFE_CELLS).toHaveLength(8);
   });
 });
 
@@ -59,12 +58,37 @@ describe("luật", () => {
     expect(r.events[0]).toMatchObject({ type: "move", extra: true });
   });
 
-  it("ô an toàn không bị đá, nhiều màu đứng chung", () => {
-    // ô sao tuyệt đối 9: Đỏ p=8; Xanh lá p=47
-    const s = game([[6, -1, -1, -1], [47, -1, -1, -1], yard, yard]);
-    const r = applyMove(roll(s, 2), 0).state;
-    expect(r.pieces[1][0]).toBe(47);
-    expect(r.pieces[0][0]).toBe(8);
+  it("không có ô an toàn: dừng trên ô sao hoặc ô xuất phát của đối thủ vẫn đá", () => {
+    // ô sao tuyệt đối 9: Đỏ p=8; Xanh lá p=47. Ô xuất phát Xanh lá = tuyệt đối 14: Đỏ p=13, Xanh lá p=0.
+    const star = applyMove(roll(game([[6, -1, -1, -1], [47, -1, -1, -1], yard, yard]), 2), 0).state;
+    expect(star.pieces[1][0]).toBe(-1);
+    const start = applyMove(
+      roll(game([[10, -1, -1, -1], [0, -1, -1, -1], yard, yard]), 3),
+      0,
+    ).state;
+    expect(start.pieces[1][0]).toBe(-1);
+  });
+
+  it("đi qua ô có quân đối thủ cũng đá (cả ô giữa đường), quân sau điểm đến thì không", () => {
+    // Đỏ p=3 đi 5 -> p=8 (ô 1+3=4 .. 9). Xanh lá p=43 = ô 57%52=5 nằm giữa đường; p=47 = ô 9 điểm đến; p=48 = ô 10 phía sau.
+    const s = game([[3, -1, -1, -1], [43, 47, 48, -1], yard, yard]);
+    const r = applyMove(roll(s, 5), 0).state;
+    expect(r.pieces[1]).toEqual([-1, -1, 48, -1]);
+    expect(r.turn).toBe(0); // đá quân được đổ thêm
+  });
+
+  it("ra quân đá quân đối thủ ở ô xuất phát của mình", () => {
+    // Ô xuất phát Đỏ = tuyệt đối 1; Xanh lá p=39 đứng ở (14 + 39) % 52 = 1.
+    const r = applyMove(roll(game([yard, [39, -1, -1, -1], yard, yard]), 6), 0).state;
+    expect(r.pieces[0][0]).toBe(0);
+    expect(r.pieces[1][0]).toBe(-1);
+  });
+
+  it("ô xuất phát có quân của mình thì không ra thêm quân được", () => {
+    expect(legalMoves(game([[0, -1, -1, -1], yard, yard, yard]), 6)).toEqual([0]);
+    expect(legalMoves(game([[0, 56, 56, 56], yard, yard, yard]), 6)).toEqual([0]);
+    // ô xuất phát trống thì mọi quân trong chuồng ra được
+    expect(legalMoves(game([[5, -1, -1, -1], yard, yard, yard]), 6)).toEqual([0, 1, 2, 3]);
   });
 
   it("quân cùng màu cùng ô không đá nhau", () => {
@@ -125,12 +149,13 @@ describe("bot", () => {
       expect(legalMoves(s, 3)).toContain(chooseMove(s, 3, "easy", (m) => k % m));
     }
   });
-  it("Vừa: về đích > đá quân > ra quân > ô an toàn > rời ô bị đe doạ > đi xa nhất", () => {
+  it("Vừa: về đích > đá quân > ra quân > vào đường về > rời ô bị đe doạ > đi xa nhất", () => {
     const g = (red: number[], green: number[]) => game([red, green, yard, yard]);
     expect(c("medium", g([54, 3, -1, -1], [44, -1, -1, -1]), 2)).toBe(0); // về đích thắng đá quân
+    expect(c("medium", g([3, 30, -1, -1], [43, -1, -1, -1]), 5)).toBe(0); // đi qua đá quân cũng tính là đá
     expect(c("medium", g([-1, 3, -1, -1], [48, -1, -1, -1]), 6)).toBe(1); // đá quân thắng ra quân
-    expect(c("medium", g([-1, 2, -1, -1], yard), 6)).toBe(0); // ra quân thắng lên ô an toàn
-    expect(c("medium", g([5, 20, -1, -1], [3, -1, -1, -1]), 3)).toBe(0); // ô an toàn thắng rời ô bị đe doạ
+    expect(c("medium", g([-1, 2, -1, -1], yard), 6)).toBe(0); // ra quân thắng đi xa
+    expect(c("medium", g([49, 20, -1, -1], [3, -1, -1, -1]), 3)).toBe(0); // vào đường về thắng rời ô bị đe doạ
     expect(c("medium", g([20, 30, -1, -1], [3, -1, -1, -1]), 3)).toBe(0); // rời ô bị đe doạ thắng đi xa nhất
   });
   it("chooseMove chạy < 5 ms", () => {

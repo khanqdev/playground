@@ -1,6 +1,6 @@
-import { absCell, GOAL, HOME_START, SAFE_CELLS, RING } from "./board";
+import { absCell, GOAL, HOME_START, RING } from "./board";
 import { cryptoInt, type Rng } from "./dice";
-import { destination, legalMoves, type GameState, type Level } from "./rules";
+import { destination, hits, legalMoves, type GameState, type Level } from "./rules";
 
 /** Điểm của một nước đi (càng cao càng tốt). Thứ tự ưu tiên theo spec. */
 function score(s: GameState, piece: number, n: number): number {
@@ -9,19 +9,11 @@ function score(s: GameState, piece: number, n: number): number {
   const from = s.pieces[seat][piece];
   const to = destination(from, n);
   if (to === GOAL) return 1000;
-  if (to < HOME_START) {
-    const cell = absCell(color, to);
-    const hits = s.pieces.some(
-      (row, o) =>
-        o !== seat &&
-        row.some((q) => q >= 0 && q < HOME_START && absCell(s.seats[o].color, q) === cell),
-    );
-    if (hits && !SAFE_CELLS.includes(cell)) return 800;
-  }
+  if (hits(s, seat, from, to).length > 0) return 800;
   if (from < 0) return 600;
-  if (to >= HOME_START || SAFE_CELLS.includes(absCell(color, to))) return 400;
+  if (to >= HOME_START) return 400; // đường về đích không bị đá
   const threatened = (p: number) => {
-    if (p < 0 || p >= HOME_START || SAFE_CELLS.includes(absCell(color, p))) return false;
+    if (p < 0 || p >= HOME_START) return false;
     const cell = absCell(color, p);
     return s.pieces.some((row, o) =>
       o === seat

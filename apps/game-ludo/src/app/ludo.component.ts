@@ -33,11 +33,7 @@ const DOT: Record<Color, string> = {
   blue: "bg-blue-600",
 };
 const KIND_LABEL = { human: "Người", easy: "Máy (Dễ)", medium: "Máy (Vừa)" };
-const VIEWS: { mode: ViewMode; label: string }[] = [
-  { mode: "default", label: "Mặc định" },
-  { mode: "top", label: "Từ trên" },
-  { mode: "close", label: "Gần" },
-];
+const VIEWS: { mode: ViewMode; label: string }[] = [{ mode: "default", label: "Mặc định" }];
 
 @Component({
   selector: "ludo-game",
