@@ -48,7 +48,6 @@ import {
   GOAL,
   RING_CELLS,
   START_CELL,
-  SAFE_CELLS,
   type Color,
 } from "../engine/board";
 import type { GameState } from "../engine/rules";
@@ -302,22 +301,19 @@ export class LudoScene {
         g.fill();
       });
     const starGeo = new PlaneGeometry(0.7, 0.7).rotateX(-Math.PI / 2);
-    for (const [fill, cells] of [
-      ["#ffffff", Object.values(START_CELL)],
-      ["#71717a", SAFE_CELLS.filter((c) => !Object.values(START_CELL).includes(c))],
-    ] as const) {
-      const s = new InstancedMesh(
-        starGeo,
-        new MeshBasicMaterial({ map: star(fill), transparent: true }),
-        cells.length,
-      );
-      cells.forEach((cell, i) => {
-        const [r, c] = RING_CELLS[cell];
-        const [x, z] = world([c + 0.5, r + 0.5]);
-        s.setMatrixAt(i, m.makeTranslation(x, 0.215, z));
-      });
-      this.scene.add(s);
-    }
+    // Chỉ đánh dấu sao trắng ở 4 ô xuất phát (không còn ô an toàn).
+    const cells = Object.values(START_CELL);
+    const stars = new InstancedMesh(
+      starGeo,
+      new MeshBasicMaterial({ map: star("#ffffff"), transparent: true }),
+      cells.length,
+    );
+    cells.forEach((cell, i) => {
+      const [r, c] = RING_CELLS[cell];
+      const [x, z] = world([c + 0.5, r + 0.5]);
+      stars.setMatrixAt(i, m.makeTranslation(x, 0.215, z));
+    });
+    this.scene.add(stars);
 
     // Chuồng: bệ màu + nền sáng + 4 lõm tròn (lõm và viền gộp theo InstancedMesh).
     const sockets = new InstancedMesh(
@@ -700,7 +696,7 @@ export class LudoScene {
   }
 
   private fit(aspect: number) {
-    return Math.max(1, 1.3 / aspect);
+    return Math.max(1, 1.45 / aspect);
   }
 
   private resize() {

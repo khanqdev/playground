@@ -1,4 +1,4 @@
-import { absCell, COLORS, GOAL, HOME_START, SAFE_CELLS, type Color } from "./board";
+import { absCell, COLORS, GOAL, HOME_START, type Color } from "./board";
 
 export type Level = "easy" | "medium";
 export type SeatKind = "human" | Level;
@@ -62,7 +62,26 @@ export function newGame(seats: Seat[], id: string): GameState {
 export function legalMoves(s: GameState, n: number): number[] {
   const out: number[] = [];
   s.pieces[s.turn].forEach((p, i) => {
-    if (p < 0 ? n === 6 : p + n <= GOAL) out.push(i);
+    // Ra quân cần đổ 6 và ô xuất phát không có quân của mình (quân đối thủ ở đó thì bị đá).
+    if (p < 0 ? n === 6 && !s.pieces[s.turn].includes(0) : p + n <= GOAL) out.push(i);
+  });
+  return out;
+}
+
+/** Quân đối thủ nằm trên các ô vòng mà quân đi qua hoặc dừng lại khi đi từ `from` đến `to` (không có ô an toàn). */
+export function hits(s: GameState, seat: number, from: number, to: number): [number, number][] {
+  const color = s.seats[seat].color;
+  const cells = new Set<number>();
+  for (let p = Math.max(from + 1, 0); p <= Math.min(to, HOME_START - 1); p++) {
+    cells.add(absCell(color, p));
+  }
+  const out: [number, number][] = [];
+  s.pieces.forEach((row, other) => {
+    if (other === seat) return;
+    row.forEach((q, j) => {
+      if (q >= 0 && q < HOME_START && cells.has(absCell(s.seats[other].color, q)))
+        out.push([other, j]);
+    });
   });
   return out;
 }
@@ -108,21 +127,8 @@ export function applyMove(s: GameState, piece: number): Result {
   const pieces = s.pieces.map((row) => [...row]);
   pieces[seat][piece] = to;
 
-  const captured: [number, number][] = [];
-  if (to >= 0 && to < HOME_START) {
-    const cell = absCell(s.seats[seat].color, to);
-    if (!SAFE_CELLS.includes(cell)) {
-      pieces.forEach((row, other) => {
-        if (other === seat) return;
-        row.forEach((q, j) => {
-          if (q >= 0 && q < HOME_START && absCell(s.seats[other].color, q) === cell) {
-            row[j] = -1;
-            captured.push([other, j]);
-          }
-        });
-      });
-    }
-  }
+  const captured = hits(s, seat, from, to);
+  captured.forEach(([o, j]) => (pieces[o][j] = -1));
   const events: Event[] = [];
   const extra = s.dice === 6 || captured.length > 0 || to === GOAL;
   events.push({ type: "move", seat, piece, from, to, captured, extra });

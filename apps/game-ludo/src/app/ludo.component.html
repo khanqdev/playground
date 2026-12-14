@@ -1,9 +1,7 @@
 <!-- Từ md trở lên: danh sách người chơi nằm trong góc dưới phải bàn, nút Đổ xúc xắc là popup giữa bàn. -->
 <div class="relative flex w-full flex-col gap-3 font-sans">
   <div class="flex min-w-0 flex-1 flex-col gap-2">
-    <div
-      class="relative aspect-square max-h-[80vh] w-full overflow-hidden rounded-lg border bg-stone-800 sm:aspect-4/3 md:max-h-none"
-    >
+    <div class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800">
       <ludo-board (ready)="onReady($event)" (picked)="onPick($event)" (failed)="onFailed()" />
       @if (webgl() === "loading") {
         <div
@@ -198,7 +196,7 @@
         >
           Đổ xúc xắc{{ lastDice() ? " (vừa đổ: " + lastDice() + ")" : "" }}
         </button>
-        <p aria-live="polite" class="min-h-16 text-xs text-muted-foreground md:min-h-0">
+        <p aria-live="polite" class="min-h-12 text-xs text-muted-foreground md:min-h-0">
           @for (l of log(); track $index) {
             {{ l }}<br />
           }
@@ -245,14 +243,17 @@
       >
         <h3 class="mb-2 text-lg font-bold">Luật chơi</h3>
         <ul class="list-disc space-y-1 pl-5">
-          <li>Đổ 6 để đưa quân ra khỏi chuồng. Mỗi lượt phải đi một quân nếu có nước đi.</li>
+          <li>
+            Đổ 6 để đưa quân ra khỏi chuồng (chưa ra được nếu ô xuất phát đang có quân của mình).
+            Mỗi lượt phải đi một quân nếu có nước đi.
+          </li>
           <li>
             Đi theo chiều kim đồng hồ đúng số ô vừa đổ, rồi vào đường về đích. Phải đổ vừa đủ để vào
             ô đích.
           </li>
           <li>
-            Dừng trên ô có quân đối thủ thì đá hết quân đó về chuồng. Ô xuất phát và ô sao là ô an
-            toàn.
+            Quân đi qua hoặc dừng trên ô có quân đối thủ thì đá hết quân đó về chuồng (kể cả ô xuất
+            phát). Đường về đích chỉ của riêng mình nên không bị đá.
           </li>
           <li>
             Đổ 6, đá quân hoặc đưa quân về đích thì được đổ thêm. Ba lần 6 liên tiếp thì mất lượt.
