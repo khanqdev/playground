@@ -83,7 +83,7 @@ Thuật toán: BFS theo (ô, hướng, số góc rẽ) trên lưới có viền,
 - **Gợi ý:** ban đầu **5**, mỗi bàn qua được +1, tối đa 9. Sáng một cặp nối được 1,5 s, trừ 1 lượt; không trừ điểm. Hết lượt thì `disabled`. Đồng hồ vẫn chạy khi xem gợi ý.
 - **Hết nước nối** (Kam chọn): game **tự xáo**, **không trừ Lượt đổi**, hiện toast "Hết nước đi, đã xáo bàn". Không bao giờ thua vì kẹt.
 - **Kỷ lục:** điểm tổng cao nhất, `localStorage["playground:pikachu:best"]` (bọc `try/catch` như Snake). Hiện cho cả khách.
-- **Xếp hạng:** xem mục "Decisions" (đang chờ Kam). Mặc định đề xuất: hạng của ván này so với các ván trước của chính người chơi, đọc từ `scores` (RLS cho phép đọc điểm của mình); khách hiện "-".
+- **Xếp hạng:** Kam đã chốt: hạng của ván này so với các ván trước của chính người chơi, đọc từ `scores` (RLS cho phép đọc điểm của mình); khách hiện "-".
 - Điểm là số nguyên >= 0; `score = 0` không gửi.
 
 **Máy trạng thái**
@@ -172,9 +172,9 @@ Không cần vẽ loading/lỗi tải (shell đã có). Ghi chú tương tác ch
 3. **Hết giờ:** thua; +10 điểm mỗi cặp, thưởng thêm giây còn lại khi xóa hết bàn.
 4. **Hình thú:** Kam tự cung cấp bộ icon SVG.
 5. **Phạm vi:** bản cổ điển, các ô đứng yên, không dồn về một phía.
+6. **Xếp hạng:** hạng của ván này so với các ván trước của chính người chơi (không đổi schema); khách hiện "-".
 
 Mình đề xuất, chờ Kam duyệt (ghi mặc định ở trên):
 
-6. **Xếp hạng:** hạng ván này so với các ván trước của chính người chơi (không đổi schema). Đang chờ Kam chọn lại trên thẻ quyết định.
-7. **Số liệu mặc định:** 5 Lượt đổi + 5 Gợi ý ban đầu, +1 mỗi bàn (tối đa 9); 2,5 s mỗi ô, giảm 5% mỗi bàn tới 50%; ba cỡ bàn 10x6 / 14x8 / 16x9.
-8. **Thoát giữa ván:** vẫn gửi điểm hiện có; Chơi lại giữa ván thì bỏ điểm (có hộp xác nhận).
+6. **Số liệu mặc định:** 5 Lượt đổi + 5 Gợi ý ban đầu, +1 mỗi bàn (tối đa 9); 2,5 s mỗi ô, giảm 5% mỗi bàn tới 50%; ba cỡ bàn 10x6 / 14x8 / 16x9.
+7. **Thoát giữa ván:** vẫn gửi điểm hiện có; Chơi lại giữa ván thì bỏ điểm (có hộp xác nhận).
