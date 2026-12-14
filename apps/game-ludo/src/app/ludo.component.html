@@ -1,10 +1,8 @@
-<!-- Shell giới hạn khung 896 px; game tự nới rộng ra gần hết chiều ngang màn hình để bàn cờ to hơn. -->
-<div
-  class="relative left-1/2 flex w-[min(96vw,1400px)] -translate-x-1/2 flex-col gap-3 font-sans lg:flex-row"
->
+<!-- Từ md trở lên: danh sách người chơi nằm trong góc dưới phải bàn, nút Đổ xúc xắc là popup giữa bàn. -->
+<div class="relative flex w-full flex-col gap-3 font-sans">
   <div class="flex min-w-0 flex-1 flex-col gap-2">
     <div
-      class="relative aspect-square max-h-[80vh] w-full overflow-hidden rounded-lg border bg-stone-800 sm:aspect-4/3 lg:aspect-auto lg:h-[calc(100dvh-9rem)] lg:max-h-none lg:min-h-[560px]"
+      class="relative aspect-square max-h-[80vh] w-full overflow-hidden rounded-lg border bg-stone-800 sm:aspect-4/3 md:max-h-none"
     >
       <ludo-board (ready)="onReady($event)" (picked)="onPick($event)" (failed)="onFailed()" />
       @if (webgl() === "loading") {
@@ -32,7 +30,32 @@
           </button>
         </div>
       } @else {
-        <div class="absolute top-2 right-2 flex gap-1" role="group" aria-label="Góc nhìn">
+        @if (screen() === "play") {
+          <div class="absolute top-2 right-2 hidden gap-1 md:flex">
+            <button
+              type="button"
+              class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+              (click)="newGame()"
+            >
+              Ván mới
+            </button>
+            <button
+              type="button"
+              class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+              (click)="rulesOpen.set(true)"
+            >
+              Luật chơi
+            </button>
+            <button
+              type="button"
+              class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+              (click)="exit()"
+            >
+              Thoát
+            </button>
+          </div>
+        }
+        <div class="absolute top-2 right-2 flex gap-1 md:hidden" role="group" aria-label="Góc nhìn">
           @for (v of views; track v.mode) {
             <button
               type="button"
@@ -46,6 +69,24 @@
               {{ v.label }}
             </button>
           }
+        </div>
+      }
+      @if (canRoll()) {
+        <div
+          class="pointer-events-none absolute inset-0 hidden items-center justify-center md:flex"
+        >
+          <div
+            class="pointer-events-auto flex flex-col items-center gap-2 rounded-xl border bg-card/95 p-3 shadow-lg"
+          >
+            <p class="text-sm font-medium">Lượt của {{ turnName() }}</p>
+            <button
+              type="button"
+              class="h-9 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+              (click)="doRoll()"
+            >
+              Đổ xúc xắc
+            </button>
+          </div>
         </div>
       }
       @if (state()?.phase === "over") {
@@ -109,7 +150,7 @@
     }
   </div>
 
-  <aside class="flex w-full flex-col gap-3 lg:w-80 lg:shrink-0">
+  <aside [class]="asideClass()">
     @if (screen() === "lobby") {
       <ludo-lobby (start)="begin($event)" (rules)="rulesOpen.set(true)" (leave)="exit()" />
     } @else if (screen() === "resume") {
@@ -130,7 +171,9 @@
         </button>
       </section>
     } @else {
-      <section class="flex flex-col gap-2 rounded-lg border bg-card p-3">
+      <section
+        class="flex flex-col gap-2 rounded-lg border bg-card p-3 md:bg-card/90 md:backdrop-blur"
+      >
         <ul class="flex flex-col gap-1.5 text-sm">
           @for (r of seatRows(); track r.color) {
             <li
@@ -149,13 +192,13 @@
         </ul>
         <button
           type="button"
-          class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50 sm:h-9"
+          class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50 sm:h-9 md:hidden"
           [disabled]="!canRoll()"
           (click)="doRoll()"
         >
           Đổ xúc xắc{{ lastDice() ? " (vừa đổ: " + lastDice() + ")" : "" }}
         </button>
-        <p aria-live="polite" class="min-h-16 text-xs text-muted-foreground">
+        <p aria-live="polite" class="min-h-16 text-xs text-muted-foreground md:min-h-0">
           @for (l of log(); track $index) {
             {{ l }}<br />
           }
@@ -163,7 +206,7 @@
         @if (saveFailed()) {
           <p class="text-xs text-destructive">Không lưu được ván (bộ nhớ trình duyệt bị chặn).</p>
         }
-        <div class="flex gap-2">
+        <div class="flex gap-2 md:hidden">
           <button
             type="button"
             class="h-11 flex-1 rounded-md border text-sm sm:h-9"

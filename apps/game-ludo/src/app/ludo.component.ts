@@ -100,6 +100,12 @@ export class LudoComponent {
     const s = this.state();
     return s && s.winner !== null ? this.seatRows()[s.winner].name : "";
   });
+  readonly turnName = computed(() => this.seatRows()[this.state()?.turn ?? 0]?.name ?? "");
+  readonly asideClass = computed(() =>
+    this.screen() === "play"
+      ? "flex w-full flex-col gap-3 md:absolute md:right-3 md:bottom-3 md:w-64"
+      : "flex w-full flex-col gap-3 md:absolute md:inset-0 md:m-auto md:h-fit md:w-80",
+  );
   readonly youWon = computed(() => this.state()?.winner === 0);
 
   constructor() {
