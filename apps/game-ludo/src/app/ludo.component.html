@@ -1,0 +1,226 @@
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-3 font-sans lg:flex-row">
+  <div class="flex min-w-0 flex-1 flex-col gap-2">
+    <div
+      class="relative aspect-square max-h-[80vh] w-full overflow-hidden rounded-lg border bg-stone-800 sm:aspect-4/3"
+    >
+      <ludo-board (ready)="onReady($event)" (picked)="onPick($event)" (failed)="onFailed()" />
+      @if (webgl() === "loading") {
+        <div
+          class="absolute inset-0 flex items-center justify-center bg-stone-800 text-sm text-stone-200"
+          role="status"
+        >
+          Đang tải 3D…
+        </div>
+      }
+      @if (webgl() === "fail") {
+        <div
+          class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted p-6 text-center"
+        >
+          <h3 class="text-lg font-bold">Không hỗ trợ</h3>
+          <p class="max-w-72 text-sm text-muted-foreground">
+            Trình duyệt này không chạy được đồ hoạ 3D (WebGL) nên không mở được bàn cờ.
+          </p>
+          <button
+            type="button"
+            class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+            (click)="exit()"
+          >
+            Thoát
+          </button>
+        </div>
+      } @else {
+        <div class="absolute top-2 right-2 flex gap-1" role="group" aria-label="Góc nhìn">
+          @for (v of views; track v.mode) {
+            <button
+              type="button"
+              class="h-9 rounded-md px-2 text-xs font-medium backdrop-blur"
+              [class]="
+                view() === v.mode ? 'bg-primary text-primary-foreground' : 'bg-background/80'
+              "
+              [attr.aria-pressed]="view() === v.mode"
+              (click)="setView(v.mode)"
+            >
+              {{ v.label }}
+            </button>
+          }
+        </div>
+      }
+      @if (state()?.phase === "over") {
+        <div
+          class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/85 p-4 text-center"
+          role="dialog"
+          aria-label="Kết quả"
+        >
+          <h3 class="text-2xl font-bold">
+            {{ youWon() ? "Bạn thắng!" : winnerName() + " thắng" }}
+          </h3>
+          @if (scored()) {
+            <p class="text-sm">+1 điểm</p>
+            @if (isGuest) {
+              <button
+                type="button"
+                class="h-11 rounded-md border px-4 text-sm sm:h-9"
+                (click)="login()"
+              >
+                Đăng nhập để lưu điểm
+              </button>
+            }
+          }
+          <div class="flex gap-2">
+            <button
+              type="button"
+              class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+              (click)="newGame()"
+            >
+              Ván mới
+            </button>
+            <button
+              type="button"
+              class="h-11 rounded-md border px-4 text-sm sm:h-9"
+              (click)="exit()"
+            >
+              Thoát
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+    @if (movable().length) {
+      <div
+        role="group"
+        aria-label="Quân đi được"
+        class="sr-only max-sm:not-sr-only max-sm:flex max-sm:flex-wrap max-sm:gap-2"
+      >
+        @for (i of movable(); track i) {
+          <button
+            type="button"
+            class="h-11 rounded-md border bg-card px-3 text-sm"
+            (click)="doMove(i)"
+            (focus)="highlight(i)"
+            (blur)="highlight(null)"
+          >
+            Quân {{ i + 1 }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <aside class="flex w-full flex-col gap-3 lg:w-72">
+    @if (screen() === "lobby") {
+      <ludo-lobby (start)="begin($event)" (rules)="rulesOpen.set(true)" (leave)="exit()" />
+    } @else if (screen() === "resume") {
+      <section class="flex flex-col gap-3 rounded-lg border bg-card p-4">
+        <h2 class="text-lg font-bold">Ván đang chơi dở</h2>
+        <button
+          type="button"
+          class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+          (click)="resume()"
+        >
+          Tiếp tục
+        </button>
+        <button type="button" class="h-11 rounded-md border text-sm sm:h-9" (click)="newGame()">
+          Ván mới
+        </button>
+        <button type="button" class="h-11 rounded-md border text-sm sm:h-9" (click)="exit()">
+          Thoát
+        </button>
+      </section>
+    } @else {
+      <section class="flex flex-col gap-2 rounded-lg border bg-card p-3">
+        <ul class="flex flex-col gap-1.5 text-sm">
+          @for (r of seatRows(); track r.color) {
+            <li
+              class="flex items-center gap-2 rounded-md px-2 py-1"
+              [class]="r.turn ? 'bg-accent font-semibold' : ''"
+              [attr.aria-current]="r.turn ? 'true' : null"
+            >
+              <span class="size-3.5 rounded-full" [class]="dot[r.color]"></span>
+              <span class="min-w-0 flex-1 truncate"
+                >{{ r.name }}
+                <span class="font-normal text-muted-foreground">{{ r.kind }}</span></span
+              >
+              <span class="tabular-nums">{{ r.home }}/4</span>
+            </li>
+          }
+        </ul>
+        <button
+          type="button"
+          class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50 sm:h-9"
+          [disabled]="!canRoll()"
+          (click)="doRoll()"
+        >
+          Đổ xúc xắc{{ lastDice() ? " (vừa đổ: " + lastDice() + ")" : "" }}
+        </button>
+        <p aria-live="polite" class="min-h-16 text-xs text-muted-foreground">
+          @for (l of log(); track $index) {
+            {{ l }}<br />
+          }
+        </p>
+        @if (saveFailed()) {
+          <p class="text-xs text-destructive">Không lưu được ván (bộ nhớ trình duyệt bị chặn).</p>
+        }
+        <div class="flex gap-2">
+          <button
+            type="button"
+            class="h-11 flex-1 rounded-md border text-sm sm:h-9"
+            (click)="newGame()"
+          >
+            Ván mới
+          </button>
+          <button
+            type="button"
+            class="h-11 flex-1 rounded-md border text-sm sm:h-9"
+            (click)="rulesOpen.set(true)"
+          >
+            Luật
+          </button>
+          <button
+            type="button"
+            class="h-11 flex-1 rounded-md border text-sm sm:h-9"
+            (click)="exit()"
+          >
+            Thoát
+          </button>
+        </div>
+      </section>
+    }
+  </aside>
+
+  @if (rulesOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Luật chơi"
+    >
+      <div
+        class="max-h-full max-w-md overflow-auto rounded-lg bg-card p-5 text-sm text-card-foreground shadow-lg"
+      >
+        <h3 class="mb-2 text-lg font-bold">Luật chơi</h3>
+        <ul class="list-disc space-y-1 pl-5">
+          <li>Đổ 6 để đưa quân ra khỏi chuồng. Mỗi lượt phải đi một quân nếu có nước đi.</li>
+          <li>
+            Đi theo chiều kim đồng hồ đúng số ô vừa đổ, rồi vào đường về đích. Phải đổ vừa đủ để vào
+            ô đích.
+          </li>
+          <li>
+            Dừng trên ô có quân đối thủ thì đá hết quân đó về chuồng. Ô xuất phát và ô sao là ô an
+            toàn.
+          </li>
+          <li>
+            Đổ 6, đá quân hoặc đưa quân về đích thì được đổ thêm. Ba lần 6 liên tiếp thì mất lượt.
+          </li>
+          <li>Người đầu tiên đưa đủ 4 quân về đích thắng. Đỏ thắng máy được +1 điểm.</li>
+        </ul>
+        <button
+          type="button"
+          class="mt-4 h-11 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground sm:h-9"
+          (click)="rulesOpen.set(false)"
+        >
+          Đóng
+        </button>
+      </div>
+    </div>
+  }
+</div>

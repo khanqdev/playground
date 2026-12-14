@@ -33,5 +33,12 @@
     "description": "Cờ tướng: chơi online với bạn bè hoặc với máy.",
     "remote": "chinese_chess",
     "entry": "http://localhost:5178/remoteEntry.js"
+  },
+  {
+    "id": "ludo",
+    "name": "Cờ cá ngựa",
+    "description": "Cờ cá ngựa (Ludo) 2-4 người: chơi với máy hoặc chung máy.",
+    "remote": "ludo",
+    "entry": "http://localhost:5179/remoteEntry.js"
   }
 ]

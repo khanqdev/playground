@@ -11,6 +11,7 @@ apps/
   game-racing/      # Đua xe vượt làn (3D bằng three.js, cổng 5176)
   game-chess/       # Chess: cờ vua 3D, online 2 người hoặc chơi với máy (three.js, cổng 5177)
   game-chinese-chess/ # Cờ tướng 2D (SVG), online 2 người hoặc chơi với máy (cổng 5178)
+  game-ludo/        # Cờ cá ngựa 3D bằng Angular + three.js, chơi chung máy hoặc với máy (cổng 5179)
   chess-server/     # Backend của Chess và Cờ tướng: Cloudflare Worker + Durable Object, WebSocket (cổng 8787)
 packages/
   chess-protocol/   # Kiểu tin nhắn WebSocket dùng chung giữa các game cờ và chess-server
@@ -37,9 +38,10 @@ pnpm dev
 - Rắn săn mồi chạy riêng: http://localhost:5175
 - Đua xe vượt làn chạy riêng: http://localhost:5176
 - Cờ tướng chạy riêng: http://localhost:5178 (online dùng route `/xiangqi/...` của cùng server cờ; chơi với máy cũng không cần server).
+- Cờ cá ngựa chạy riêng: http://localhost:5179 (Angular 22 không dùng zone.js, đóng gói cả Angular và three trong remote, không cần server).
 - Chess chạy riêng: http://localhost:5177, server cờ (Worker, `wrangler dev`): http://localhost:8787. Chế độ chơi với máy (3 mức, engine alpha-beta trong Web Worker, ván dở lưu ở `localStorage`) không cần server cờ.
 
-Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174` đến `localhost:5178`).
+Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174` đến `localhost:5179`).
 Không có `.env` thì vẫn chơi được ở chế độ khách, chỉ là không đăng nhập và không lưu điểm.
 
 Các lệnh khác: `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format` (Prettier).
@@ -94,6 +96,7 @@ Mỗi app là một Worker riêng chỉ phục vụ file tĩnh (Workers static a
 | `playground-racing`                          | `pnpm turbo run build --filter=@playground/game-racing`        | `npx wrangler deploy -c apps/game-racing/wrangler.jsonc`        |
 | `playground-chess`                           | `pnpm turbo run build --filter=@playground/game-chess`         | `npx wrangler deploy -c apps/game-chess/wrangler.jsonc`         |
 | `playground-chinese-chess`                   | `pnpm turbo run build --filter=@playground/game-chinese-chess` | `npx wrangler deploy -c apps/game-chinese-chess/wrangler.jsonc` |
+| `playground-ludo`                            | `pnpm turbo run build --filter=@playground/game-ludo`          | `npx wrangler deploy -c apps/game-ludo/wrangler.jsonc`          |
 | `playground-chess-server`                    | (để trống, wrangler tự đóng gói)                               | `npx wrangler deploy -c apps/chess-server/wrangler.jsonc`       |
 | `playground-tictactoe`                       | `pnpm turbo run build --filter=@playground/game-tictactoe`     | `npx wrangler deploy -c apps/game-tictactoe/wrangler.jsonc`     |
 | `playground-shell`                           | `pnpm turbo run build --filter=@playground/shell`              | `npx wrangler deploy -c apps/shell/wrangler.jsonc`              |
