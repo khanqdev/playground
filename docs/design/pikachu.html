@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nối thú - mockup</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      :root {
+        --radius: 0.625rem;
+        --background: oklch(1 0 0);
+        --foreground: oklch(0.145 0 0);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.145 0 0);
+        --popover: oklch(1 0 0);
+        --popover-foreground: oklch(0.145 0 0);
+        --primary: #4f46e5; /* brand-600 */
+        --primary-foreground: oklch(0.985 0 0);
+        --secondary: oklch(0.97 0 0);
+        --secondary-foreground: oklch(0.205 0 0);
+        --muted: oklch(0.97 0 0);
+        --muted-foreground: oklch(0.556 0 0);
+        --accent: oklch(0.97 0 0);
+        --accent-foreground: oklch(0.205 0 0);
+        --destructive: oklch(0.577 0.245 27.325);
+        --border: oklch(0.922 0 0);
+        --input: oklch(0.922 0 0);
+        --ring: #6366f1; /* brand-500 */
+      }
+      @theme {
+        --color-brand-50: #eef2ff;
+        --color-brand-500: #6366f1;
+        --color-brand-600: #4f46e5;
+        --color-brand-700: #4338ca;
+        --font-sans: "Inter", system-ui, sans-serif;
+      }
+      @theme inline {
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+      }
+      @layer base {
+        * {
+          border-color: var(--border);
+        }
+        body {
+          background: var(--muted);
+          color: var(--foreground);
+          font-family: var(--font-sans);
+        }
+      }
+      /*
+        Chỉ để mockup đỡ lặp: các class dưới đây là @utility của đúng class trong
+        packages/ui/src/components/button.tsx. Khi chuyển sang React dùng <Button variant size>.
+        Hậu tố -l = chiều cao 44 px cho mobile (size="lg" tùy biến h-11).
+      */
+      @utility btn {
+        @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50;
+      }
+      @utility btn-default {
+        @apply btn h-9 bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90;
+      }
+      @utility btn-default-l {
+        @apply btn h-11 bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90;
+      }
+      @utility btn-outline {
+        @apply btn h-9 border bg-background px-4 py-2 shadow-xs hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-outline-l {
+        @apply btn h-11 border bg-background px-3 py-2 shadow-xs hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-ghost {
+        @apply btn h-9 px-4 py-2 hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-ghost-l {
+        @apply btn h-11 px-4 py-2 hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-icon {
+        @apply btn size-9 hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility btn-icon-m {
+        @apply btn size-11 hover:bg-accent hover:text-accent-foreground;
+      }
+      @utility overlay {
+        @apply absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-lg bg-background/90 p-4 text-center;
+      }
+      @utility frame-m {
+        @apply w-[360px] max-w-full shrink-0 rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility frame-w {
+        @apply w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-4;
+      }
+      @utility inner-m {
+        @apply mx-auto flex w-[320px] flex-col gap-3;
+      }
+      @utility inner-w {
+        @apply flex w-full flex-col gap-3;
+      }
+      @utility tag {
+        @apply mb-2 inline-block rounded-full bg-foreground px-2.5 py-0.5 text-xs font-medium text-background;
+      }
+      @utility stat {
+        @apply text-muted-foreground [&>b]:font-semibold [&>b]:text-foreground [&>b]:tabular-nums;
+      }
+      @utility count {
+        @apply inline-flex min-w-5 items-center justify-center rounded-full bg-secondary px-1.5 text-xs font-semibold text-secondary-foreground tabular-nums;
+      }
+      @utility toast {
+        @apply absolute inset-x-0 top-3 z-20 mx-auto w-fit rounded-md border bg-popover px-3 py-2 text-sm font-medium text-popover-foreground shadow-md;
+      }
+    </style>
+  </head>
+  <body class="p-4 sm:p-8">
+    <!--
+      Cách đọc: mỗi <section> là một trạng thái trong spec "Screens and states" (số trong ngoặc).
+      Cột trái = Tablet/Desktop (>= 640 px, card max-w-3xl), cột phải = Mobile 360 px (bàn xoay dọc).
+      Từ màn hình < 1280 px hai khung xếp dọc.
+      Hình thú: EMOJI GIỮ CHỖ. Bộ icon SVG của Kam sẽ thay vào (assets/animals/*.svg qua src/animalIcons.ts,
+      cùng interface ANIMALS { id, name, svg }); ô vẫn là <button> vuông bo góc, hình nằm giữa.
+      Lưới ô chỉ do script cuối trang vẽ cho mockup (112 nút viết tay thì quá dài); bản thật là React render từ ma trận.
+      Class .btn-*, .overlay, .frame-* chỉ là rút gọn của mockup, xem comment trong <style>.
+      Màu vàng của thanh giờ dùng amber-400 (palette Tailwind, chưa có token "warning"), xem câu hỏi cuối báo cáo.
+    -->
+
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <defs>
+        <symbol id="ic-exit" viewBox="0 0 24 24">
+          <path
+            d="M18 6 6 18M6 6l12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="ic-play" viewBox="0 0 24 24">
+          <path
+            d="M7 4.5v15l12-7.5z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-vol" viewBox="0 0 24 24">
+          <path
+            d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-mute" viewBox="0 0 24 24">
+          <path
+            d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-shuffle" viewBox="0 0 24 24">
+          <path
+            d="M3 7h3c4 0 6 10 10 10h5M3 17h3c1.5 0 2.6-1 3.6-2.3M14.4 9.3C15.4 8 16.5 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-hint" viewBox="0 0 24 24">
+          <path
+            d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-grid" viewBox="0 0 24 24">
+          <path
+            d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-redo" viewBox="0 0 24 24">
+          <path
+            d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="ic-chev" viewBox="0 0 24 24">
+          <path
+            d="m6 9 6 6 6-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
+    <main class="mx-auto flex max-w-6xl flex-col gap-14">
+      <header>
+        <h1 class="text-2xl font-bold">Nối thú: mockup (bản 1)</h1>
+        <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
+          Bản nháp cho docs/specs/pikachu.md. Mỗi trạng thái vẽ cả Tablet/Desktop (trái) và Mobile
+          360 px (phải, bàn xoay dọc). Hình thú là emoji giữ chỗ.
+        </p>
+        <!-- note: emoji chỉ là chỗ giữ chỗ, sẽ thay bằng SVG icon thú của Kam (cùng interface ANIMALS). Cỡ hình = ~60% cạnh ô, nên SVG của Kam nên có khoảng trống đều 15-20% quanh hình. -->
+      </header>
+
+      <!-- =============================================== 1. Sẵn sàng, khách -->
+      <section aria-labelledby="s1">
+        <h2 id="s1" class="mb-1 text-lg font-semibold">
+          1. Sẵn sàng (ready), khách có Supabase (spec mục 5, 4)
+        </h2>
+        <p class="mb-4 max-w-2xl text-sm text-muted-foreground">
+          Overlay phủ lên bàn mờ (bàn Vừa chưa bắt đầu, đồng hồ chưa chạy). Cỡ bàn là nhóm chọn một.
+          Mobile: "Đăng nhập" dưới "Bắt đầu"; từ tablet cùng hàng, bên phải. Icon Thoát luôn có.
+        </p>
+        <!-- note: thật dùng "flex flex-col gap-2 sm:flex-row"; mockup cố định từng frame vì sm: theo viewport. Chọn Cỡ bàn được nhớ ở localStorage playground:pikachu:size. Overlay hiện ngay, fade tối đa 150 ms. -->
+        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop, khách</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex flex-wrap gap-x-5 gap-y-1">
+                    <p class="stat">Bàn <b>1</b></p>
+                    <p class="stat">Lượt đổi <b>5</b></p>
+                    <p class="stat">Điểm <b>0</b></p>
+                    <p class="stat">Kỷ lục <b>340</b></p>
+                    <p class="stat">Xếp hạng <b>-</b></p>
+                  </div>
+                  <!-- ui: Button variant=ghost size=icon (aria-label="Thoát") -->
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                    <svg class="size-4"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="pk" data-cols="14" data-rows="8" aria-hidden="true">
+                  <div class="overlay">
+                    <h3 class="text-2xl font-bold">Nối thú</h3>
+                    <p class="max-w-sm text-sm text-muted-foreground">
+                      Chọn hai thú giống nhau, nối được bằng tối đa 2 góc rẽ.
+                    </p>
+                    <div class="flex flex-col items-center gap-1.5">
+                      <span class="text-xs text-muted-foreground" id="sz1">Cỡ bàn</span>
+                      <!-- ui: new ToggleGroup type=single variant=outline (shadcn) -->
+                      <div
+                        role="radiogroup"
+                        aria-labelledby="sz1"
+                        class="inline-flex rounded-md border shadow-xs"
+                      >
+                        <button
+                          role="radio"
+                          aria-checked="false"
+                          class="btn h-9 rounded-r-none border-r px-3 hover:bg-accent"
+                        >
+                          Nhỏ <span class="text-xs text-muted-foreground">10 x 6</span>
+                        </button>
+                        <button
+                          role="radio"
+                          aria-checked="true"
+                          class="btn h-9 rounded-none border-r bg-accent px-3 font-semibold"
+                        >
+                          Vừa <span class="text-xs text-muted-foreground">14 x 8</span>
+                        </button>
+                        <button
+                          role="radio"
+                          aria-checked="false"
+                          class="btn h-9 rounded-l-none px-3 hover:bg-accent"
+                        >
+                          Lớn <span class="text-xs text-muted-foreground">16 x 9</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="flex flex-row gap-2">
+                      <!-- ui: Button variant=default -->
+                      <button class="btn-default">Bắt đầu</button>
+                      <!-- ui: Button variant=outline -->
+                      <button class="btn-outline">Đăng nhập</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px, khách</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center justify-between text-sm">
+                  <div class="flex gap-x-4">
+                    <p class="stat">Bàn <b>1</b></p>
+                    <p class="stat">Điểm <b>0</b></p>
+                    <p class="stat">Kỷ lục <b>340</b></p>
+                  </div>
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                    <svg class="size-5"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="pk" data-cols="8" data-rows="14" aria-hidden="true">
+                  <div class="overlay">
+                    <h3 class="text-xl font-bold">Nối thú</h3>
+                    <p class="max-w-[14rem] text-sm text-muted-foreground">
+                      Chọn hai thú giống nhau, nối được bằng tối đa 2 góc rẽ.
+                    </p>
+                    <div class="flex flex-col items-center gap-1.5">
+                      <span class="text-xs text-muted-foreground">Cỡ bàn</span>
+                      <div
+                        role="radiogroup"
+                        aria-label="Cỡ bàn"
+                        class="inline-flex rounded-md border bg-background shadow-xs"
+                      >
+                        <button
+                          role="radio"
+                          aria-checked="false"
+                          class="btn h-11 rounded-r-none border-r px-3"
+                        >
+                          Nhỏ
+                        </button>
+                        <button
+                          role="radio"
+                          aria-checked="true"
+                          class="btn h-11 rounded-none border-r bg-accent px-3 font-semibold"
+                        >
+                          Vừa
+                        </button>
+                        <button
+                          role="radio"
+                          aria-checked="false"
+                          class="btn h-11 rounded-l-none px-3"
+                        >
+                          Lớn
+                        </button>
+                      </div>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                      <button class="btn-default-l w-full">Bắt đầu</button>
+                      <button class="btn-outline-l w-full">Đăng nhập</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 2. Sẵn sàng, đã đăng nhập -->
+      <section aria-labelledby="s2">
+        <h2 id="s2" class="mb-1 text-lg font-semibold">
+          2. Sẵn sàng (ready), đã đăng nhập hoặc không có Supabase: không có "Đăng nhập" (spec mục
+          5, acceptance 14)
+        </h2>
+        <!-- note: nút Đăng nhập chỉ render khi !ctx.user && ctx.supabase. Đã đăng nhập thì Xếp hạng hiện hạng thật (vd "3"); chưa có ván nào thì "-". -->
+        <div class="mt-3 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop, đã đăng nhập</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex flex-wrap gap-x-5 gap-y-1">
+                    <p class="stat">Bàn <b>1</b></p>
+                    <p class="stat">Lượt đổi <b>5</b></p>
+                    <p class="stat">Điểm <b>0</b></p>
+                    <p class="stat">Kỷ lục <b>340</b></p>
+                    <p class="stat">Xếp hạng <b>-</b></p>
+                  </div>
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                    <svg class="size-4"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="pk" data-cols="10" data-rows="6" aria-hidden="true">
+                  <div class="overlay">
+                    <h3 class="text-2xl font-bold">Nối thú</h3>
+                    <p class="max-w-sm text-sm text-muted-foreground">
+                      Chọn hai thú giống nhau, nối được bằng tối đa 2 góc rẽ.
+                    </p>
+                    <div
+                      role="radiogroup"
+                      aria-label="Cỡ bàn"
+                      class="inline-flex rounded-md border shadow-xs"
+                    >
+                      <button
+                        role="radio"
+                        aria-checked="true"
+                        class="btn h-9 rounded-r-none border-r bg-accent px-3 font-semibold"
+                      >
+                        Nhỏ <span class="text-xs text-muted-foreground">10 x 6</span>
+                      </button>
+                      <button
+                        role="radio"
+                        aria-checked="false"
+                        class="btn h-9 rounded-none border-r px-3"
+                      >
+                        Vừa <span class="text-xs text-muted-foreground">14 x 8</span>
+                      </button>
+                      <button role="radio" aria-checked="false" class="btn h-9 rounded-l-none px-3">
+                        Lớn <span class="text-xs text-muted-foreground">16 x 9</span>
+                      </button>
+                    </div>
+                    <button class="btn-default">Bắt đầu</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px, đã đăng nhập</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center justify-between text-sm">
+                  <div class="flex gap-x-4">
+                    <p class="stat">Bàn <b>1</b></p>
+                    <p class="stat">Điểm <b>0</b></p>
+                    <p class="stat">Kỷ lục <b>340</b></p>
+                  </div>
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                    <svg class="size-5"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="pk" data-cols="6" data-rows="10" aria-hidden="true">
+                  <div class="overlay">
+                    <h3 class="text-xl font-bold">Nối thú</h3>
+                    <p class="max-w-[14rem] text-sm text-muted-foreground">
+                      Chọn hai thú giống nhau, nối được bằng tối đa 2 góc rẽ.
+                    </p>
+                    <div
+                      role="radiogroup"
+                      aria-label="Cỡ bàn"
+                      class="inline-flex rounded-md border bg-background shadow-xs"
+                    >
+                      <button
+                        role="radio"
+                        aria-checked="true"
+                        class="btn h-11 rounded-r-none border-r bg-accent px-3 font-semibold"
+                      >
+                        Nhỏ
+                      </button>
+                      <button
+                        role="radio"
+                        aria-checked="false"
+                        class="btn h-11 rounded-none border-r px-3"
+                      >
+                        Vừa
+                      </button>
+                      <button
+                        role="radio"
+                        aria-checked="false"
+                        class="btn h-11 rounded-l-none px-3"
+                      >
+                        Lớn
+                      </button>
+                    </div>
+                    <button class="btn-default-l w-full">Bắt đầu</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 3. Đang chơi, đã đăng nhập -->
+      <section aria-labelledby="s3">
+        <h2 id="s3" class="mb-1 text-lg font-semibold">
+          3. Đang chơi (playing), đã đăng nhập, đã chọn một ô (spec mục 1, 2, 4, 11)
+        </h2>
+        <p class="mb-4 max-w-2xl text-sm text-muted-foreground">
+          Bàn Vừa bàn 3, đã xóa vài cặp: ô trống để lộ nền bàn, ô còn lại đứng yên. Ô đang chọn:
+          viền primary dày + nền brand-50. Mobile: HUD 2 hàng, lưới 8 x 14 (xoay dọc), nút điều
+          khiển 3 + 2.
+        </p>
+        <!-- note: thanh giờ co bằng CSS transform: scaleX, một requestAnimationFrame, không re-render lưới. Ô biến mất mờ dần <= 150 ms. Âm thanh: icon loa đổi sang loa gạch chéo khi tắt. -->
+        <div class="mt-3 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop, đã đăng nhập</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex flex-wrap gap-x-5 gap-y-1">
+                    <p class="stat">Bàn <b>3</b></p>
+                    <p class="stat">Lượt đổi <b>4</b></p>
+                    <p class="stat">Điểm <b>1.240</b></p>
+                    <p class="stat">Kỷ lục <b>2.310</b></p>
+                    <p class="stat">Xếp hạng <b>3</b></p>
+                  </div>
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                    <svg class="size-4"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div
+                    role="progressbar"
+                    aria-label="Thời gian còn lại"
+                    aria-valuemin="0"
+                    aria-valuemax="252"
+                    aria-valuenow="164"
+                    class="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                  >
+                    <div class="h-full origin-left scale-x-[0.65] rounded-full bg-primary"></div>
+                  </div>
+                  <span class="w-12 text-right text-sm font-semibold tabular-nums">164 s</span>
+                </div>
+                <div class="pk" data-cols="14" data-rows="8" data-clear="38" data-sel="3,5"></div>
+                <div
+                  class="flex flex-wrap justify-center gap-2"
+                  role="group"
+                  aria-label="Điều khiển"
+                >
+                  <!-- ui: Button variant=outline -->
+                  <button class="btn-outline" aria-pressed="true">
+                    <svg class="size-4"><use href="#ic-vol" /></svg>Âm thanh
+                  </button>
+                  <button class="btn-outline">
+                    <svg class="size-4"><use href="#ic-shuffle" /></svg>Đổi vị trí
+                    <span class="count">4</span>
+                  </button>
+                  <button class="btn-outline">
+                    <svg class="size-4"><use href="#ic-hint" /></svg>Gợi ý
+                    <span class="count">6</span>
+                  </button>
+                  <!-- ui: new DropdownMenu (shadcn), trigger là Button variant=outline -->
+                  <button class="btn-outline" aria-haspopup="menu">
+                    <svg class="size-4"><use href="#ic-grid" /></svg>Cỡ bàn: Vừa<svg class="size-4">
+                      <use href="#ic-chev" />
+                    </svg>
+                  </button>
+                  <button class="btn-outline">
+                    <svg class="size-4"><use href="#ic-redo" /></svg>Chơi lại
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px, đã đăng nhập</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex flex-col">
+                  <div class="flex h-11 items-center justify-between text-sm">
+                    <div class="flex gap-x-4">
+                      <p class="stat">Bàn <b>3</b></p>
+                      <p class="stat">Điểm <b>1.240</b></p>
+                      <p class="stat">Kỷ lục <b>2.310</b></p>
+                    </div>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                  <div class="flex gap-x-4 text-sm">
+                    <p class="stat">Lượt đổi <b>4</b></p>
+                    <p class="stat">Xếp hạng <b>3</b></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div
+                    role="progressbar"
+                    aria-label="Thời gian còn lại"
+                    aria-valuemin="0"
+                    aria-valuemax="252"
+                    aria-valuenow="164"
+                    class="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                  >
+                    <div class="h-full origin-left scale-x-[0.65] rounded-full bg-primary"></div>
+                  </div>
+                  <span class="w-12 text-right text-sm font-semibold tabular-nums">164 s</span>
+                </div>
+                <div class="pk" data-cols="8" data-rows="14" data-clear="38" data-sel="5,3"></div>
+                <div class="grid grid-cols-6 gap-2" role="group" aria-label="Điều khiển">
+                  <button
+                    class="btn-outline-l col-span-2 flex-col gap-0.5 text-xs"
+                    aria-pressed="true"
+                  >
+                    <svg class="size-4"><use href="#ic-vol" /></svg>Âm thanh
+                  </button>
+                  <button class="btn-outline-l col-span-2 flex-col gap-0.5 text-xs">
+                    <span class="inline-flex items-center gap-1"
+                      ><svg class="size-4"><use href="#ic-shuffle" /></svg
+                      ><span class="count">4</span></span
+                    >Đổi vị trí
+                  </button>
+                  <button class="btn-outline-l col-span-2 flex-col gap-0.5 text-xs">
+                    <span class="inline-flex items-center gap-1"
+                      ><svg class="size-4"><use href="#ic-hint" /></svg
+                      ><span class="count">6</span></span
+                    >Gợi ý
+                  </button>
+                  <button class="btn-outline-l col-span-3 text-xs">
+                    <svg class="size-4"><use href="#ic-grid" /></svg>Cỡ bàn: Vừa
+                  </button>
+                  <button class="btn-outline-l col-span-3 text-xs">
+                    <svg class="size-4"><use href="#ic-redo" /></svg>Chơi lại
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 4. Đang chơi, khách -->
+      <section aria-labelledby="s4">
+        <h2 id="s4" class="mb-1 text-lg font-semibold">
+          4. Đang chơi (playing), khách: gợi ý đang sáng, ô sai, hết lượt đổi, âm thanh tắt (spec
+          mục 2, 4, acceptance 10, 14, 15)
+        </h2>
+        <p class="mb-4 max-w-2xl text-sm text-muted-foreground">
+          Xếp hạng "-" cho khách. Đổi vị trí hết lượt nên disabled; Gợi ý còn 1 lượt. Cặp gợi ý sáng
+          viền ring 1,5 s; cặp bấm sai (cùng loại, không nối được) viền destructive và rung 200 ms.
+          Màn khách không có nút Đăng nhập khi đang chơi.
+        </p>
+        <!-- note: ô gợi ý nhấp nháy bằng animate-pulse trong 1,5 s rồi tắt (mockup vẽ cố định ring). Ô sai rung ngang +-3 px, 200 ms, rồi bỏ chọn. Hai trạng thái này không xảy ra cùng lúc trong app, gộp để duyệt. -->
+        <div class="mt-3 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop, khách</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex flex-wrap gap-x-5 gap-y-1">
+                    <p class="stat">Bàn <b>2</b></p>
+                    <p class="stat">Lượt đổi <b>0</b></p>
+                    <p class="stat">Điểm <b>610</b></p>
+                    <p class="stat">Kỷ lục <b>610</b></p>
+                    <p class="stat">Xếp hạng <b>-</b></p>
+                  </div>
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                    <svg class="size-4"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div
+                    role="progressbar"
+                    aria-label="Thời gian còn lại"
+                    aria-valuemin="0"
+                    aria-valuemax="266"
+                    aria-valuenow="90"
+                    class="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                  >
+                    <div class="h-full origin-left scale-x-[0.34] rounded-full bg-primary"></div>
+                  </div>
+                  <span class="w-12 text-right text-sm font-semibold tabular-nums">90 s</span>
+                </div>
+                <div
+                  class="pk"
+                  data-cols="14"
+                  data-rows="8"
+                  data-clear="55"
+                  data-hint="1,2;6,11"
+                  data-wrong="3,6;5,9"
+                  data-force="1,2:4;6,11:4;3,6:9;5,9:9"
+                ></div>
+                <div
+                  class="flex flex-wrap justify-center gap-2"
+                  role="group"
+                  aria-label="Điều khiển"
+                >
+                  <button class="btn-outline" aria-pressed="false">
+                    <svg class="size-4"><use href="#ic-mute" /></svg>Âm thanh
+                  </button>
+                  <button class="btn-outline" disabled>
+                    <svg class="size-4"><use href="#ic-shuffle" /></svg>Đổi vị trí
+                    <span class="count">0</span>
+                  </button>
+                  <button class="btn-outline">
+                    <svg class="size-4"><use href="#ic-hint" /></svg>Gợi ý
+                    <span class="count">1</span>
+                  </button>
+                  <button class="btn-outline" aria-haspopup="menu">
+                    <svg class="size-4"><use href="#ic-grid" /></svg>Cỡ bàn: Vừa<svg class="size-4">
+                      <use href="#ic-chev" />
+                    </svg>
+                  </button>
+                  <button class="btn-outline">
+                    <svg class="size-4"><use href="#ic-redo" /></svg>Chơi lại
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px, khách</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex flex-col">
+                  <div class="flex h-11 items-center justify-between text-sm">
+                    <div class="flex gap-x-4">
+                      <p class="stat">Bàn <b>2</b></p>
+                      <p class="stat">Điểm <b>610</b></p>
+                      <p class="stat">Kỷ lục <b>610</b></p>
+                    </div>
+                    <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                      <svg class="size-5"><use href="#ic-exit" /></svg>
+                    </button>
+                  </div>
+                  <div class="flex gap-x-4 text-sm">
+                    <p class="stat">Lượt đổi <b>0</b></p>
+                    <p class="stat">Xếp hạng <b>-</b></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div
+                    role="progressbar"
+                    aria-label="Thời gian còn lại"
+                    aria-valuemin="0"
+                    aria-valuemax="266"
+                    aria-valuenow="90"
+                    class="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                  >
+                    <div class="h-full origin-left scale-x-[0.34] rounded-full bg-primary"></div>
+                  </div>
+                  <span class="w-12 text-right text-sm font-semibold tabular-nums">90 s</span>
+                </div>
+                <div
+                  class="pk"
+                  data-cols="8"
+                  data-rows="14"
+                  data-clear="55"
+                  data-hint="2,1;11,6"
+                  data-wrong="6,3;9,5"
+                  data-force="2,1:4;11,6:4;6,3:9;9,5:9"
+                ></div>
+                <div class="grid grid-cols-6 gap-2" role="group" aria-label="Điều khiển">
+                  <button
+                    class="btn-outline-l col-span-2 flex-col gap-0.5 text-xs"
+                    aria-pressed="false"
+                  >
+                    <svg class="size-4"><use href="#ic-mute" /></svg>Âm thanh
+                  </button>
+                  <button class="btn-outline-l col-span-2 flex-col gap-0.5 text-xs" disabled>
+                    <span class="inline-flex items-center gap-1"
+                      ><svg class="size-4"><use href="#ic-shuffle" /></svg
+                      ><span class="count">0</span></span
+                    >Đổi vị trí
+                  </button>
+                  <button class="btn-outline-l col-span-2 flex-col gap-0.5 text-xs">
+                    <span class="inline-flex items-center gap-1"
+                      ><svg class="size-4"><use href="#ic-hint" /></svg
+                      ><span class="count">1</span></span
+                    >Gợi ý
+                  </button>
+                  <button class="btn-outline-l col-span-3 text-xs">
+                    <svg class="size-4"><use href="#ic-grid" /></svg>Cỡ bàn: Vừa
+                  </button>
+                  <button class="btn-outline-l col-span-3 text-xs">
+                    <svg class="size-4"><use href="#ic-redo" /></svg>Chơi lại
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 5. Đường nối + trạng thái ô -->
+      <section aria-labelledby="s5">
+        <h2 id="s5" class="mb-1 text-lg font-semibold">
+          5. Đường nối và trạng thái từng ô (spec mục 2, 3)
+        </h2>
+        <p class="mb-4 max-w-2xl text-sm text-muted-foreground">
+          Bàn Nhỏ 10 x 6, đường nối hai ô cùng loại với 2 góc rẽ, đi qua lề ngoài của bàn (vòng viền
+          logic). Đường SVG dày 4 px, màu primary, nối tâm hai ô, hiện 300 ms rồi hai ô mờ đi.
+        </p>
+        <!-- note: đường vẽ 300 ms, input bị bỏ qua trong lúc đó; sau đó hai ô mờ <= 150 ms rồi biến mất, ô khác đứng yên. Lề ngoài của bàn = nửa ô mỗi cạnh, đủ chỗ cho đoạn đường chạy ngoài lưới. -->
+        <div class="mt-3 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop, đường nối 2 góc rẽ qua viền</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div
+                  class="pk"
+                  data-cols="10"
+                  data-rows="6"
+                  data-clear="30"
+                  data-force="1,2:7;4,8:7"
+                  data-path="2.5,1.5;2.5,-0.25;8.5,-0.25;8.5,4.5"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px, xoay dọc 6 x 10</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div
+                  class="pk"
+                  data-cols="6"
+                  data-rows="10"
+                  data-clear="30"
+                  data-force="2,1:7;8,4:7"
+                  data-path="1.5,2.5;-0.25,2.5;-0.25,8.5;4.5,8.5"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+          <h3 class="mb-3 text-sm font-semibold">
+            Các trạng thái của một ô (ô là button vuông bo góc; ô trống không có button)
+          </h3>
+          <div class="flex flex-wrap items-end gap-6 text-center text-xs text-muted-foreground">
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pk-cell size-12" data-t="0"></div>
+              Thường
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pk-cell size-12" data-t="0" data-state="hover"></div>
+              Hover
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pk-cell size-12" data-t="0" data-state="sel"></div>
+              Đang chọn
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pk-cell size-12" data-t="0" data-state="hint"></div>
+              Gợi ý
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pk-cell size-12" data-t="0" data-state="wrong"></div>
+              Sai (rung)
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pk-cell size-12" data-t="0" data-state="focus"></div>
+              Focus phím
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pk-cell size-12" data-t="0" data-state="fade"></div>
+              Đang mờ đi
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="size-12 rounded-md bg-muted"></div>
+              Trống (lộ nền)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 6. Thanh thời gian -->
+      <section aria-labelledby="s6">
+        <h2 id="s6" class="mb-1 text-lg font-semibold">
+          6. Thanh thời gian: ba giai đoạn màu (spec mục 1)
+        </h2>
+        <!-- note: đổi màu khi còn 20% (primary -> vàng) và 10% (vàng -> destructive); tabular-nums để số giây không nhảy. Đổi màu bằng class, không animation. -->
+        <div
+          class="mt-3 flex max-w-3xl flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-40 text-sm text-muted-foreground">Còn 65% (bình thường)</span>
+            <div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <div class="h-full origin-left scale-x-[0.65] rounded-full bg-primary"></div>
+            </div>
+            <span class="w-12 text-right text-sm font-semibold tabular-nums">182 s</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-40 text-sm text-muted-foreground">Còn 20% (vàng)</span>
+            <div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <div class="h-full origin-left scale-x-[0.2] rounded-full bg-amber-400"></div>
+            </div>
+            <span class="w-12 text-right text-sm font-semibold tabular-nums">56 s</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-40 text-sm text-muted-foreground">Còn 10% (đỏ)</span>
+            <div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <div class="h-full origin-left scale-x-[0.1] rounded-full bg-destructive"></div>
+            </div>
+            <span class="w-12 text-right text-sm font-semibold tabular-nums text-destructive"
+              >28 s</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 7. Tạm dừng -->
+      <section aria-labelledby="s7">
+        <h2 id="s7" class="mb-1 text-lg font-semibold">
+          7. Tạm dừng (paused) (spec mục 6, acceptance 11)
+        </h2>
+        <p class="mb-4 max-w-2xl text-sm text-muted-foreground">
+          Overlay đặc hơn che kín bàn để không nhìn lén khi đồng hồ dừng. Các nút điều khiển bị
+          khóa; icon Thoát vẫn dùng được.
+        </p>
+        <!-- note: vào khi Esc/P, tab ẩn hoặc mất focus; không tự tiếp tục. Esc/P cũng tiếp tục. Vòng lặp rAF dừng hẳn. Overlay dùng bg-background (đặc, không mờ 90%) để che hình thú. -->
+        <div class="mt-3 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center justify-between text-sm">
+                  <div class="flex flex-wrap gap-x-5 gap-y-1">
+                    <p class="stat">Bàn <b>3</b></p>
+                    <p class="stat">Lượt đổi <b>4</b></p>
+                    <p class="stat">Điểm <b>1.240</b></p>
+                    <p class="stat">Kỷ lục <b>2.310</b></p>
+                    <p class="stat">Xếp hạng <b>3</b></p>
+                  </div>
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon">
+                    <svg class="size-4"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div class="h-full origin-left scale-x-[0.65] rounded-full bg-primary"></div>
+                  </div>
+                  <span class="w-12 text-right text-sm font-semibold tabular-nums">164 s</span>
+                </div>
+                <div class="pk" data-cols="14" data-rows="8" data-clear="38">
+                  <div class="overlay !bg-background">
+                    <h3 class="text-xl font-bold">Tạm dừng</h3>
+                    <button class="btn-default">
+                      <svg class="size-4"><use href="#ic-play" /></svg>Tiếp tục
+                    </button>
+                    <p class="text-xs text-muted-foreground">Nhấn Esc hoặc P để tiếp tục</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 opacity-50" aria-hidden="true">
+                  <button disabled class="btn-outline">
+                    <svg class="size-4"><use href="#ic-vol" /></svg>Âm thanh
+                  </button>
+                  <button disabled class="btn-outline">
+                    <svg class="size-4"><use href="#ic-shuffle" /></svg>Đổi vị trí
+                    <span class="count">4</span>
+                  </button>
+                  <button disabled class="btn-outline">
+                    <svg class="size-4"><use href="#ic-hint" /></svg>Gợi ý
+                    <span class="count">6</span>
+                  </button>
+                  <button disabled class="btn-outline">
+                    <svg class="size-4"><use href="#ic-grid" /></svg>Cỡ bàn: Vừa
+                  </button>
+                  <button disabled class="btn-outline">
+                    <svg class="size-4"><use href="#ic-redo" /></svg>Chơi lại
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center justify-between text-sm">
+                  <div class="flex gap-x-4">
+                    <p class="stat">Bàn <b>3</b></p>
+                    <p class="stat">Điểm <b>1.240</b></p>
+                    <p class="stat">Kỷ lục <b>2.310</b></p>
+                  </div>
+                  <button aria-label="Thoát" title="Thoát" class="btn-icon-m">
+                    <svg class="size-5"><use href="#ic-exit" /></svg>
+                  </button>
+                </div>
+                <div class="pk" data-cols="8" data-rows="14" data-clear="38">
+                  <div class="overlay !bg-background">
+                    <h3 class="text-xl font-bold">Tạm dừng</h3>
+                    <button class="btn-default-l w-full max-w-[12rem]">
+                      <svg class="size-4"><use href="#ic-play" /></svg>Tiếp tục
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 8. Qua bàn + toast xáo -->
+      <section aria-labelledby="s8">
+        <h2 id="s8" class="mb-1 text-lg font-semibold">
+          8. Qua bàn (1 s) và toast xáo bàn (1,5 s) (spec mục 7, 8)
+        </h2>
+        <p class="mb-4 max-w-2xl text-sm text-muted-foreground">
+          Trái: dải "Qua bàn" giữa bàn vừa xóa hết (bàn rỗng, bàn mới hiện ngay sau 1 s). Phải:
+          toast "Hết nước đi, đã xáo bàn" nằm trên cùng bàn, ô vừa được xáo; Lượt đổi không đổi.
+        </p>
+        <!-- note: cả hai chỉ là dải nhỏ trên bàn, không phủ kín và không chặn input quá 1 s. Dải Qua bàn đặt role="status"; toast xáo bàn cũng role="status" (aria-live polite). Toast: fade-in/out <= 150 ms. -->
+        <div class="mt-3 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop, qua bàn 3</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="pk" data-cols="14" data-rows="8" data-clear="100">
+                  <div role="status" class="absolute inset-0 z-20 flex items-center justify-center">
+                    <div class="rounded-xl border bg-popover px-5 py-3 text-center shadow-md">
+                      <p class="text-lg font-bold">Qua bàn 3!</p>
+                      <p class="text-sm text-muted-foreground">+164 giây thưởng</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px, toast xáo bàn</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="pk" data-cols="8" data-rows="14" data-clear="70">
+                  <div role="status" class="toast">Hết nước đi, đã xáo bàn</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 9. Thua -->
+      <section aria-labelledby="s9">
+        <h2 id="s9" class="mb-1 text-lg font-semibold">
+          9. Thua (over): hết giờ (spec mục 9, acceptance 8, 13, 14)
+        </h2>
+        <p class="mb-4 max-w-2xl text-sm text-muted-foreground">
+          Trái: khách phá kỷ lục, có "Đăng nhập". Phải: đã đăng nhập, không phá kỷ lục, không có
+          "Đăng nhập". "Thoát" luôn dưới cùng. HUD chỉ còn số liệu, không có icon Thoát (đã có nút).
+        </p>
+        <!-- note: thanh thời gian về 0; thật hiện thanh rỗng màu destructive. Điểm trong vùng aria-live="polite". Enter/Space = Chơi lại. score = 0 thì không emit score:submit; overlay vẫn hiện. Ván thua không cần hỏi khi Chơi lại. -->
+        <div class="mt-3 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <span class="tag">Tablet / Desktop, khách, "Kỷ lục mới!"</span>
+            <div class="frame-w">
+              <div class="inner-w">
+                <div class="flex h-9 items-center text-sm">
+                  <div class="flex flex-wrap gap-x-5 gap-y-1">
+                    <p class="stat">Bàn <b>4</b></p>
+                    <p class="stat">Điểm <b>2.980</b></p>
+                    <p class="stat">Kỷ lục <b>2.980</b></p>
+                    <p class="stat">Xếp hạng <b>-</b></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div class="h-full origin-left scale-x-0 rounded-full bg-destructive"></div>
+                  </div>
+                  <span class="w-12 text-right text-sm font-semibold tabular-nums text-destructive"
+                    >0 s</span
+                  >
+                </div>
+                <div class="pk" data-cols="14" data-rows="8" data-clear="20">
+                  <div class="overlay">
+                    <h3 class="text-2xl font-bold text-destructive">Hết giờ!</h3>
+                    <!-- ui: Badge variant=secondary (hoặc span brand-50 như Snake) -->
+                    <span
+                      class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700"
+                      >Kỷ lục mới!</span
+                    >
+                    <div aria-live="polite" class="flex gap-8 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm<span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >2.980</span
+                        >
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục<span class="block text-2xl font-bold tabular-nums text-brand-700"
+                          >2.980</span
+                        >
+                      </p>
+                      <p class="text-muted-foreground">
+                        Đã tới<span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >Bàn 4</span
+                        >
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                      <div class="flex flex-row gap-2">
+                        <button class="btn-default">Chơi lại</button>
+                        <button class="btn-outline">Đăng nhập</button>
+                      </div>
+                      <button class="btn-ghost">Thoát</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Mobile 360 px, đã đăng nhập, không phá kỷ lục</span>
+            <div class="frame-m">
+              <div class="inner-m">
+                <div class="flex h-11 items-center text-sm">
+                  <div class="flex gap-x-4">
+                    <p class="stat">Bàn <b>2</b></p>
+                    <p class="stat">Điểm <b>610</b></p>
+                    <p class="stat">Kỷ lục <b>2.310</b></p>
+                  </div>
+                </div>
+                <div class="pk" data-cols="8" data-rows="14" data-clear="20">
+                  <div class="overlay">
+                    <h3 class="text-xl font-bold text-destructive">Hết giờ!</h3>
+                    <div aria-live="polite" class="flex gap-5 text-sm">
+                      <p class="text-muted-foreground">
+                        Điểm<span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >610</span
+                        >
+                      </p>
+                      <p class="text-muted-foreground">
+                        Kỷ lục<span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >2.310</span
+                        >
+                      </p>
+                      <p class="text-muted-foreground">
+                        Đã tới<span class="block text-2xl font-bold tabular-nums text-foreground"
+                          >Bàn 2</span
+                        >
+                      </p>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                      <button class="btn-default-l w-full">Chơi lại</button>
+                      <button class="btn-ghost-l w-full">Thoát</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 max-w-sm">
+          <span class="tag">Mobile 360 px, khách có Supabase (đủ ba nút)</span>
+          <div class="frame-m">
+            <div class="inner-m">
+              <div class="pk" data-cols="8" data-rows="14" data-clear="20">
+                <div class="overlay">
+                  <h3 class="text-xl font-bold text-destructive">Hết giờ!</h3>
+                  <span
+                    class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700"
+                    >Kỷ lục mới!</span
+                  >
+                  <div aria-live="polite" class="flex gap-5 text-sm">
+                    <p class="text-muted-foreground">
+                      Điểm<span class="block text-2xl font-bold tabular-nums text-foreground"
+                        >2.980</span
+                      >
+                    </p>
+                    <p class="text-muted-foreground">
+                      Kỷ lục<span class="block text-2xl font-bold tabular-nums text-brand-700"
+                        >2.980</span
+                      >
+                    </p>
+                    <p class="text-muted-foreground">
+                      Đã tới<span class="block text-2xl font-bold tabular-nums text-foreground"
+                        >Bàn 4</span
+                      >
+                    </p>
+                  </div>
+                  <div class="flex w-full flex-col gap-2">
+                    <button class="btn-default-l w-full">Chơi lại</button>
+                    <button class="btn-outline-l w-full">Đăng nhập</button>
+                    <button class="btn-ghost-l w-full">Thoát</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 10. Hộp xác nhận + menu cỡ bàn -->
+      <section aria-labelledby="s10">
+        <h2 id="s10" class="mb-1 text-lg font-semibold">
+          10. Hộp xác nhận và menu Cỡ bàn (spec mục 4, 10)
+        </h2>
+        <!-- note: AlertDialog dùng component có sẵn trong packages/ui. Xác nhận thì bắt đầu lại từ Bàn 1, điểm về 0 và KHÔNG gửi điểm ván dở. Mở hộp thì tự tạm dừng đồng hồ (giống mất focus). Mặc định focus vào "Hủy" để tránh bỏ ván do nhấn Enter nhầm. -->
+        <div class="mt-3 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div>
+            <span class="tag">Chơi lại giữa ván</span>
+            <div
+              class="relative flex h-64 items-center justify-center rounded-xl border border-slate-200 bg-slate-900/40 p-4"
+            >
+              <!-- ui: AlertDialog (đã có) -->
+              <div
+                role="alertdialog"
+                aria-labelledby="ad1"
+                class="w-full max-w-sm rounded-lg border bg-background p-6 shadow-lg"
+              >
+                <h3 id="ad1" class="text-lg font-semibold">Bỏ ván hiện tại?</h3>
+                <p class="mt-2 text-sm text-muted-foreground">
+                  Điểm của ván này sẽ không được lưu và bạn bắt đầu lại từ Bàn 1.
+                </p>
+                <div class="mt-4 flex justify-end gap-2">
+                  <button class="btn-outline">Hủy</button>
+                  <button class="btn-default">Chơi lại</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Đổi Cỡ bàn giữa ván (chọn Lớn)</span>
+            <div
+              class="relative flex h-64 items-center justify-center rounded-xl border border-slate-200 bg-slate-900/40 p-4"
+            >
+              <div
+                role="alertdialog"
+                aria-labelledby="ad2"
+                class="w-full max-w-sm rounded-lg border bg-background p-6 shadow-lg"
+              >
+                <h3 id="ad2" class="text-lg font-semibold">Đổi sang bàn Lớn?</h3>
+                <p class="mt-2 text-sm text-muted-foreground">
+                  Ván hiện tại bị bỏ, điểm không được lưu và bạn bắt đầu lại từ Bàn 1.
+                </p>
+                <div class="mt-4 flex justify-end gap-2">
+                  <button class="btn-outline">Hủy</button>
+                  <button class="btn-default">Đổi cỡ bàn</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="tag">Menu Cỡ bàn đang mở</span>
+            <div
+              class="flex h-64 items-start justify-center rounded-xl border border-slate-200 bg-white p-4"
+            >
+              <div class="flex flex-col items-start gap-1">
+                <button class="btn-outline" aria-expanded="true">
+                  <svg class="size-4"><use href="#ic-grid" /></svg>Cỡ bàn: Vừa<svg class="size-4">
+                    <use href="#ic-chev" />
+                  </svg>
+                </button>
+                <!-- ui: new DropdownMenu with radio items (shadcn) -->
+                <div
+                  role="menu"
+                  class="min-w-[11rem] rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+                >
+                  <div
+                    role="menuitemradio"
+                    aria-checked="false"
+                    class="flex items-center justify-between rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                  >
+                    Nhỏ <span class="text-xs text-muted-foreground">10 x 6</span>
+                  </div>
+                  <div
+                    role="menuitemradio"
+                    aria-checked="true"
+                    class="flex items-center justify-between rounded-sm bg-accent px-2 py-1.5 text-sm font-semibold"
+                  >
+                    Vừa <span class="text-xs text-muted-foreground">14 x 8</span>
+                  </div>
+                  <div
+                    role="menuitemradio"
+                    aria-checked="false"
+                    class="flex items-center justify-between rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                  >
+                    Lớn <span class="text-xs text-muted-foreground">16 x 9</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================== 11. Focus -->
+      <section aria-labelledby="s11">
+        <h2 id="s11" class="mb-1 text-lg font-semibold">11. Focus bàn phím (spec mục 12)</h2>
+        <!-- note: ring chỉ hiện khi Tab (focus-visible: border-ring ring-[3px] ring-ring/50). Thứ tự Tab: icon Thoát, các ô theo thứ tự đọc (trái sang phải, trên xuống), Âm thanh, Đổi vị trí, Gợi ý, Cỡ bàn, Chơi lại. Enter/Space chọn ô. aria-label mỗi ô: "<tên thú>, hàng X cột Y". -->
+        <div
+          class="mt-3 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4"
+        >
+          <div
+            class="pk-cell size-14"
+            data-t="2"
+            data-state="focus"
+            data-label="Hamster, hàng 2 cột 4"
+          ></div>
+          <button class="btn-outline border-ring ring-[3px] ring-ring/50">
+            <svg class="size-4"><use href="#ic-hint" /></svg>Gợi ý <span class="count">6</span>
+          </button>
+          <button class="btn-default border-ring ring-[3px] ring-ring/50">Bắt đầu</button>
+          <button aria-label="Thoát" class="btn-icon border-ring ring-[3px] ring-ring/50">
+            <svg class="size-4"><use href="#ic-exit" /></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- =============================================== 12. Dòng trạng thái shell -->
+      <section aria-labelledby="s12">
+        <h2 id="s12" class="mb-1 text-lg font-semibold">
+          12. Dòng trạng thái của shell (spec mục 13)
+        </h2>
+        <!-- note: dòng của shell (text-sm text-slate-600) nằm TRÊN game, trong cùng card; text do shell sở hữu, chỉ minh họa vị trí. -->
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          <div class="frame-w">
+            <p class="mb-2 text-sm text-slate-600">Chơi khách: điểm không được lưu.</p>
+            <div
+              class="flex aspect-[4/1] w-full items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground"
+            >
+              (game, như mục 9 bên trái)
+            </div>
+          </div>
+          <div class="frame-w">
+            <p class="mb-2 text-sm text-slate-600">Đã lưu 610 điểm.</p>
+            <div
+              class="flex aspect-[4/1] w-full items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground"
+            >
+              (game, như mục 9 bên phải)
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* Chỉ để vẽ lưới cho mockup, không phải logic game. */
+      const ANIMALS = [
+        ["🐶", "Chó"],
+        ["🐱", "Mèo"],
+        ["🐭", "Chuột"],
+        ["🐹", "Hamster"],
+        ["🐰", "Thỏ"],
+        ["🦊", "Cáo"],
+        ["🐻", "Gấu"],
+        ["🐼", "Gấu trúc"],
+        ["🐨", "Koala"],
+        ["🐯", "Hổ"],
+        ["🦁", "Sư tử"],
+        ["🐮", "Bò"],
+        ["🐷", "Heo"],
+        ["🐸", "Ếch"],
+        ["🐵", "Khỉ"],
+        ["🐔", "Gà"],
+        ["🐧", "Chim cánh cụt"],
+        ["🦉", "Cú"],
+      ];
+      const list = (s) =>
+        (s || "")
+          .split(";")
+          .filter(Boolean)
+          .map((p) => p.split(/[,:]/).map(Number));
+      const STATE = {
+        sel: "border-2 border-primary bg-brand-50",
+        hint: "border-2 border-ring bg-brand-50 ring-4 ring-ring/40 animate-pulse",
+        wrong: "border-2 border-destructive translate-x-0.5",
+        focus: "border-ring ring-[3px] ring-ring/50",
+        hover: "bg-accent",
+        fade: "opacity-30",
+      };
+      function cell(tag, t, state, label, extra) {
+        const b = document.createElement(tag);
+        b.className =
+          "flex items-center justify-center rounded-md border bg-background leading-none shadow-xs outline-none " +
+          (STATE[state] || "") +
+          " " +
+          (extra || "");
+        b.textContent = ANIMALS[t % ANIMALS.length][0];
+        if (tag === "button") b.setAttribute("aria-label", label || ANIMALS[t % ANIMALS.length][1]);
+        return b;
+      }
+      document.querySelectorAll(".pk-cell").forEach((el) => {
+        const b = cell("button", +el.dataset.t, el.dataset.state, el.dataset.label);
+        b.className += " text-2xl " + el.className;
+        el.replaceWith(b);
+      });
+      document.querySelectorAll(".pk").forEach((el) => {
+        const cols = +el.dataset.cols,
+          rows = +el.dataset.rows,
+          clear = +(el.dataset.clear || 0);
+        const key = (l) => new Set(l.map((p) => p[0] + "," + p[1]));
+        const sel = key(list(el.dataset.sel)),
+          hint = key(list(el.dataset.hint)),
+          wrong = key(list(el.dataset.wrong));
+        const force = new Map(list(el.dataset.force).map((p) => [p[0] + "," + p[1], p[2]]));
+        const keep = new Set([...sel, ...hint, ...wrong, ...force.keys()]);
+        // đường nối chỉ đi qua ô trống: xóa các ô nằm dưới đường (trừ hai đầu)
+        const free = new Set();
+        const P = (el.dataset.path || "")
+          .split(";")
+          .filter(Boolean)
+          .map((s) => s.split(",").map(Number));
+        for (let i = 1; i < P.length; i++)
+          for (let s = 0; s <= 20; s++) {
+            const x = P[i - 1][0] + ((P[i][0] - P[i - 1][0]) * s) / 20,
+              y = P[i - 1][1] + ((P[i][1] - P[i - 1][1]) * s) / 20;
+            free.add(Math.floor(y) + "," + Math.floor(x));
+          }
+        el.classList.add(
+          "relative",
+          "w-full",
+          "rounded-lg",
+          "border",
+          "bg-muted",
+          "[container-type:inline-size]",
+        );
+        el.style.aspectRatio = `${cols + 1} / ${rows + 1}`;
+        const grid = document.createElement("div");
+        grid.className = "absolute grid gap-[3px]";
+        Object.assign(grid.style, {
+          left: 50 / (cols + 1) + "%",
+          top: 50 / (rows + 1) + "%",
+          width: (100 * cols) / (cols + 1) + "%",
+          height: (100 * rows) / (rows + 1) + "%",
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          gridTemplateRows: `repeat(${rows}, 1fr)`,
+          fontSize: 62 / (cols + 1) + "cqw",
+        });
+        for (let r = 0; r < rows; r++)
+          for (let c = 0; c < cols; c++) {
+            const k = r + "," + c;
+            const hole =
+              !keep.has(k) && (free.has(k) || (r * 31 + c * 17 + r * c * 7) % 100 < clear);
+            if (hole) {
+              grid.append(document.createElement("span"));
+              continue;
+            }
+            const t = force.has(k) ? force.get(k) : (r * 3 + c * 5 + r * c) % ANIMALS.length;
+            const st = sel.has(k) ? "sel" : hint.has(k) ? "hint" : wrong.has(k) ? "wrong" : "";
+            grid.append(
+              cell(
+                "button",
+                t,
+                st,
+                `${ANIMALS[t % ANIMALS.length][1]}, hàng ${r + 1} cột ${c + 1}`,
+              ),
+            );
+          }
+        el.prepend(grid);
+        if (el.dataset.path) {
+          const NS = "http://www.w3.org/2000/svg";
+          const svg = document.createElementNS(NS, "svg");
+          svg.setAttribute("viewBox", `-0.5 -0.5 ${cols + 1} ${rows + 1}`);
+          svg.setAttribute("preserveAspectRatio", "none");
+          svg.setAttribute("class", "pointer-events-none absolute inset-0 z-10 size-full");
+          const pts = el.dataset.path.split(";");
+          const pl = document.createElementNS(NS, "polyline");
+          pl.setAttribute("points", pts.join(" "));
+          pl.setAttribute("class", "fill-none stroke-primary");
+          pl.setAttribute("stroke-width", "0.09");
+          pl.setAttribute("stroke-linecap", "round");
+          pl.setAttribute("stroke-linejoin", "round");
+          svg.append(pl);
+          el.append(svg);
+        }
+      });
+    </script>
+  </body>
+</html>
