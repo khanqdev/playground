@@ -29,7 +29,7 @@ import { GAME_CTX } from "./tokens";
 const DOT: Record<Color, string> = {
   red: "bg-red-600",
   green: "bg-green-600",
-  yellow: "bg-yellow-500",
+  yellow: "bg-yellow-600",
   blue: "bg-blue-600",
 };
 const KIND_LABEL = { human: "Người", easy: "Máy (Dễ)", medium: "Máy (Vừa)" };

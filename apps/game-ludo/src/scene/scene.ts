@@ -73,13 +73,13 @@ export interface Movable {
 const COL: Record<Color, number> = {
   red: 0xdc2626,
   green: 0x16a34a,
-  yellow: 0xeab308,
+  yellow: 0xca8a04, // vàng đậm (yellow-600) cho nổi trên nền trắng
   blue: 0x2563eb,
 };
 const LIGHT: Record<Color, number> = {
   red: 0xfecaca,
   green: 0xbbf7d0,
-  yellow: 0xfef08a,
+  yellow: 0xfde68a,
   blue: 0xbfdbfe,
 };
 const YARD_CORNER: Record<Color, [number, number]> = {
@@ -94,6 +94,8 @@ const VIEWS: Record<ViewMode, { d: number; polar: number }> = {
   close: { d: 11, polar: 1.1 },
 };
 const PICK_RADIUS = 24; // px
+const PAN_MIN = new Vector3(-7, 0, -7);
+const PAN_MAX = new Vector3(7, 0, 7);
 
 const world = ([col, row]: [number, number]): [number, number] => [col - 7.5, row - 7.5];
 const pieceY = (p: number) => (p < 0 ? 0.38 : 0.2);
@@ -153,7 +155,8 @@ export class LudoScene {
   private mode: ViewMode = "default";
   private az = Math.atan2(-1, -1);
   private focusColor: Color = "red";
-  private touchedAt = -Infinity;
+  /** Người chơi đã tự kéo/zoom: ngừng tự xoay theo ghế cho tới khi bấm nút Góc nhìn. */
+  private userMoved = false;
   private firstFrame = false;
   private down: { x: number; y: number; t: number } | null = null;
   private ro: ResizeObserver;
@@ -196,11 +199,11 @@ export class LudoScene {
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
-    this.controls.minDistance = 8;
+    this.controls.minDistance = 5;
     this.controls.maxDistance = 90;
-    this.controls.maxPolarAngle = Math.PI / 2.4; // không chui xuống dưới bàn
-    this.controls.enablePan = false;
-    this.controls.addEventListener("start", () => (this.touchedAt = performance.now()));
+    this.controls.maxPolarAngle = Math.PI / 2 - 0.04; // xem được sát mặt bàn nhưng không chui xuống dưới
+    this.controls.screenSpacePanning = false; // kéo chuột phải/hai ngón: trượt trên mặt bàn
+    this.controls.addEventListener("start", () => (this.userMoved = true));
 
     this.buildBoard();
     this.pawnGeo = this.buildPawns();
@@ -611,6 +614,7 @@ export class LudoScene {
 
   setView(mode: ViewMode) {
     this.mode = mode;
+    this.userMoved = false;
     this.applyView(true);
   }
 
@@ -619,7 +623,7 @@ export class LudoScene {
     this.focusColor = color;
     const [cx, cz] = YARD_CORNER[color];
     this.az = Math.atan2(cx, cz);
-    if (this.reduced || performance.now() - this.touchedAt < 4000) return;
+    if (this.reduced || this.userMoved) return;
     this.applyView(true);
   }
 
@@ -731,6 +735,7 @@ export class LudoScene {
       this.ghostMat.opacity = 0.35 + 0.5 * s;
     }
     this.controls.update();
+    this.controls.target.clamp(PAN_MIN, PAN_MAX); // không trượt bàn ra khỏi khung hình
     this.renderer.render(this.scene, this.camera);
     if (!this.firstFrame) {
       this.firstFrame = true;
