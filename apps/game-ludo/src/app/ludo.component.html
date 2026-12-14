@@ -1,7 +1,10 @@
-<div class="mx-auto flex w-full max-w-6xl flex-col gap-3 font-sans lg:flex-row">
+<!-- Shell giới hạn khung 896 px; game tự nới rộng ra gần hết chiều ngang màn hình để bàn cờ to hơn. -->
+<div
+  class="relative left-1/2 flex w-[min(96vw,1400px)] -translate-x-1/2 flex-col gap-3 font-sans lg:flex-row"
+>
   <div class="flex min-w-0 flex-1 flex-col gap-2">
     <div
-      class="relative aspect-square max-h-[80vh] w-full overflow-hidden rounded-lg border bg-stone-800 sm:aspect-4/3"
+      class="relative aspect-square max-h-[80vh] w-full overflow-hidden rounded-lg border bg-stone-800 sm:aspect-4/3 lg:aspect-auto lg:h-[calc(100dvh-9rem)] lg:max-h-none lg:min-h-[560px]"
     >
       <ludo-board (ready)="onReady($event)" (picked)="onPick($event)" (failed)="onFailed()" />
       @if (webgl() === "loading") {
@@ -106,7 +109,7 @@
     }
   </div>
 
-  <aside class="flex w-full flex-col gap-3 lg:w-72">
+  <aside class="flex w-full flex-col gap-3 lg:w-80 lg:shrink-0">
     @if (screen() === "lobby") {
       <ludo-lobby (start)="begin($event)" (rules)="rulesOpen.set(true)" (leave)="exit()" />
     } @else if (screen() === "resume") {
