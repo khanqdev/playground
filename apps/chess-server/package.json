@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@playground/chess-protocol": "workspace:*",
+    "@playground/ludo-engine": "workspace:*",
+    "@playground/ludo-protocol": "workspace:*",
     "@playground/xiangqi": "workspace:*",
     "chess.js": "^1.4.0"
   },
