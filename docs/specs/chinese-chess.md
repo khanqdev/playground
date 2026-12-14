@@ -1,6 +1,6 @@
 # Cờ tướng (Chinese chess): online và chơi với máy
 
-Status: draft Mockup: docs/design/chinese-chess.html
+Status: approved Mockup: docs/design/chinese-chess.html
 
 ## Problem and goal
 
@@ -306,7 +306,7 @@ Không cần vẽ: loading/lỗi tải game (shell lo), trang đăng nhập.
 6. **Giới hạn nước:** 60 nước (120 nửa nước) không ăn quân thì hòa; không còn quân tấn công ở cả hai bên thì hòa. ✅ Kam đồng ý (14/12).
 7. **Hết nước đi:** bên hết nước **thua** (luật cờ tướng), cùng xử lý như chiếu bí về điểm. ✅ Kam đồng ý (14/12).
 8. **Khách chơi online:** được, như Chess. Đề xuất: đồng ý.
-9. **Quân:** ✅ Kam tự làm bộ 7 icon SVG (`assets/icons/`), thay cho font hệ thống. Hệ quả: bỏ tuỳ chọn "Chữ Việt" (chỉ là đường lui khi thiếu font CJK), Đỏ/Đen phân biệt bằng màu đĩa. Cần Kam xác nhận bỏ "Chữ Việt".
+9. **Quân:** ✅ Kam tự làm bộ 7 icon SVG (`assets/icons/`), thay cho font hệ thống. Hệ quả: bỏ tuỳ chọn "Chữ Việt" (chỉ là đường lui khi thiếu font CJK), Đỏ/Đen phân biệt bằng màu đĩa. Kam đã duyệt bỏ "Chữ Việt" (14/12).
 10. **Màu:** Đỏ / Đen, Đỏ đi trước; người chơi chọn Đỏ / Ngẫu nhiên (mặc định) / Đen; ván mới online đổi màu. Đề xuất: đồng ý.
 11. **Ký hiệu nước đi:** kiểu Việt (`P2-5`, `M8.7`, `X1/1`) trong danh sách nước; ICCS chỉ dùng nội bộ. Đề xuất: đồng ý.
 12. **Chơi với máy:** 3 mức Dễ/Vừa/Khó, Gợi ý và Đi lại không giới hạn, không đồng hồ, không xin hòa, giữ ván dở, giống hệt Chess. ✅ Kam đồng ý (14/12).
