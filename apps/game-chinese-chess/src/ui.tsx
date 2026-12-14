@@ -139,17 +139,17 @@ export function RadioGroup<T extends string>({
   );
 }
 
-export function Captured({ pieces }: { pieces: number[] }) {
+export function Captured({ pieces, side }: { pieces: number[]; side: Color }) {
   if (pieces.length === 0)
-    return <span className="text-xs text-muted-foreground">Chưa ăn quân nào</span>;
+    return <span className="text-xs whitespace-nowrap text-muted-foreground">Chưa ăn quân</span>;
   return (
     <span
       className="flex flex-wrap items-center text-xs text-muted-foreground"
       aria-label={`Đã ăn ${pieces.length} quân`}
     >
       {pieces.map((p, i) => (
-        // Quân bị ăn mang màu của bên kia: bên Đỏ ăn quân đen và ngược lại.
-        <MiniDisc key={i} code={p} />
+        // Quân bị ăn mang màu của bên kia (w = Đỏ, mã dương): bên Đỏ ăn quân đen và ngược lại.
+        <MiniDisc key={i} code={side === "w" ? -p : p} />
       ))}
     </span>
   );
@@ -167,7 +167,6 @@ export function PlayerBar({
   clockLabel,
   dim,
   bot,
-  thinking,
 }: {
   color: Color;
   name: string;
@@ -181,15 +180,13 @@ export function PlayerBar({
   clockRef?: Ref<HTMLSpanElement>;
   clockLabel?: string;
   dim?: boolean;
-  /** Thanh của máy: có icon máy; `thinking` thì nổi bật với "Đang nghĩ...". */
   bot?: boolean;
-  thinking?: boolean;
 }) {
   return (
     <div
       className={cn(
         "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 grow ",
-        you && active && "border-primary/40",
+        active && "border-primary bg-brand-50 ring-2 ring-primary/25",
         low && "border-destructive/40",
         offline && "border-amber-300 bg-amber-50",
         dim && "opacity-60",
@@ -215,7 +212,7 @@ export function PlayerBar({
                 Đối thủ mất kết nối
               </span>
             ) : (
-              <Captured pieces={captured} />
+              <Captured pieces={captured} side={color} />
             )}
           </p>
         )}
@@ -235,14 +232,7 @@ export function PlayerBar({
         >
           {formatClock(0)}
         </span>
-      ) : (
-        thinking && (
-          <span className="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-sm font-medium text-primary-foreground shadow-sm">
-            <Icon name="spin" />
-            Đang nghĩ...
-          </span>
-        )
-      )}
+      ) : null}
     </div>
   );
 }

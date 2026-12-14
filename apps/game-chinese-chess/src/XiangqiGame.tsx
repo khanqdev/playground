@@ -684,9 +684,8 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
       name={self ? name : BOT_NAME(ai!.level)}
       you={self}
       bot={!self}
-      thinking={!self && thinking}
       captured={an.captured[opposite(c)]}
-      active={!self && thinking}
+      active={!ai!.result && turn === c}
       low={false}
     />
   );
@@ -712,7 +711,11 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
   };
 
   return (
-    <div className="flex w-full flex-col gap-2.5">
+    <div
+      className="mx-auto flex w-full flex-col gap-2.5"
+      // Bàn cờ + thanh người chơi + nút phải vừa một màn hình: giới hạn bề ngang theo chiều cao khung nhìn (tỉ lệ bàn 364:428).
+      style={showBoard ? { maxWidth: "calc((100dvh - 300px) * 364 / 428)" } : undefined}
+    >
       {/* HUD */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -747,7 +750,7 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
 
       {showBoard && (
         <>
-          <div className="relative w-full overflow-hidden rounded-lg border max-sm:-mx-3 max-sm:w-[calc(100%+1.5rem)]">
+          <div className="relative w-full overflow-hidden rounded-lg border ">
             <Board
               pieces={an.pieces}
               you={meColor}
@@ -1011,9 +1014,6 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
       )}
       {playing && (
         <>
-          <p className="h-4 text-center text-xs text-muted-foreground" aria-hidden="true">
-            {open ? (myTurn || pending ? "Đến lượt bạn" : "Lượt của đối thủ") : ""}
-          </p>
           <div className="grid grid-cols-2 gap-2">
             <Button
               variant="outline"
@@ -1038,9 +1038,6 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
       )}
       {inAi && !ai.result && (
         <>
-          <p className="h-4 text-center text-xs text-muted-foreground" aria-hidden="true">
-            {thinking ? "Máy đang nghĩ..." : myTurn ? "Đến lượt bạn" : ""}
-          </p>
           <div className="grid grid-cols-3 gap-2">
             <Button
               variant="outline"

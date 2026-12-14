@@ -6,7 +6,7 @@ import { PIECE_NAMES, type Piece, type Targets } from "./logic";
 import { ICON_H, ICON_PATHS, ICON_W } from "./pieceIcons";
 
 const G = 40; // khoảng cách giữa hai giao điểm
-const MX = 20;
+const MX = 22; // chừa chỗ để viền chọn/gợi ý không bị cắt ở mép bàn
 const MY = 34;
 const W = 8 * G + 2 * MX;
 const H = 9 * G + 2 * MY;
@@ -54,7 +54,7 @@ export function MiniDisc({ code }: { code: number }) {
 }
 
 function Corners({ x, y, color }: { x: number; y: number; color: string }) {
-  const a = R + 3;
+  const a = R + 2;
   const l = 7;
   return (
     <path
@@ -186,10 +186,10 @@ export function Board(p: BoardProps) {
           <circle
             cx={king.x}
             cy={king.y}
-            r={R + 4}
+            r={R + 3}
             fill="rgba(220,38,38,.18)"
             stroke="#dc2626"
-            strokeWidth={3}
+            strokeWidth={2}
             style={{ filter: "drop-shadow(0 0 6px #dc2626)" }}
           />
         )}
@@ -198,15 +198,15 @@ export function Board(p: BoardProps) {
             mark(sq, (c) => (
               <rect
                 key={sq}
-                x={c.x - R - 3}
-                y={c.y - R - 3}
-                width={2 * R + 6}
-                height={2 * R + 6}
-                rx={6}
+                x={c.x - R - 2}
+                y={c.y - R - 2}
+                width={2 * R + 4}
+                height={2 * R + 4}
+                rx={5}
                 fill="rgba(37,99,235,.12)"
                 stroke="#2563eb"
-                strokeWidth={3}
-                strokeDasharray="6 4"
+                strokeWidth={1.5}
+                strokeDasharray="5 3"
                 className="animate-pulse"
               />
             )),
@@ -226,7 +226,7 @@ export function Board(p: BoardProps) {
                 }}
               >
                 <title>{`${PIECE_NAMES[Math.abs(pc.code)]} ${pc.code > 0 ? "đỏ" : "đen"}`}</title>
-                {sel && <circle r={R + 4} fill="none" stroke="#f59e0b" strokeWidth={3.5} />}
+                {sel && <circle r={R + 2} fill="none" stroke="#f59e0b" strokeWidth={2} />}
                 <Disc code={pc.code} />
               </g>
             );
@@ -251,10 +251,10 @@ export function Board(p: BoardProps) {
               key={sq}
               cx={c.x}
               cy={c.y}
-              r={R + 5}
+              r={R + 3}
               fill="none"
               stroke="#15803d"
-              strokeWidth={3.5}
+              strokeWidth={2}
               strokeDasharray="2 0"
             />
           )),
