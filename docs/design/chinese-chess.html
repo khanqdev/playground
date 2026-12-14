@@ -146,7 +146,7 @@
       @utility focused {
         @apply border-ring ring-[3px] ring-ring/50;
       }
-      /* Chữ Hán: font hệ thống có CJK, không tải webfont (spec "Tech decisions") */
+      /* Chỉ dùng cho chữ "楚河 漢界" ở sông: font hệ thống có CJK, không tải webfont. Quân cờ dùng icon SVG, không dùng chữ. */
       .han {
         font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Noto Sans CJK SC", serif;
         font-weight: 700;
@@ -280,6 +280,93 @@
             stroke-linejoin="round"
           />
         </symbol>
+        <!-- 7 icon quân của Kam (assets/icons/*.svg, viewBox 40x44), glyph dùng currentColor để đặt màu trắng ở chỗ dùng. Đã bỏ clipPath thừa. -->
+        <symbol id="pc-king" viewBox="0 0 40 44">
+          <path
+            fill="currentColor"
+            d="M28.0843 10.0804C30.5038 10.1702 35.5223 9.59376 37.1722 11.751C38.4009 13.3594 37.1135 15.0023 36.8408 16.7073C36.6406 17.981 36.5578 19.6446 36.4853 20.9527C36.2782 24.6182 36.4094 28.3148 36.368 31.9976C36.3093 32.4843 35.2497 32.215 34.8458 32.1391C31.705 31.5316 29.8722 28.6289 27.1662 27.2241C27.1524 28.584 27.1766 29.9508 27.1697 31.3142C27.149 34.4965 27.1213 37.6615 27.5252 40.8438C27.6425 41.755 27.8358 42.7353 28.0671 43.6258C28.0118 43.75 27.9221 43.7742 27.7978 43.7949C26.5035 44.002 24.1703 44.4231 23.5904 42.9355C24.9987 33.4714 24.1013 23.8831 24.2876 14.3431C21.2848 14.7641 20.7291 18.226 20.6014 20.7249C20.5082 22.5577 21.1813 28.4943 20.2459 29.6885C19.704 30.3788 18.5029 29.8335 18.4166 29.0189L17.9541 13.2455C18.0507 12.5034 19.2967 12.2514 19.9146 12.0996C20.7291 11.9028 23.8942 11.5922 24.2324 10.895L24.3567 0.412712C26.0203 -0.129177 28.1292 -0.322462 29.3303 1.19966L28.0878 10.0908L28.0843 10.0804ZM32.0777 13.4491C31.5324 12.8106 28.2707 12.7485 27.7392 13.3594C27.4492 13.6907 27.7323 14.2326 27.7461 14.6226C27.8462 17.6634 26.683 21.0183 27.0799 23.9176C27.2974 25.5122 29.9205 27.6211 31.4875 27.0032C32.3262 26.6753 32.4885 24.5423 32.5713 23.7139C32.8164 21.2081 32.8923 16.9835 32.4263 14.5432C32.378 14.2913 32.2227 13.6182 32.0777 13.4526V13.4491Z"
+          />
+          <path
+            fill="currentColor"
+            d="M5.88095 23.8903C8.55243 23.3311 13.1671 22.0644 15.704 23.3277C16.9707 23.9593 16.8533 24.4736 16.5496 25.6402C16.0733 27.4522 15.1241 30.2514 14.3337 31.9392C13.1568 34.4519 9.90542 33.5062 7.63432 34.2138C6.30549 34.6279 3.1577 37.5238 2.68829 34.7349C2.38456 32.9263 2.95406 30.9072 3.11973 29.1228C3.43037 25.7713 3.11973 22.3612 3.24054 18.996L2.77458 11.7754C6.42284 9.12809 8.832 5.21407 11.752 1.85229C11.9867 1.74874 12.6045 2.00415 12.8634 2.12496C13.6572 2.48737 16.0526 4.3788 15.6039 5.36593L7.95531 10.0289C7.4721 10.4811 8.37295 10.6433 8.69739 10.664C10.8511 10.8055 13.0601 9.82875 15.2932 10.5122C16.8119 10.9781 16.6497 11.6132 16.3218 12.9834C15.7143 15.5238 14.2336 17.8777 13.4777 20.3801C11.4759 21.3879 8.99767 20.4663 6.95782 21.3396C5.72563 21.8677 5.68076 22.6615 5.8844 23.8903H5.88095ZM11.8624 12.3863H8.81474C8.42817 12.3863 7.31333 12.8247 6.97508 13.0766C6.57471 13.3735 5.88095 14.3779 5.88095 14.8611V17.2771C5.88095 17.7465 8.47649 17.5015 8.89758 17.4186C11.4931 16.9078 12.3836 14.8645 11.8624 12.3863ZM11.4034 25.2709H8.92864C7.63087 25.2709 5.41845 26.5031 5.41845 27.9734V30.1582C5.41845 30.1582 5.57722 30.3308 5.59102 30.3308H7.54803C7.72061 30.3308 8.55588 30.0443 8.78713 29.958C10.8235 29.1883 11.9211 27.4522 11.4034 25.2674V25.2709Z"
+          />
+        </symbol>
+        <symbol id="pc-advisor" viewBox="0 0 40 44">
+          <path
+            fill="currentColor"
+            d="M24.3769 22.1474C23.7754 22.1145 23.1739 22.1967 22.5823 22.2889C19.8738 22.7133 13.5328 25.5299 13.2968 20.7786C13.2403 19.6598 13.4464 20.0744 14.2307 19.9395C17.6072 19.3538 21.0569 19.0511 24.3636 18.1824L23.9316 5.034C24.9253 4.83329 27.9961 5.54401 28.3151 6.56404C28.5345 7.27147 28.2653 8.3244 28.2487 9.03184C28.1855 11.9406 28.0958 14.8427 28.0326 17.758L37.8133 16.9025C38.1091 16.9913 39.1593 18.6431 39.352 18.9985C40.7146 21.5518 39.9103 22.1934 37.1752 22.0322C35.1147 21.9105 29.6046 20.443 28.0725 21.9598C26.6302 23.3912 28.2287 28.5637 28.1922 30.4853C28.4846 30.8867 33.5262 30.6136 34.4035 30.6991C37.1652 30.9689 37.3414 33.5223 37.3414 35.7433C37.0822 36 31.0004 35.0523 30.0832 34.9767C25.2144 34.5785 22.2101 36.2467 17.7734 36.6087C16.7365 36.6942 16.1583 36.7864 15.4604 35.9671C14.809 35.2004 14.5697 34.1014 14.6295 33.1143C16.7232 33.1274 18.9067 32.8609 20.9472 32.4036C21.4623 32.2884 24.3803 31.5415 24.3803 30.9755V22.1474H24.3769Z"
+          />
+          <path
+            fill="currentColor"
+            d="M8.42098 24.7795C8.27143 24.6248 6.69283 25.5692 6.43693 25.7205C5.26046 26.4214 1.74767 29.1722 0.710777 29.2709C0.189009 29.3202 -0.0868298 29.1327 0.0228411 28.5898C3.48579 24.2892 6.66957 19.709 9.07236 14.7306C9.72041 13.3848 10.4516 11.8054 10.8902 10.3873C11.2558 9.19613 11.6247 6.58026 12.738 5.85638C13.3063 5.48456 14.403 5.77741 15.0179 6.02419C17.5203 7.02447 16.078 8.90658 15.0511 10.4465C13.7517 12.401 8.98927 17.8861 8.98595 19.913C8.98595 21.3443 12.0036 21.3509 12.0833 22.973C11.7576 27.6915 11.5184 32.4165 11.1927 37.1185C11.1461 37.8029 11.3356 39.1519 10.8537 39.6356C10.7507 39.7409 10.3053 40.014 10.1591 40.0009C10.0561 39.991 8.37113 39.2145 8.2681 39.1355C8.16508 39.0565 8.08864 39.0138 8.08864 38.8723L8.42098 24.7795Z"
+          />
+        </symbol>
+        <symbol id="pc-elephant" viewBox="0 0 40 44">
+          <path
+            fill="currentColor"
+            d="M37.3372 40.0115C37.2881 40.1713 37.0207 40.1682 36.8763 40.1744C34.7344 40.2788 30.9178 36.4069 29.2923 35.0456C29.0618 34.852 28.2782 34.1637 28.0631 34.1237C26.204 33.7703 23.2816 35.4635 21.6867 36.3578C21.3088 36.4715 21.0199 35.9829 20.8601 35.6909C19.7477 33.6444 20.1748 26.3891 20.3316 23.8294C20.5159 20.7841 20.7495 16.6479 21.3856 13.7194C21.6222 12.6347 21.7943 12.1952 22.7868 11.639C25.9981 9.83828 30.672 9.12536 34.3165 9.33124C34.6545 9.34968 37.3342 9.6539 37.3342 9.89974V40.0146L37.3372 40.0115ZM33.1365 35.147V13.4828C33.1365 13.3906 32.1347 12.2352 31.9626 12.0969C29.1816 9.89052 23.2785 14.0175 24.2188 17.4838C24.8734 17.9386 28.0201 16.2546 29.1386 16.9706C29.7317 17.3485 29.6825 18.4149 29.197 18.8635C28.2014 19.7823 24.354 19.9145 23.9115 20.5444L23.4076 24.4962L29.3199 23.2855C29.4029 23.2486 29.5504 23.3838 29.5504 23.4207V25.5195L23.5305 27.4893L22.9958 31.8713L29.7932 31.06C30.082 31.143 29.9284 32.1294 29.9622 32.4336C30.1588 34.2651 31.1176 35.6203 33.1365 35.1501V35.147Z"
+          />
+          <path
+            fill="currentColor"
+            d="M11.4199 24.1836C8.96159 26.2271 7.71705 29.6872 5.10198 31.5402C4.61952 31.8813 2.21648 33.2211 1.75247 33.0859C1.07028 32.8862 2.46847 31.2237 2.67128 30.9533C5.5076 27.192 8.71576 24.0576 10.6456 19.5681C10.7531 19.3191 11.2171 18.2129 11.1004 18.0439C10.8545 17.6843 8.84789 18.2282 8.42075 18.3665C7.84919 18.554 5.26177 19.8108 4.87458 19.5558C4.67484 19.4267 3.56243 15.5671 3.22441 15.0631C5.19109 14.765 7.22538 14.7528 9.16748 14.2949C10.0771 14.0798 11.6996 13.6465 11.8317 12.5556C12.1575 9.85755 11.589 6.51112 11.8256 3.73933C11.8379 3.59183 11.8379 3.44432 11.8962 3.30604C12.2373 2.51322 15.1689 3.55495 15.8757 3.1862L14.7971 12.6048L18.8872 12.2022C19.0839 13.0073 19.2713 13.8278 18.9118 14.6206C18.1773 16.2431 14.7049 16.0803 14.4099 17.3893C13.7707 20.2195 18.7397 20.4162 18.4785 22.7854C18.2511 24.8597 14.794 22.4474 14.3884 22.8469L13.9643 40.8082C13.8783 41.0725 12.7751 40.9987 12.5047 40.9649C11.6873 40.8666 10.7992 40.4303 10.412 39.6774C9.81587 38.5127 11.4169 38.5435 11.4169 38.4144V24.1775L11.4199 24.1836Z"
+          />
+        </symbol>
+        <symbol id="pc-horse" viewBox="0 0 40 44">
+          <path
+            fill="currentColor"
+            d="M8.25603 23.1019C7.78984 23.0586 7.34955 23.3535 6.94379 23.5674C5.26608 24.4579 3.61427 26.0308 1.89339 26.7825C-0.578566 27.8609 1.05886 25.519 1.69195 24.6516C3.25168 22.5092 5.27471 20.5548 6.74235 18.3516C9.11935 14.7838 10.0143 11.057 11.5424 7.17409C11.7381 6.6768 12.2273 5.25431 12.6935 5.05481C13.4647 4.71943 15.0187 5.28033 15.6748 5.76895C16.1467 6.12168 16.4489 6.35876 16.2417 6.98038C15.9827 7.75812 13.8359 10.0104 13.2057 10.9645C11.7179 13.2197 10.4402 15.8247 9.22007 18.236C9.94237 19.2508 10.8748 20.0979 11.6891 21.0405C10.6733 26.0047 11.1625 31.1078 11.0273 36.1443C10.9496 36.4074 10.6359 36.2079 10.423 36.2022C9.49345 36.1819 8.41718 36.5173 7.97401 35.4822L8.25891 23.0991L8.25603 23.1019Z"
+          />
+          <path
+            fill="currentColor"
+            d="M31.7581 5.75781C32.679 9.68123 26.6617 7.89444 27.1538 11.5403C27.807 11.601 30.7884 11.0517 31.1625 11.2714C31.2085 11.2974 31.6229 12.0867 31.643 12.1908C31.7754 12.8703 31.3495 13.2548 30.7999 13.515C29.3121 14.2176 25.6401 14.313 27.4042 16.9209L31.761 16.1663C32.256 19.283 29.0387 19.549 26.7739 19.6358L27.148 21.8938C31.0128 22.128 35.1452 21.3908 38.6762 23.3568C37.8129 27.1935 37.0675 31.0793 35.9136 34.8408C35.5567 36.0031 34.6215 39.0852 33.7812 39.8311C32.8517 40.658 31.0157 39.0476 30.279 38.4259C28.8488 37.2261 27.548 35.7024 26.3912 34.2337C26.3509 34.0255 26.4862 34.0891 26.6329 34.0862C28.2473 34.0833 29.6689 36.2575 31.4445 35.1675C32.6215 34.4447 33.4877 31.2846 33.7294 29.9459C33.9596 28.6825 34.3682 25.5773 33.2977 24.6897C31.1653 22.9144 24.3941 24.8863 21.8789 25.6582C21.0041 25.9271 19.5077 26.2972 18.7768 26.7829C17.289 27.7717 16.7854 31.9611 16.6933 33.6612C16.6818 33.9012 16.9321 34.2683 16.6357 34.3638C16.1638 34.5141 15.3494 34.3377 14.9062 34.1064C14.5926 33.9416 12.9666 32.4526 12.958 32.2127C14.4544 29.9228 16.3048 27.8382 17.8473 25.557L18.0544 8.07948L31.7581 5.75781ZM23.6027 10.0947C22.3797 9.96168 20.5466 10.3636 20.2156 11.7514C20.1523 12.0145 20.0717 12.7922 20.1955 12.9917C20.325 13.1999 23.3207 12.3441 23.7955 12.4077L23.6027 10.0976V10.0947ZM23.9883 15.1052C23.3725 15.3105 20.584 15.7239 20.2473 16.0188C20.0689 16.175 19.948 17.7507 19.8645 18.0918C20.4948 17.8548 23.4243 17.768 23.7725 17.4876C24.2243 17.1233 23.9825 15.6285 23.9883 15.1052ZM23.3926 20.0492C22.2617 20.1099 19.8588 20.7518 20.1724 22.2639C20.2214 22.4952 20.5868 23.0474 20.7739 23.2036C22.2243 24.4121 23.9336 22.102 24.0746 20.7344C24.1523 19.9596 24.0631 20.0145 23.3955 20.0521L23.3926 20.0492Z"
+          />
+          <path
+            fill="currentColor"
+            d="M20.1232 27.8452C20.5204 27.7556 20.7218 27.9175 21.0038 28.1748C21.729 28.834 22.8513 31.1991 22.8945 32.1619C22.9117 32.5348 22.2297 32.6042 21.9132 32.6331C20.1376 32.7893 19.2024 31.6183 19.2887 29.9009C19.3146 29.3949 19.5678 27.9724 20.1232 27.8481V27.8452Z"
+          />
+          <path
+            fill="currentColor"
+            d="M27.824 31.6779C25.7319 32.3602 23.9218 31.2673 24.1894 28.9427C24.224 28.6421 24.5866 27.5058 24.8456 27.393C24.9492 27.3468 25.9794 27.4595 26.0887 27.6879C26.2182 28.2084 27.9794 31.5044 27.824 31.6779Z"
+          />
+          <path
+            fill="currentColor"
+            d="M32.0465 30.9089C29.0681 31.279 27.209 28.4138 29.6004 26.1875L32.0465 30.9089Z"
+          />
+        </symbol>
+        <symbol id="pc-chariot" viewBox="0 0 40 44">
+          <path
+            fill="currentColor"
+            d="M23.8737 13.228L19.1827 13.8169L18.4966 10.775L23.5659 10.1713L23.8737 5.62466C24.0614 4.65878 26.8086 4.97976 27.049 5.47448L26.7059 9.20547L31.4439 8.81381C32.0274 8.92571 32.9656 11.2432 32.3733 11.6054L27.0988 12.3446V14.6032C28.729 14.079 30.6406 14.2616 32.2971 14.6326C33.0037 14.7916 35.6248 15.5043 35.5984 16.4201C35.1792 16.9678 34.7863 17.5096 34.4726 18.1339C33.6458 19.7859 32.3938 24.418 30.8429 25.1866C29.5264 25.8374 28.3478 24.4651 27.0138 25.1189L26.7089 28.0518L38.1814 26.8798C38.8646 26.9534 39.3894 27.8015 39.6122 28.3934C39.7031 28.6349 40.0021 29.5801 40.0021 29.7686V31.1909C38.5684 31.0525 37.1641 30.6991 35.7362 30.5166C33.7572 30.2663 31.5817 30.1102 29.588 30.2044C29.0192 30.2309 27.7175 30.3163 27.222 30.4783C27.0226 30.5431 26.3512 30.9553 26.316 31.1379L26.2955 38.382C26.272 38.4615 25.8557 38.9061 25.7824 38.9503C25.498 39.1152 24.5627 38.8031 24.2637 38.5999V30.8935L12.3044 32.36L11.3662 30.2545L23.8737 28.4405V25.6931C22.7508 25.643 21.1236 26.6913 20.1942 25.7579C19.8805 25.4428 19.1534 23.7908 18.9041 23.2754C17.963 21.3142 17.0395 19.2029 16.4413 17.1121L23.8737 15.092V13.228ZM26.7089 18.234H28.9078C28.9752 18.234 29.0163 18.3518 29.0163 18.4372C29.0104 19.0085 28.6469 19.8684 28.6586 20.4868C28.1719 20.528 27.5181 20.5074 27.049 20.5898C26.9288 20.6105 26.8613 20.6222 26.8174 20.7518C26.6796 21.17 26.8027 22.4274 26.7059 22.9456C29.5147 23.458 31.2739 19.8448 30.9044 17.5037C30.6992 16.2022 27.2161 15.89 26.8525 16.6645C26.8115 16.7499 26.6502 18.181 26.7059 18.237L26.7089 18.234ZM23.8737 16.7617C21.7803 17.065 19.9069 17.9307 19.9596 20.3484C20.0183 22.9545 21.191 24.4563 23.8737 23.3373V21.0787L21.9181 21.276L21.5253 19.6593L23.8737 19.0173V16.7587V16.7617Z"
+          />
+          <path
+            fill="currentColor"
+            d="M9.12956 20.5792C12.8179 21.7277 10.8653 26.1124 10.6776 28.7833C10.4782 31.622 10.9385 34.6492 10.7832 37.5262C10.7773 37.6587 10.7392 38.233 10.6219 38.2654C10.2202 38.1829 7.59618 38.0003 7.54927 37.8001L7.84539 24.5163C5.78426 25.5411 4.0603 27.1578 2.04901 28.2621C0.580124 29.0689 -0.835987 29.4753 0.591852 27.2903C1.75582 25.5117 3.57067 23.9657 4.85778 22.2489C8.32915 17.6257 10.229 11.7627 12.3928 6.4533C12.4514 6.39146 12.9147 6.18827 13.0055 6.17649C13.5157 6.09404 15.3452 7.14237 15.999 7.24838C16.0665 7.28077 16.1222 7.33083 16.1456 7.40445C16.26 7.77549 15.4508 9.10651 15.2191 9.48933C13.2841 12.6814 11.1614 14.9165 9.68956 18.5591C9.56055 18.8742 8.94192 20.3584 9.1325 20.5792H9.12956Z"
+          />
+        </symbol>
+        <symbol id="pc-canon" viewBox="0 0 40 44">
+          <path
+            fill="currentColor"
+            d="M23.2076 13.6895C26.1885 13.878 29.4202 11.7179 32.306 13.0922C32.6721 13.2662 33.8685 14.0839 33.857 14.4811C32.7413 19.0101 32.6721 23.9132 31.0635 28.306C30.5878 29.602 29.7748 31.8521 28.0422 30.9126C26.7564 30.2138 25.8743 28.6191 24.3319 27.9754C19.3734 25.9081 17.4563 32.345 21.2242 34.5805C23.3691 35.8534 29.7835 36.1114 32.2887 35.8186C33.3813 35.691 34.1914 35.3576 34.9352 34.5167C35.6357 33.7251 35.359 33.3395 35.4137 32.3885C35.4858 31.162 35.7482 26.8417 35.4166 25.9081C35.3503 25.7196 34.5316 24.5511 35.4397 24.8178C36.2527 25.0556 37.5961 28.535 37.9103 29.3904C38.608 31.2925 39.937 35.3692 39.6141 37.2944C39.4498 38.2832 38.1986 38.5296 37.3539 38.692C33.8022 39.3734 26.6873 39.6633 23.222 38.8457C15.8476 37.106 17.5716 30.3878 17.3467 24.554L17.0642 21.0398C19.2898 20.37 21.4635 19.3552 23.7611 18.9318C24.9373 18.7173 27.5435 18.3606 27.3128 20.2801C27.0591 22.3794 25.1449 24.554 25.4217 26.8243C26.8919 27.094 28.0047 26.9345 28.59 25.4296C29.279 23.6638 30.2044 18.1055 29.4433 16.4499C29.1464 15.8033 28.6217 15.7569 27.9673 15.7105C25.217 15.5104 22.0112 16.157 19.7568 17.801C18.4797 18.7289 17.6552 20.4454 15.9053 20.5469L16.0465 20.0598L24.6981 4.50967C25.1536 4.06315 26.2289 4.62855 26.6959 4.9098C27.3619 5.30994 28.2671 5.97972 28.1056 6.86987L23.2047 13.6866L23.2076 13.6895ZM23.568 21.1558C23.2912 20.918 22.1352 21.1674 21.7719 21.2804C20.1979 21.7792 19.3561 23.2753 19.8173 24.8787C20.4516 27.0824 22.7118 24.67 23.2624 23.5508C23.4901 23.0868 23.9889 21.5153 23.5709 21.1529L23.568 21.1558Z"
+          />
+          <path
+            fill="currentColor"
+            d="M7.44706 22.5803C10.0705 21.9714 12.9505 21.4697 15.3807 22.9688C15.4557 23.0877 14.9656 24.6737 14.8935 24.9984C14.5707 26.4743 14.3717 28.0371 13.9739 29.4869C13.5761 30.9366 13.4694 31.5252 11.8867 31.8326C10.5144 32.0993 9.07012 31.9486 7.70075 32.2385L4.56129 26.9324C3.35913 28.4315 2.60162 29.9769 0.5 29.4869V28.5C2.31045 26.0441 3.51481 24.3635 5.17823 21.8003C5.82399 20.8058 7.52201 18.1962 7.14147 17.0393C7.10111 16.9146 7.03192 16.8943 6.91372 16.8769C6.46976 16.8102 4.06255 17.7062 3.89246 17.5554L2.94111 14.3862C3.17174 13.9861 6.86183 13.2699 7.52201 13.1452C10.0647 12.6639 12.6449 12.3914 15.1962 11.9622C15.8766 11.913 15.9833 13.2728 15.8362 13.7744C15.4788 15.0125 12.9303 15.4504 11.8953 16.0911C9.93787 17.306 8.98652 20.8579 7.44417 22.5832L7.44706 22.5803ZM11.2698 24.3432C10.8143 23.8763 8.15913 24.32 7.79012 24.81C7.5912 25.0738 7.34039 26.6019 7.34904 26.973C7.38652 28.704 8.70976 29.6783 10.3213 28.9012C11.3707 28.3967 11.8348 27.2369 11.7743 26.1032C11.757 25.79 11.4514 24.5287 11.2698 24.3403V24.3432Z"
+          />
+        </symbol>
+        <symbol id="pc-soldier" viewBox="0 0 40 44">
+          <path
+            fill="currentColor"
+            d="M39.9998 28.7679C39.7922 29.2452 39.6917 29.2258 39.1922 29.1968C36.5132 29.0485 33.3607 27.852 30.6331 27.4908C25.1518 26.7716 15.5289 27.7617 10.0314 28.9066C6.76863 29.587 -0.084532 32.8378 -0.000205427 26.9393L11.2412 25.6461L9.746 7.06696C11.0498 6.45421 12.5969 6.82186 14.0013 6.73156C17.2932 6.52194 20.3517 4.1419 23.5075 3.28405C25.2524 2.80998 26.3162 2.72935 26.9973 4.65467C27.1173 4.99007 27.5357 6.58966 27.2438 6.78638C27.1076 6.87991 24.4448 7.20886 23.9745 7.29593C21.1593 7.8216 14.6142 9.189 13.5926 12.2366C12.8401 14.4812 14.6629 14.8908 16.4792 14.7843C19.8328 14.5908 22.9139 13.2106 26.0729 12.285C28.4989 11.5755 30.4222 10.7144 31.9401 13.3879C32.1509 13.7588 32.6504 14.8714 32.5239 15.2552C32.4299 15.539 27.2892 16.0808 26.5886 16.184L25.6156 23.924H38.5338C38.7446 23.924 39.2603 25.2333 39.3479 25.4816L39.9933 28.01V28.7614L39.9998 28.7679ZM22.9172 16.7258L14.0531 18.7704L14.8153 25.2172L22.3301 23.9369L22.9172 16.7258Z"
+          />
+          <path
+            fill="currentColor"
+            d="M23.3519 30.809C23.8027 30.4833 26.9066 31.8087 27.5325 32.0796C28.7261 32.5924 32.6213 34.3694 33.3413 35.224C34.0062 36.0141 33.6235 40.0808 32.9197 40.7032C31.4051 42.0416 29.9391 38.536 29.2418 37.6879C28.2169 36.443 26.7217 35.4046 25.6157 34.1984C24.6946 33.1922 23.8773 32.0732 23.3486 30.809H23.3519Z"
+          />
+          <path
+            fill="currentColor"
+            d="M14.2709 31.3516L8.70533 39.7365C6.97663 42.1972 4.11601 37.0533 5.03063 35.9762L14.2709 31.3516Z"
+          />
+        </symbol>
       </defs>
     </svg>
 
@@ -292,7 +379,8 @@
         flip    1 = người chơi cầm Đen, bàn lật 180 độ (người chơi luôn ở dưới)
         sel     quân đang chọn          moves  điểm đi được (chấm)         caps   điểm ăn được (vòng nét đứt)
         last    nước vừa đi (từ,đến)    check  tướng bị chiếu             hint   gợi ý (từ,đến)
-        cursor  điểm trỏ bàn phím       glyph  han | viet
+        cursor  điểm trỏ bàn phím
+      Quân = đĩa (Đỏ red-700, Đen zinc-900, viền kép) + icon trắng #pc-* (một hình cho cả hai bên).
       Toạ độ ICCS: cột a-i từ trái sang phải nhìn từ phía Đỏ, hàng 0-9 từ phía Đỏ lên.
     -->
     <main class="mx-auto flex max-w-5xl flex-col gap-12">
@@ -304,12 +392,6 @@
           Dấu trên bàn khác nhau về hình (chấm, vòng nét đứt, góc vuông, thoi, khung vuông), không
           chỉ khác màu. Khung 360 px và ~768 px (card rộng 560 px).
         </p>
-        <label
-          class="mt-3 flex w-fit items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm"
-        >
-          <input id="toggle-glyph" type="checkbox" class="size-4 accent-brand-600" />
-          Chỉ để review: xem mọi bàn bằng "Chữ Việt"
-        </label>
         <nav class="mt-3 flex flex-wrap gap-1.5 text-xs" aria-label="Mục lục">
           <a class="badge hover:bg-accent" href="#s1">1. Bàn cờ và quân</a>
           <a class="badge hover:bg-accent" href="#s2">2. HUD, Sảnh online</a>
@@ -335,8 +417,9 @@
         <p class="mb-4 max-w-prose text-sm text-muted-foreground">
           Trái: thế khởi đầu, Đỏ ở dưới. Phải: cùng thế nhưng người chơi cầm Đen nên bàn lật 180 độ;
           số cột vẫn đếm từ phải sang trái của người ngồi dưới, hàng số trên theo phía đối thủ; chữ
-          ở sông vẫn đọc xuôi. Quân là đĩa ngà viền kép, đường kính 0,88 khoảng cách giao điểm. Ở
-          360 px, khoảng cách giao điểm khoảng 34 px và quân khoảng 30 px.
+          ở sông vẫn đọc xuôi. Quân là đĩa viền kép (Đỏ = đĩa đỏ, Đen = đĩa đen) với icon trắng,
+          đường kính đĩa 0,88 khoảng cách giao điểm, icon chiếm khoảng 70% đường kính. Ở 360 px,
+          khoảng cách giao điểm khoảng 34 px và quân khoảng 30 px.
         </p>
         <!-- note: quân trượt 200 ms bằng CSS transform, quân bị ăn mờ 150 ms. Ván mới đổi màu: bàn xoay 180 độ trong 300 ms (hoặc đổi ngay khi prefers-reduced-motion). Đi lại và nối lại đặt thế cờ ngay, không tween. -->
         <div class="flex flex-wrap items-start gap-6">
@@ -464,21 +547,13 @@
         </div>
         <!-- note: gợi ý nhấp nháy chậm (chu kỳ 2 s), tắt khi prefers-reduced-motion (chỉ giữ hình thoi tĩnh). Gợi ý mất khi đi quân. -->
 
-        <h3 class="mt-8 mb-1 font-semibold">Bộ quân: chữ Hán và "Chữ Việt"</h3>
+        <h3 class="mt-8 mb-1 font-semibold">Bộ quân: 7 icon, hai màu đĩa</h3>
         <p class="mb-3 max-w-prose text-sm text-muted-foreground">
-          Cài đặt kiểu quân là icon trong HUD, nhớ trong prefs. Chữ Hán dùng font hệ thống; máy
-          không có font CJK sẽ hiện ô vuông (trong mockup này nếu bạn thấy ô vuông là do máy
-          review), vì vậy mới có "Chữ Việt".
+          Mỗi loại quân một icon dùng cho cả hai bên; Đỏ và Đen khác nhau ở màu đĩa (độ sáng khác
+          nhau rõ), icon luôn trắng nên không phụ thuộc font.
         </p>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div class="rounded-xl border bg-white p-4">
-            <p class="mb-2 text-sm font-medium">Chữ Hán (mặc định)</p>
-            <div class="pieceset" data-glyph="han"></div>
-          </div>
-          <div class="rounded-xl border bg-white p-4">
-            <p class="mb-2 text-sm font-medium">Chữ Việt: Tg, S, T, X, P, M, B</p>
-            <div class="pieceset" data-glyph="viet"></div>
-          </div>
+        <div class="max-w-xl rounded-xl border bg-white p-4">
+          <div class="pieceset"></div>
         </div>
       </section>
 
@@ -489,8 +564,9 @@
         </h2>
         <p class="mb-4 max-w-prose text-sm text-muted-foreground">
           Như chess.html mục 1, khác ở: tên "Cờ tướng"; hàng chọn chế độ ở đầu; ô thời gian 15+10
-          mặc định; ô màu Đỏ / Ngẫu nhiên / Đen; HUD có icon "Kiểu quân" (không có icon góc nhìn).
-          Trang trí phía trên Sảnh là bàn cờ thu nhỏ. Mobile: khách có Supabase, đang tạo phòng.
+          mặc định; ô màu Đỏ / Ngẫu nhiên / Đen; HUD chỉ có icon Thoát (không có icon góc nhìn,
+          không có icon kiểu quân). Trang trí phía trên Sảnh là bàn cờ thu nhỏ. Mobile: khách có
+          Supabase, đang tạo phòng.
         </p>
         <!-- note: ô thời gian/màu/chế độ là role="radiogroup", mỗi ô role="radio" aria-checked; mũi tên trái/phải đổi lựa chọn. Ô mã tự in hoa, chỉ nhận A-Z và 2-9, maxlength 6. -->
         <div class="flex flex-wrap items-start gap-6">
@@ -501,13 +577,6 @@
                 <span class="font-semibold">Cờ tướng</span>
                 <div class="flex">
                   <!-- ui: Button variant=ghost size=icon -->
-                  <button
-                    class="btn-icon"
-                    aria-label="Kiểu quân: chữ Hán. Bấm để đổi sang chữ Việt"
-                    title="Kiểu quân: chữ Hán"
-                  >
-                    <span class="han text-lg leading-none" aria-hidden="true">漢</span>
-                  </button>
                   <button class="btn-icon" aria-label="Thoát" title="Thoát">
                     <svg class="size-5"><use href="#ic-exit" /></svg>
                   </button>
@@ -585,12 +654,6 @@
               <div class="flex items-center justify-between">
                 <span class="font-semibold">Cờ tướng</span>
                 <div class="flex">
-                  <button
-                    class="btn-icon"
-                    aria-label="Kiểu quân: chữ Việt. Bấm để đổi sang chữ Hán"
-                  >
-                    <span class="text-sm font-bold" aria-hidden="true">Aa</span>
-                  </button>
                   <button class="btn-icon" aria-label="Thoát">
                     <svg class="size-5"><use href="#ic-exit" /></svg>
                   </button>
@@ -794,9 +857,6 @@
                   >K7P2QX</span
                 >
                 <div class="flex">
-                  <button class="btn-icon" aria-label="Kiểu quân: chữ Hán">
-                    <span class="han text-lg leading-none" aria-hidden="true">漢</span>
-                  </button>
                   <button class="btn-icon" aria-label="Thoát">
                     <svg class="size-5"><use href="#ic-exit" /></svg>
                   </button>
@@ -929,7 +989,7 @@
           >
             <p class="text-sm text-muted-foreground">
               Lỗi <code>offline</code> / <code>server-down</code>: spec chưa nêu câu chữ riêng, tạm
-              dùng thẻ bên cạnh. Xem câu hỏi 6.
+              dùng thẻ bên cạnh. Xem câu hỏi 5.
             </p>
           </div>
         </div>
@@ -961,9 +1021,6 @@
                   >
                 </div>
                 <div class="flex">
-                  <button class="btn-icon" aria-label="Kiểu quân: chữ Hán">
-                    <span class="han text-lg leading-none" aria-hidden="true">漢</span>
-                  </button>
                   <button class="btn-icon" aria-label="Thoát">
                     <svg class="size-5"><use href="#ic-exit" /></svg>
                   </button>
@@ -1060,9 +1117,6 @@
                   >K7P2QX</span
                 >
                 <div class="flex">
-                  <button class="btn-icon" aria-label="Kiểu quân: chữ Hán">
-                    <span class="han text-lg leading-none" aria-hidden="true">漢</span>
-                  </button>
                   <button class="btn-icon" aria-label="Thoát">
                     <svg class="size-5"><use href="#ic-exit" /></svg>
                   </button>
@@ -1120,7 +1174,7 @@
                 <li>P5/2</li>
                 <li class="rounded bg-brand-50 px-1 font-semibold text-brand-700">M8.7</li>
               </ol>
-              <!-- note: hàng nước đi tự cuộn tới nước mới nhất. Quân đã ăn dùng chung đĩa quân (thu nhỏ), theo kiểu chữ Hán/Việt đang chọn. Ở cột Đen của danh sách, số cột đếm từ phải sang trái của Đen. -->
+              <!-- note: hàng nước đi tự cuộn tới nước mới nhất. Quân đã ăn dùng chung đĩa quân (thu nhỏ). Ở cột Đen của danh sách, số cột đếm từ phải sang trái của Đen. -->
             </div>
           </div>
         </div>
@@ -1151,9 +1205,6 @@
                   >
                 </div>
                 <div class="flex">
-                  <button class="btn-icon" aria-label="Kiểu quân: chữ Hán">
-                    <span class="han text-lg leading-none" aria-hidden="true">漢</span>
-                  </button>
                   <button class="btn-icon" aria-label="Thoát">
                     <svg class="size-5"><use href="#ic-exit" /></svg>
                   </button>
@@ -1223,9 +1274,6 @@
                   ><svg class="size-3.5"><use href="#ic-cpu" /></svg>Với máy · Khó</span
                 >
                 <div class="flex">
-                  <button class="btn-icon" aria-label="Kiểu quân: chữ Hán">
-                    <span class="han text-lg leading-none" aria-hidden="true">漢</span>
-                  </button>
                   <button class="btn-icon" aria-label="Thoát">
                     <svg class="size-5"><use href="#ic-exit" /></svg>
                   </button>
@@ -1798,10 +1846,7 @@
                 </button>
               </div>
               <div class="flex">
-                <button class="btn-icon focused" aria-label="Kiểu quân">
-                  <span class="han text-lg leading-none" aria-hidden="true">漢</span>
-                </button>
-                <button class="btn-icon" aria-label="Thoát">
+                <button class="btn-icon focused" aria-label="Thoát">
                   <svg class="size-5"><use href="#ic-exit" /></svg>
                 </button>
               </div>
@@ -1824,9 +1869,9 @@
           </li>
           <li>
             <b>Màu gỗ và quân.</b> Theme chưa có token cho gỗ, ngà, đỏ quân; mockup dùng màu
-            Tailwind (<code>amber-200</code> nền gỗ, <code>amber-50</code> đĩa quân,
-            <code>red-700</code> chữ Đỏ, <code>zinc-900</code> chữ Đen), giống chess.html dùng
-            stone/zinc. Đồng ý, hay muốn thêm token <code>--board</code>,
+            Tailwind (<code>amber-200</code> nền gỗ, <code>red-700</code> đĩa Đỏ,
+            <code>zinc-900</code> đĩa Đen, <code>amber-50</code> viền đĩa, icon trắng), giống
+            chess.html dùng stone/zinc. Đồng ý, hay muốn thêm token <code>--board</code>,
             <code>--piece-red</code> vào theme.css?
           </li>
           <li>
@@ -1838,12 +1883,6 @@
             <b>"Chiếu dai".</b> Spec chỉ có lý do "Chiếu dai" cho cả hai phía. Người bị xử thua nên
             thấy một dòng phụ ("Bạn chiếu liên tục khi lặp thế cờ 3 lần.") và người thắng thấy ("Đối
             thủ chiếu dai.")? Chưa thêm, chờ xác nhận.
-          </li>
-          <li>
-            <b>Chữ Việt, phân biệt Đỏ/Đen.</b> Ở "Chữ Việt" hai bên chỉ khác màu chữ (đỏ / đen, độ
-            sáng khác nhau rõ), không còn khác chữ như Hán. Người mù màu có thể khó hơn; có muốn đĩa
-            Đen đổi nền tối với chữ sáng để khác cả sáng-tối không? Mockup giữ đĩa ngà cho cả hai
-            bên.
           </li>
           <li>
             <b>Lỗi <code>offline</code> / <code>server-down</code>.</b> Spec liệt kê bốn mã lỗi
@@ -1868,43 +1907,46 @@
           </li>
           <li>
             <b>Chữ "楚河 漢界".</b> Mockup đặt "楚河" bên trái và "漢界" bên phải sông, cố định theo
-            màn hình, không đảo khi bàn lật (người chơi luôn đọc xuôi). Đúng ý chưa?
+            màn hình, không đảo khi bàn lật (người chơi luôn đọc xuôi). Đúng ý chưa? Đây là chỗ duy
+            nhất còn dùng chữ Hán (font hệ thống); máy không có font CJK sẽ hiện ô vuông, nếu ngại
+            thì đổi sang "Sở hà · Hán giới" bằng chữ Việt (spec cho phép).
           </li>
         </ol>
       </section>
     </main>
 
     <script>
-      /* Chỉ để review: vẽ bàn cờ SVG từ data-*, và nút xem tất cả bằng "Chữ Việt". Không phải logic app. */
+      /* Chỉ để review: vẽ bàn cờ SVG từ data-*. Không phải logic app. */
       const C = 40,
         OX = 30,
         OY = 36,
         W = 380,
         H = 432;
-      const HAN = {
-        R: { K: "帥", A: "仕", B: "相", R: "俥", C: "炮", N: "傌", P: "兵" },
-        B: { K: "將", A: "士", B: "象", R: "車", C: "砲", N: "馬", P: "卒" },
+      const ICON = {
+        K: "king",
+        A: "advisor",
+        B: "elephant",
+        R: "chariot",
+        C: "canon",
+        N: "horse",
+        P: "soldier",
       };
-      const VIET = { K: "Tg", A: "S", B: "T", R: "X", C: "P", N: "M", P: "B" };
-      let FORCE = null;
       const pid = (s) => [s.charCodeAt(0) - 97, +s[1]];
       const list = (v) => (v ? v.split(",") : []);
 
-      function disc(x, y, ch, gl, extra = "") {
+      /* Đĩa r=17.6 (0,88 khoảng cách giao điểm): nền đỏ/đen, viền ngoài ngà, vòng trong mảnh; icon 40x44 co 0,56 (~70% đường kính). */
+      function disc(x, y, ch, extra = "") {
         const red = ch === ch.toUpperCase();
-        const t = ch.toUpperCase();
-        const txt = gl === "viet" ? VIET[t] : HAN[red ? "R" : "B"][t];
-        const ink = red ? "red-700" : "zinc-900";
+        const fill = red ? "fill-red-700" : "fill-zinc-900";
         return `<g transform="translate(${x} ${y})" ${extra}>
-          <circle r="17.6" class="fill-amber-50 stroke-amber-900" stroke-width="1.5"/>
-          <circle r="14" class="fill-none stroke-${ink}" stroke-width="1"/>
-          <text y="1" text-anchor="middle" dominant-baseline="central" class="fill-${ink} ${gl === "viet" ? "font-sans font-bold" : "han"}" font-size="${gl === "viet" ? 13 : 19}">${txt}</text></g>`;
+          <circle r="17.6" class="${fill} stroke-amber-50" stroke-width="1.6"/>
+          <circle r="14.8" class="fill-none stroke-amber-50/70" stroke-width="0.9"/>
+          <use href="#pc-${ICON[ch.toUpperCase()]}" x="-11.2" y="-12.3" width="22.4" height="24.6" class="text-white"/></g>`;
       }
 
       function board(el) {
         const d = el.dataset,
-          flip = d.flip === "1",
-          gl = FORCE || d.glyph || "han";
+          flip = d.flip === "1";
         const at = (id) => {
           const [f, r] = pid(id);
           const c = flip ? 8 - f : f,
@@ -2015,13 +2057,11 @@
             const [x, y] = at(id);
             if (id === d.sel) {
               s.push(`<circle cx="${x}" cy="${y - 3}" r="25" class="fill-brand-500/25"/>`);
-              s.push(
-                disc(x, y - 3, ch, gl, 'class="[filter:drop-shadow(0_3px_2px_rgb(0_0_0/0.4))]"'),
-              );
+              s.push(disc(x, y - 3, ch, 'class="[filter:drop-shadow(0_3px_2px_rgb(0_0_0/0.4))]"'));
               s.push(
                 `<circle cx="${x}" cy="${y - 3}" r="20.5" class="fill-none stroke-brand-500" stroke-width="3.5"/>`,
               );
-            } else s.push(disc(x, y, ch, gl));
+            } else s.push(disc(x, y, ch));
             f++;
           }
         });
@@ -2056,17 +2096,16 @@
         el.innerHTML = s.join("");
       }
 
-      function captured(el, gl) {
+      function captured(el) {
         el.innerHTML = list(el.dataset.captured)
           .map(
             (ch) =>
-              `<svg viewBox="-18 -18 36 36" class="size-6 shrink-0" aria-hidden="true">${disc(0, 0, ch, gl)}</svg>`,
+              `<svg viewBox="-18 -18 36 36" class="size-6 shrink-0" aria-hidden="true">${disc(0, 0, ch)}</svg>`,
           )
           .join("");
       }
 
       function pieceset(el) {
-        const gl = el.dataset.glyph;
         const names = { K: "Tướng", A: "Sĩ", B: "Tượng", R: "Xe", C: "Pháo", N: "Mã", P: "Tốt" };
         const rows = [
           ["Đỏ", "KABRCNP"],
@@ -2080,7 +2119,7 @@
               ]
                 .map(
                   (ch) =>
-                    `<figure class="flex flex-col items-center"><svg viewBox="-18 -18 36 36" class="size-11" aria-hidden="true">${disc(0, 0, ch, gl)}</svg><figcaption class="text-[10px] text-muted-foreground">${names[ch.toUpperCase()]}</figcaption></figure>`,
+                    `<figure class="flex flex-col items-center"><svg viewBox="-18 -18 36 36" class="size-11" aria-hidden="true">${disc(0, 0, ch)}</svg><figcaption class="text-[10px] text-muted-foreground">${names[ch.toUpperCase()]}</figcaption></figure>`,
                 )
                 .join("")}</div>`,
           )
@@ -2092,13 +2131,9 @@
           if (el.closest(".pieceset")) return;
           board(el);
         });
-        document.querySelectorAll("[data-captured]").forEach((el) => captured(el, FORCE || "han"));
+        document.querySelectorAll("[data-captured]").forEach((el) => captured(el));
         document.querySelectorAll(".pieceset").forEach(pieceset);
       }
-      document.getElementById("toggle-glyph").addEventListener("change", (e) => {
-        FORCE = e.target.checked ? "viet" : null;
-        renderAll();
-      });
       renderAll();
     </script>
   </body>
