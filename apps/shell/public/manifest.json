@@ -26,5 +26,12 @@
     "description": "Cờ vua 3D: chơi online với bạn bè hoặc với máy.",
     "remote": "chess",
     "entry": "https://playground-chess.khanq-dev.workers.dev/remoteEntry.js"
+  },
+  {
+    "id": "chinese-chess",
+    "name": "Cờ tướng",
+    "description": "Cờ tướng: chơi online với bạn bè hoặc với máy.",
+    "remote": "chinese_chess",
+    "entry": "https://playground-chinese-chess.khanq-dev.workers.dev/remoteEntry.js"
   }
 ]

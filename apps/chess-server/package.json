@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@playground/chess-protocol": "workspace:*",
+    "@playground/xiangqi": "workspace:*",
     "chess.js": "^1.4.0"
   },
   "devDependencies": {

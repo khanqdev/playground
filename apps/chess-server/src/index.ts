@@ -9,11 +9,13 @@ import {
   type CreateRoomResponse,
 } from "@playground/chess-protocol";
 import { ChessRoom } from "./room";
+import { XiangqiRoom } from "./xiangqi-room";
 
-export { ChessRoom };
+export { ChessRoom, XiangqiRoom };
 
 interface Env {
   ROOMS: DurableObjectNamespace<ChessRoom>;
+  XIANGQI_ROOMS: DurableObjectNamespace<XiangqiRoom>;
   ALLOWED_ORIGINS: string;
 }
 
@@ -46,6 +48,10 @@ export default {
       });
 
     const url = new URL(request.url);
+    // `/xiangqi/rooms...` dùng cùng logic route với `/rooms...` nhưng phòng nằm ở namespace cờ tướng.
+    const xiangqi = url.pathname.startsWith("/xiangqi/");
+    const path = xiangqi ? url.pathname.slice("/xiangqi".length) : url.pathname;
+    const ROOMS = (xiangqi ? env.XIANGQI_ROOMS : env.ROOMS) as unknown as typeof env.ROOMS;
 
     if (request.method === "OPTIONS") {
       return new Response(null, {
@@ -59,7 +65,7 @@ export default {
       });
     }
 
-    if (url.pathname === "/rooms" && request.method === "POST") {
+    if (path === "/rooms" && request.method === "POST") {
       const text = await request.text();
       let body: Partial<CreateRoomBody>;
       try {
@@ -83,7 +89,7 @@ export default {
           : (body.color as Color);
       for (let i = 0; i < 5; i++) {
         const roomId = randomRoomId();
-        const made = await env.ROOMS.get(env.ROOMS.idFromName(roomId)).init(
+        const made = await ROOMS.get(ROOMS.idFromName(roomId)).init(
           roomId,
           body.timeControl,
           color,
@@ -94,11 +100,11 @@ export default {
       return json({ error: "busy" }, 503);
     }
 
-    const m = url.pathname.match(/^\/rooms\/([^/]+)(\/ws)?$/);
+    const m = path.match(/^\/rooms\/([^/]+)(\/ws)?$/);
     if (m && request.method === "GET") {
       const roomId = normalizeRoomId(decodeURIComponent(m[1]));
       if (!isRoomId(roomId)) return new Response("Not found", { status: 404, headers: cors });
-      const stub = env.ROOMS.get(env.ROOMS.idFromName(roomId));
+      const stub = ROOMS.get(ROOMS.idFromName(roomId));
       if (!m[2]) {
         return (await stub.exists()) ? json({ exists: true }) : json({ exists: false }, 404);
       }
