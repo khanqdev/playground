@@ -40,5 +40,12 @@
     "description": "Cờ cá ngựa (Ludo) 2-4 người: chơi với máy hoặc chung máy.",
     "remote": "ludo",
     "entry": "http://localhost:5179/remoteEntry.js"
+  },
+  {
+    "id": "pikachu",
+    "name": "Nối thú",
+    "description": "Nối các cặp thú giống nhau bằng tối đa 2 góc rẽ trước khi hết giờ.",
+    "remote": "pikachu",
+    "entry": "http://localhost:5180/remoteEntry.js"
   }
 ]
