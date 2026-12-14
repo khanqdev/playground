@@ -29,7 +29,7 @@ export function Layout() {
           không được lưu.
         </p>
       )}
-      <main className="mx-auto max-w-4xl p-6">
+      <main className="mx-auto max-w-4xl md:p-6">
         <Outlet />
       </main>
     </div>

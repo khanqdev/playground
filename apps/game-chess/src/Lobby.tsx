@@ -120,7 +120,7 @@ export function Lobby({
             </div>
           </div>
         )}
-        <section className="rounded-lg border p-3" aria-labelledby="chess-ai">
+        <section className="rounded-lg border p-3 bg-white" aria-labelledby="chess-ai">
           <h3 id="chess-ai" className="mb-2 font-semibold">
             Chơi với máy
           </h3>
@@ -153,7 +153,7 @@ export function Lobby({
   return (
     <>
       {modes}
-      <section className="rounded-lg border p-3" aria-labelledby="chess-create">
+      <section className="rounded-lg border p-3 bg-white" aria-labelledby="chess-create">
         <h3 id="chess-create" className="mb-2 font-semibold">
           Tạo phòng mới
         </h3>
@@ -193,7 +193,7 @@ export function Lobby({
           )}
         </Button>
       </section>
-      <section className="rounded-lg border p-3" aria-labelledby="chess-join">
+      <section className="rounded-lg border p-3 bg-white" aria-labelledby="chess-join">
         <h3 id="chess-join" className="mb-2 font-semibold">
           Vào phòng bằng mã
         </h3>

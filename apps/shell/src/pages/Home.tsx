@@ -15,7 +15,7 @@ export function Home() {
   if (!games) return <p>Đang tải danh sách game...</p>;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2 p-2">
       {games.map((g) => (
         <Link
           key={g.id}

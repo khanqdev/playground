@@ -50,7 +50,7 @@ export function Play() {
   }, [id, user, ready, navigate]);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="rounded-xl md:border border-slate-200 md:bg-white p-4">
       {status && <p className="mb-2 text-sm text-slate-600">{status}</p>}
       <div ref={hostRef} />
     </div>

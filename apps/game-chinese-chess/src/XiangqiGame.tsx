@@ -59,7 +59,7 @@ import {
   type NetError,
   type Seat,
 } from "./net";
-import { FloatCard, Icon, MoveList, PlayerBar, StatusDot } from "./ui";
+import { FloatCard, Icon, PlayerBar, StatusDot } from "./ui";
 
 type Phase = "lobby" | "creating" | "room" | "ai" | "error";
 
@@ -822,10 +822,10 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-muted-foreground max-sm:h-11"
+                  className="text-red-500 max-sm:h-11"
                   onClick={leaveRoom}
                 >
-                  Huỷ phòng
+                  Hủy phòng
                 </Button>
               </FloatCard>
             )}
@@ -1071,7 +1071,6 @@ export function XiangqiGame({ ctx }: { ctx: GameContext }) {
           </div>
         </>
       )}
-      {((inRoom && room && room.status !== "waiting") || inAi) && <MoveList san={an.notation} />}
 
       {phase === "error" && (
         <div className="flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-lg border bg-muted p-4 text-center">

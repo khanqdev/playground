@@ -1,7 +1,7 @@
 // Các mảnh giao diện thuần trình bày của game cờ (HUD, thanh người chơi, danh sách nước, nhóm toggle...).
 import type { Color } from "@playground/chess-protocol";
 import { cn } from "@playground/ui/lib/utils";
-import { useEffect, useRef, type ReactNode, type Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { formatClock } from "./clock";
 import { MiniDisc } from "./Board";
 
@@ -185,7 +185,7 @@ export function PlayerBar({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 grow ",
+        "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 grow bg-white",
         active && "border-primary bg-brand-50 ring-2 ring-primary/25",
         low && "border-destructive/40",
         offline && "border-amber-300 bg-amber-50",
@@ -233,64 +233,6 @@ export function PlayerBar({
           {formatClock(0)}
         </span>
       ) : null}
-    </div>
-  );
-}
-
-/** Danh sách nước đi: <ol> thật, mỗi li là một cặp Đỏ/Đen. Desktop dạng lưới 3 cột, mobile một hàng cuộn ngang. */
-export function MoveList({ san }: { san: string[] }) {
-  const ref = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (el) {
-      el.scrollLeft = el.scrollWidth;
-      el.scrollTop = el.scrollHeight;
-    }
-  }, [san.length]);
-  const rows = Math.ceil(san.length / 2);
-  const cur = san.length - 1;
-  const cell = (i: number) =>
-    i < san.length && (
-      <span
-        className={cn(
-          "px-1 py-0.5 sm:px-2",
-          i === cur && "rounded bg-brand-50 font-semibold text-brand-700",
-        )}
-        aria-current={i === cur ? "true" : undefined}
-      >
-        {san[i]}
-      </span>
-    );
-  return (
-    <div className="rounded-lg border">
-      <p className="hidden border-b px-3 py-1.5 text-xs font-medium text-muted-foreground sm:block">
-        Nước đi
-      </p>
-      <ol
-        ref={ref}
-        aria-label="Danh sách nước đi"
-        className="flex gap-1 overflow-x-auto px-2 py-1.5 font-mono text-xs whitespace-nowrap sm:grid sm:max-h-28 sm:grid-cols-[2.25rem_1fr_1fr] sm:gap-0 sm:overflow-x-visible sm:overflow-y-auto sm:px-1 sm:py-1 sm:text-sm"
-      >
-        {san.length > 0 && (
-          <li className="contents max-sm:hidden" aria-hidden="true">
-            <span />
-            <span className="px-2 py-0.5 text-xs font-semibold text-red-700">Đỏ</span>
-            <span className="px-2 py-0.5 text-xs font-semibold">Đen</span>
-          </li>
-        )}
-        {san.length === 0 && (
-          <li className="px-2 py-0.5 font-sans text-muted-foreground sm:col-span-3">
-            Chưa có nước đi
-          </li>
-        )}
-        {Array.from({ length: rows }, (_, r) => (
-          <li key={r} className="contents">
-            <span className="px-1 py-0.5 text-muted-foreground sm:px-2">{r + 1}.</span>
-            {cell(2 * r)}
-            {cell(2 * r + 1)}
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }

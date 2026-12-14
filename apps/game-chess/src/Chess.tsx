@@ -1026,10 +1026,10 @@ export function Chess({ ctx }: { ctx: GameContext }) {
             <Button
               variant="ghost"
               size="sm"
-              className="text-muted-foreground max-sm:h-11"
+              className="text-red-500 max-sm:h-11"
               onClick={leaveRoom}
             >
-              Huỷ phòng
+              Hủy phòng
             </Button>
           </FloatCard>
         )}
