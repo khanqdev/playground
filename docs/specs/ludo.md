@@ -1,6 +1,6 @@
 # Cờ cá ngựa (Ludo) 3D bằng Angular + three.js
 
-Status: draft Mockup: docs/design/ludo.html (prototype 3D chạy được: docs/design/ludo-3d.html)
+Status: approved Mockup: docs/design/ludo.html (prototype 3D chạy được: docs/design/ludo-3d.html)
 
 ## Problem and goal
 
@@ -157,7 +157,7 @@ Màn hình và hành vi:
 
 ## Câu hỏi mở / quyết định chờ Kam xác nhận
 
-Mục 1-3 Kam đã chọn đúng đề xuất (14/12/2026, thẻ quyết định). Mục 4-6 là mặc định của tech lead, chờ Kam xác nhận.
+Mục 1-3 Kam đã chọn đúng đề xuất (14/12/2026, thẻ quyết định). Mục 4-6 giữ mặc định của tech lead; Kam xác nhận "ổn" ngày 14/12/2026 nên spec đã approved.
 
 1. **Phạm vi bản 1 (Kam đã chọn).** Đề xuất: chơi với máy + chung một máy, **chưa làm online**. Lý do: online là một spec riêng (server mới 2-4 ghế, giao thức mới), mà mục tiêu chính của game này là chứng minh Angular chạy được trong shell. Phương án khác: làm online ngay trong bản 1 (tăng nhiều công việc và rủi ro lên Worker chung).
 2. **Ra quân bằng mấy (Kam đã chọn).** Đề xuất: **chỉ 6**. Phương án khác: 1 hoặc 6 (nhanh hơn, hợp luật một số vùng).
