@@ -1,5 +1,5 @@
-import { GOAL } from "./board";
-import type { GameState, Level, SeatKind } from "./rules";
+import { GOAL } from "@playground/ludo-engine";
+import type { GameState, Level, SeatKind } from "@playground/ludo-engine";
 
 const GAME_KEY = "playground:ludo:game";
 const PREFS_KEY = "playground:ludo:prefs";

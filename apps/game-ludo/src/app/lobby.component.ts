@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, output, signal } from "@angular/core";
-import { COLOR_LABEL, type Color } from "../engine/board";
-import type { Seat, SeatKind } from "../engine/rules";
+import { COLOR_LABEL, type Color } from "@playground/ludo-engine";
+import type { Seat, SeatKind } from "@playground/ludo-engine";
 import { loadPrefs, savePrefs } from "../engine/store";
 
 const SEAT_COLORS: Record<2 | 3 | 4, Color[]> = {

@@ -49,8 +49,8 @@ import {
   RING_CELLS,
   START_CELL,
   type Color,
-} from "../engine/board";
-import type { GameState } from "../engine/rules";
+} from "@playground/ludo-engine";
+import type { GameState } from "@playground/ludo-engine";
 import { dieOrientation, FACE_VALUES } from "./dice";
 
 export interface Pick {

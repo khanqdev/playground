@@ -7,9 +7,9 @@ import {
   signal,
 } from "@angular/core";
 import { GAME_EVENTS } from "@playground/sdk";
-import { chooseMove } from "../engine/bot";
-import { COLOR_LABEL, type Color } from "../engine/board";
-import { rollDie } from "../engine/dice";
+import { chooseMove } from "@playground/ludo-engine";
+import { COLOR_LABEL, type Color } from "@playground/ludo-engine";
+import { rollDie } from "@playground/ludo-engine";
 import {
   applyMove,
   applyRoll,
@@ -19,7 +19,7 @@ import {
   type Event,
   type GameState,
   type Seat,
-} from "../engine/rules";
+} from "@playground/ludo-engine";
 import { clearGame, loadGame, markScored, saveGame, wasScored } from "../engine/store";
 import type { LudoScene, Pick } from "../scene/scene";
 import { BoardComponent } from "./board.component";

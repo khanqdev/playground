@@ -167,6 +167,9 @@ importers:
       '@angular/platform-browser':
         specifier: ^22.3.3
         version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
+      '@playground/ludo-engine':
+        specifier: workspace:*
+        version: link:../../packages/ludo-engine
       '@playground/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -384,6 +387,18 @@ importers:
         version: 8.4.1(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)
 
   packages/chess-protocol: {}
+
+  packages/ludo-engine:
+    devDependencies:
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))
+
+  packages/ludo-protocol:
+    dependencies:
+      '@playground/ludo-engine':
+        specifier: workspace:*
+        version: link:../ludo-engine
 
   packages/sdk:
     dependencies:
