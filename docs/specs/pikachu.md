@@ -1,6 +1,6 @@
 # Nối thú (Pikachu cổ điển)
 
-Status: draft Mockup: docs/design/pikachu.html
+Status: approved Mockup: docs/design/pikachu.html
 
 ## Problem and goal
 
@@ -55,7 +55,7 @@ Bàn gồm lưới ô chơi `cols x rows`, bao quanh bởi **một vòng viền 
 
 - Mặc định **Vừa**. Đổi Cỡ bàn giữa ván: hỏi xác nhận, rồi bắt đầu lại từ Bàn 1, điểm về 0 (như Chơi lại).
 - **Mobile (< 640 px)** hiển thị bàn **xoay dọc** (`rows x cols`, cột và hàng đổi chỗ) để ô đủ lớn; logic nối đường dùng đúng cùng ma trận, chỉ khác cách vẽ. Ô tối thiểu 32 px; cuộn dọc trang được.
-- Nếu bộ icon của Kam ít loại hơn cột "Số loại thú", dùng K loại có sẵn, chia số cặp đều vòng tròn (mỗi loại luôn xuất hiện **số chẵn** lần). Cần tối thiểu 12 loại.
+- Nếu bộ icon của Kam ít loại hơn cột "Số loại thú", dùng K loại có sẵn, chia số cặp đều vòng tròn (mỗi loại luôn xuất hiện **số chẵn** lần). Có 36 loại.
 - Mỗi bàn mới tạo ngẫu nhiên các ô và **bảo đảm giải được**: bàn tạo xong phải còn ít nhất một cặp nối được; nếu không thì xáo lại (tối đa 50 lần, quá thì dựng bằng cách đặt cặp theo thứ tự xóa ngược).
 
 **Luật nối (cốt lõi)**
@@ -135,7 +135,7 @@ Không cần vẽ loading/lỗi tải (shell đã có). Ghi chú tương tác ch
 - **Render:** React + CSS grid (mỗi ô là `button`), đường nối là một lớp SVG phủ trên lưới. Không dùng canvas (cần a11y, 144 ô là nhỏ). Không thêm dependency.
 - **Logic thuần, có test (vitest):** `src/engine/board.ts` (tạo bàn giải được, xáo, đếm), `src/engine/path.ts` (`findPath`, `hasMove`, `findHint`). Hàm `hasMove` duyệt các cặp cùng loại, dừng ở cặp đầu tiên nối được.
 - **Hiệu năng:** cỡ Lớn 144 ô: `hasMove` tối đa vài nghìn cặp, mỗi cặp một BFS nhỏ trên lưới 18 x 11. Ngân sách: mỗi lần xóa cặp (gồm kiểm tra còn nước) < 16 ms, không long task > 50 ms; chạy trên main thread, không cần Web Worker. Nếu đo thấy vượt thì chuyển `hasMove` sang kiểm tra theo hàng/cột trước (nhanh hơn BFS) chứ không thêm worker. Vòng lặp: chỉ một `requestAnimationFrame` cho thanh giờ, vẽ lại thanh bằng CSS `transform`, không re-render lưới theo từng frame.
-- **Icon thú:** **Kam tự cung cấp** bộ icon (đã chốt), đặt ở `assets/animals/*.svg` (bản gốc), import inline qua `src/animalIcons.ts` giống `pieceIcons.ts` của cờ tướng; **tối thiểu 12, đủ 36 loại cho cỡ Lớn**. Chờ Kam gửi; trong lúc chờ mockup và code dùng emoji/ô giữ chỗ cùng một interface (`ANIMALS: { id, name, svg }[]`) để thay file là xong.
+- **Icon thú:** Kam đã cung cấp **36 ảnh PNG** `assets/images/pikachu/pieces1.png` ... `pieces36.png` (pixel art, mỗi ảnh **40 x 50 px, nền ô be đã vẽ sẵn**, không trong suốt). Đủ 36 loại cho mọi cỡ bàn. Ảnh gốc giữ nguyên ở `assets/images/`; frontend copy vào `apps/game-pikachu/src/assets/` và import qua `src/animals.ts` (`ANIMALS: { id, name, src }[]`, id `pieces1`...). Hệ quả: ô có **tỉ lệ 4:5** (rộng:cao), vẽ bằng `<img>` với `image-rendering: pixelated`, kích thước nguyên số lần 40x50 khi có thể để không nhòe. Ảnh đã có nền ô nên ô còn thú dùng đúng ảnh, ô trống để lộ nền bàn. Lưu ý: 3 ảnh (`pieces19`, `pieces31`, `pieces35`) có viền đen mảnh khác các ảnh còn lại; giữ nguyên, báo Kam nếu muốn sửa. Số loại thú dùng theo bảng cỡ bàn (15 / 28 / 36), chọn ngẫu nhiên mỗi ván.
 - **Âm thanh:** WebAudio tạo tiếng bíp ngắn bằng code (chọn, xóa cặp, sai, qua bàn, thua), không tải file. Mặc định bật; trạng thái lưu `localStorage["playground:pikachu:sound"]`; chỉ phát sau tương tác đầu tiên của người chơi (chính sách autoplay).
 - **Lưu local:** `playground:pikachu:best`, `:size` (cỡ bàn), `:sound`; mọi đọc/ghi bọc `try/catch`.
 - **Dọn dẹp:** listener `visibilitychange`, `blur`, bàn phím và rAF gỡ hết ở `unmount`; không rò rỉ khi mount lại (shell tạo container mới mỗi lần).
@@ -170,11 +170,11 @@ Không cần vẽ loading/lỗi tải (shell đã có). Ghi chú tương tác ch
 1. **Viền ngoài:** có, đường nối được đi qua vòng viền ngoài (Onet gốc).
 2. **Hết nước nối:** tự xáo, không trừ Lượt đổi.
 3. **Hết giờ:** thua; +10 điểm mỗi cặp, thưởng thêm giây còn lại khi xóa hết bàn.
-4. **Hình thú:** Kam tự cung cấp bộ icon SVG.
+4. **Hình thú:** Kam đã cung cấp 36 ảnh PNG pixel art 40 x 50 (`assets/images/pikachu/`).
 5. **Phạm vi:** bản cổ điển, các ô đứng yên, không dồn về một phía.
 6. **Xếp hạng:** hạng của ván này so với các ván trước của chính người chơi (không đổi schema); khách hiện "-".
 
-Mình đề xuất, chờ Kam duyệt (ghi mặc định ở trên):
+Kam đã đồng ý (14/12, 21:36):
 
 7. **Số liệu mặc định:** 5 Lượt đổi + 5 Gợi ý ban đầu, +1 mỗi bàn (tối đa 9); 2,5 s mỗi ô, giảm 5% mỗi bàn tới 50%; ba cỡ bàn 10x6 / 14x8 / 16x9.
 8. **Thoát giữa ván:** vẫn gửi điểm hiện có; Chơi lại giữa ván thì bỏ điểm (có hộp xác nhận).

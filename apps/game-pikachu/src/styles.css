@@ -1,0 +1,31 @@
+/* Không dùng preflight để không reset CSS của shell khi game được nhúng. */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+@import "@playground/ui/theme.css";
+@source "./";
+
+/* Rung ô sai 200 ms và mờ ô vừa xóa 150 ms; tắt khi người dùng chọn giảm chuyển động. */
+@keyframes pk-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+@keyframes pk-fade {
+  to {
+    opacity: 0;
+  }
+}
+.pk-shake {
+  animation: pk-shake 200ms linear;
+}
+.pk-fade {
+  animation: pk-fade 150ms forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-shake {
+    animation: none;
+  }
+}
