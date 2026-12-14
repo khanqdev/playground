@@ -1,21 +1,22 @@
-# Cờ cá ngựa (Ludo) bằng Angular
+# Cờ cá ngựa (Ludo) 3D bằng Angular + three.js
 
-Status: draft Mockup: docs/design/ludo.html
+Status: draft Mockup: docs/design/ludo.html (prototype 3D chạy được: docs/design/ludo-3d.html)
 
 ## Problem and goal
 
 - **Vì sao:** Kam đang học microfrontend. Cờ cá ngựa là game đầu tiên **không dùng React**, để chứng minh hợp đồng remote `{ mount(el, ctx), unmount(el) }` thật sự không phụ thuộc framework (xem `CLAUDE.md`, "Games may use any framework").
 - **Cho ai:** 1 đến 4 người chơi, khách hoặc đã đăng nhập, desktop hoặc điện thoại.
 - **Mục tiêu (bản 1):**
+  - **Bàn cờ và quân là cảnh 3D bằng three.js** (Kam đổi yêu cầu ngày 14/12/2026 từ bản 2D): bàn gỗ nổi, quân tốt tiện, xúc xắc 3D, kéo để xoay, zoom, camera tự xoay về phía ghế đang chơi. Luật và quyết định luật không đổi.
   - Chơi cờ cá ngựa 2 đến 4 ghế; mỗi ghế là **Người** hoặc **Máy** (Dễ / Vừa). Nhiều ghế Người = nhiều người chơi chung một máy, thay phiên bấm.
   - Chạy được trong shell React 19 hiện tại mà **không cài Angular vào `apps/shell`** và không sửa shell.
   - Thắng được 1 điểm qua `score:submit` (`game_id = "ludo"`).
-- **Ngoài phạm vi (để sau):** chơi online (xem "Tech decisions", phần "Online"), chat, Elo, âm thanh, đổi giao diện, quân bị chặn khối, luật biến thể (xúc xắc đôi, "ngựa chồng"), chọn luật trong sảnh, xếp hạng 2-3-4 (ván kết thúc khi có người đầu tiên về đích).
+- **Ngoài phạm vi (để sau):** chơi online (xem "Tech decisions", phần "Online"), chat, Elo, âm thanh, đổi giao diện, hiệu ứng hạt/ăn mừng phức tạp, mô hình quân tải từ file (glTF), quân bị chặn khối, luật biến thể (xúc xắc đôi, "ngựa chồng"), chọn luật trong sảnh, xếp hạng 2-3-4 (ván kết thúc khi có người đầu tiên về đích).
 - **Thay đổi ngoài game:** chỉ thêm `apps/game-ludo` và một dòng vào hai file manifest. Không sửa `apps/shell`, `packages/sdk`, `packages/ui`, `apps/chess-server`.
 
 ## Business flow
 
-1. Shell mở `/games/ludo` → remote `ludo/game` được nạp → `mount(el, ctx)` → game dựng ứng dụng Angular trong `el`.
+1. Shell mở `/games/ludo` → remote `ludo/game` được nạp → `mount(el, ctx)` → game dựng ứng dụng Angular trong `el`. Kiểm tra WebGL trước (tạo thử `WebGLRenderer`): không tạo được → màn **Không hỗ trợ** + nút Thoát (như Chess). Có → hiện "Đang tải 3D" cho tới khung hình đầu tiên.
 2. Có ván dở hợp lệ trong `localStorage` → hỏi "Tiếp tục" / "Ván mới". Không có → vào **Sảnh**.
 3. Sảnh: chọn số ghế (2/3/4), mỗi ghế Người/Máy và mức máy → **Bắt đầu**.
 4. Vòng chơi của một ghế: đổ xúc xắc → nếu có quân đi được: người chọn quân (máy tự chọn) → quân đi, có thể đá quân → nếu đổ 6, đá quân hoặc đưa quân về đích thì được đổ thêm, nếu không thì sang ghế kế (theo chiều kim đồng hồ Đỏ → Xanh lá → Vàng → Xanh dương, bỏ qua ghế không dùng).
@@ -27,13 +28,13 @@ Status: draft Mockup: docs/design/ludo.html
 
 ## Rules and logic
 
-Đây là bộ luật phổ biến của Ludo/cờ cá ngựa; các điểm Kam cần quyết định đánh dấu **[Kam quyết]** ở mục "Câu hỏi mở".
+Luật không phụ thuộc 2D hay 3D. Đây là bộ luật phổ biến của Ludo/cờ cá ngựa; các điểm Kam cần quyết định đánh dấu **[Kam quyết]** ở mục "Câu hỏi mở".
 
 - **Số ghế:** 2, 3 hoặc 4. 2 ghế: Đỏ và Vàng (đối diện). 3 ghế: Đỏ, Xanh lá, Vàng. 4 ghế: đủ 4 màu. Ghế Đỏ luôn là ghế đầu tiên và đi trước.
 - **Quân:** mỗi ghế 4 quân đánh số 1-4, bắt đầu trong **chuồng** (4 chỗ ở góc bàn). Số trên quân để người mù màu phân biệt.
 - **Bàn:** vòng ngoài 52 ô, mỗi màu có 1 ô xuất phát, 5 ô đường về đích riêng và 1 ô đích ở giữa. Hình học cụ thể xem `docs/design/ludo.html`.
 - **Biểu diễn vị trí quân** (một con số `p` cho mỗi quân, để test dễ): `-1` = trong chuồng; `0..50` = ô thứ `p` trên vòng tính từ ô xuất phát của màu mình (ô vòng tuyệt đối = `(start + p) mod 52`, `start` Đỏ 1, Xanh lá 14, Vàng 27, Xanh dương 40); `51..55` = đường về đích; `56` = đã về đích. Cách này bỏ qua ô "trước ô xuất phát" đúng như bàn cờ thật (quân rẽ vào đường về đích).
-- **Đổ xúc xắc:** số nguyên 1..6 đều xác suất, lấy từ `crypto.getRandomValues` (loại bỏ thiên lệch khi chia lấy dư). Không có "gian lận" bằng chọn số.
+- **Đổ xúc xắc:** kết quả quyết định bằng logic (`dice.ts`) **trước**, rồi hoạt ảnh 3D lăn 0,6 s dừng đúng mặt đó (không phải mô phỏng vật lý quyết định kết quả). Số nguyên 1..6 đều xác suất, lấy từ `crypto.getRandomValues` (loại bỏ thiên lệch khi chia lấy dư). Không có "gian lận" bằng chọn số.
 - **Ra quân [Kam quyết]:** quân trong chuồng chỉ ra khi đổ **6**, đặt lên ô xuất phát (`p = 0`) và không di chuyển thêm. Không bắt buộc ra quân nếu có nước khác đi được.
 - **Đi quân:** quân ngoài chuồng đi đúng `n` ô (`n` là số vừa đổ) theo chiều kim đồng hồ, rồi vào đường về đích. Phải đổ **vừa đủ** để vào ô đích (`p + n <= 56`); quá thì quân đó không đi được.
 - **Quân có nước đi:** quân trong chuồng khi `n = 6` và ô xuất phát không bị chặn (xem dưới); quân ngoài chuồng khi `p + n <= 56`. Không có quân nào đi được → qua lượt. Có nhiều quân đi được thì **bắt buộc đi một quân** (không được bỏ qua), nhưng người chơi tự chọn quân. Không có luật "bắt buộc đá quân".
@@ -43,6 +44,7 @@ Status: draft Mockup: docs/design/ludo.html
 - **Đổ thêm lượt:** được đổ thêm khi (a) đổ 6, (b) vừa đá quân, (c) vừa đưa quân vào ô đích. Cộng dồn không giới hạn trừ luật 3 lần 6.
 - **Ba lần 6 liên tiếp:** lần đổ 6 thứ ba của cùng một chuỗi lượt bị huỷ, không đi quân, mất lượt.
 - **Kết thúc:** ghế đầu tiên có đủ 4 quân ở `p = 56` thắng, ván dừng ngay. Không xếp hạng các ghế còn lại.
+- **Camera:** mặc định nghiêng khoảng 53° so với phương thẳng đứng, tự xoay 0,6 s về phía ghế Người đến lượt (ghế Máy thì giữ nguyên góc, để không chóng mặt); người chơi kéo xoay/zoom tự do (không chui xuống dưới bàn, không pan) và tự xoay tạm dừng nếu người chơi vừa chạm camera. Nút **Góc nhìn**: Mặc định / Từ trên xuống (thẳng đứng, dễ bấm) / Gần. Màn dọc: camera tự lùi để thấy đủ bàn.
 - **Máy:** hàm thuần `chooseMove(state, level)` chọn trong các nước hợp lệ, không cần Worker (mỗi lượt vài chục phép so sánh, < 1 ms):
   - Dễ: chọn ngẫu nhiên giữa các nước đi được.
   - Vừa: chấm điểm theo thứ tự ưu tiên: đưa quân về đích > đá quân > ra quân > đưa quân lên ô an toàn > rời ô đang bị đe doạ (đối thủ đứng cách sau lưng 1-6 ô) > đi quân xa nhất; hoà thì chọn ngẫu nhiên.
@@ -51,11 +53,11 @@ Status: draft Mockup: docs/design/ludo.html
 
 ## Screens and states
 
-Designer đã vẽ ở `docs/design/ludo.html` (đánh số khớp mục dưới):
+Designer đã vẽ ở `docs/design/ludo.html` (đánh số khớp mục dưới). Cảnh 3D là ảnh chụp từ prototype three.js chạy được `docs/design/ludo-3d.html` (ảnh trong `docs/design/ludo-3d/`); nguồn chuẩn của bàn, quân, xúc xắc, màu, ánh sáng và camera là file đó, frontend chép sang `scene.ts`:
 
-1. **Sảnh / cài ván** (số ghế, Người/Máy, mức máy, Bắt đầu, Xem luật, Tiếp tục ván dở).
-2. **Đang chơi desktop:** bàn SVG, danh sách ghế (lượt hiện tại, số quân về đích), xúc xắc, nhật ký 3 dòng (`aria-live`), nút Ván mới/Thoát.
-3. **Đang chơi điện thoại 360 px:** bàn rộng 336 px.
+1. **Sảnh / cài ván** (số ghế, Người/Máy, mức máy, Bắt đầu, Xem luật, Tiếp tục ván dở), bên cạnh là ảnh xem trước bàn 3D.
+2. **Đang chơi desktop:** canvas 3D, danh sách ghế (lượt hiện tại, số quân về đích), xúc xắc, nhật ký 3 dòng (`aria-live`), nút Ván mới/Thoát.
+3. **Đang chơi điện thoại 360 px** và **cảnh 3D (3b)**: ba góc nhìn, nút Góc nhìn; **3c**: đang tải 3D và không hỗ trợ WebGL.
 4. **Trạng thái:** đang đổ, đổ 6, đá quân, không có nước đi, ba lần 6, cần đổ vừa đủ, có ván dở, thắng (khách và đã đăng nhập), thua, lỗi lưu ván.
 5. **Bàn phím và truy cập.**
 
@@ -103,15 +105,19 @@ Phương án đã cân nhắc và **loại**:
 
 - **Cấu trúc code `apps/game-ludo`** (`@playground/game-ludo`, federation `name: "ludo"`, cổng 5179, Worker static `playground-ludo` với `wrangler.jsonc` và `public/_headers` có CORS `*`, copy từ `game-tictactoe`):
   - `src/engine/` là TypeScript thuần, **không import Angular**: `board.ts` (bảng ô, quy đổi `p` ↔ tọa độ), `rules.ts` (`legalMoves`, `applyMove`, đá quân, đổ thêm, thắng), `bot.ts`, `dice.ts` (RNG tiêm được để test), `store.ts` (lưu/đọc ván). Đây là phần được test bằng vitest, không cần môi trường Angular.
-  - `src/app/`: component standalone (`LudoComponent`, `BoardComponent` vẽ SVG, `LobbyComponent`, `DiceComponent`, `SeatListComponent`, `ResultComponent`), trạng thái ván là một `signal<GameState>`, dẫn xuất bằng `computed`. `src/game.ts` chỉ chứa `mount/unmount`.
+  - `src/scene/` là TypeScript + three.js **không import Angular**: `scene.ts` (lớp `LudoScene`: dựng bàn, quân, xúc xắc, camera, raycast, `render()`, `dispose()`), `pieces.ts` (hình học con tốt tiện và màu, chép từ prototype), `tween.ts` (di chuyển quân, xúc xắc, camera). Angular chỉ tạo `LudoScene` trong `ngAfterViewInit` của `BoardComponent` và gọi `dispose()` khi huỷ; trạng thái ván truyền sang scene bằng một hàm `sync(state)`.
+  - `src/app/`: component standalone (`LudoComponent`, `BoardComponent` giữ `<canvas>` và nút Góc nhìn, `LobbyComponent`, `SeatListComponent`, `ResultComponent`); trạng thái ván là một `signal<GameState>`. `src/game.ts` chỉ chứa `mount/unmount`.
   - `ctx` truyền cho component bằng một `InjectionToken` cấp qua `createApplication({ providers })`.
 - **Không dùng `packages/ui` (shadcn là React).** Nút, thẻ, hộp thoại tự viết bằng Tailwind theo token trong `packages/ui/src/theme.css`; mockup dùng cùng bảng màu.
 - **Lint/format:** ESLint hiện có cho `.ts` chạy được; **không** thêm `angular-eslint` (shortcut: template Angular chưa được lint, thêm khi cần). Dùng template trong file `.html` riêng để Prettier định dạng được.
 - **Test:** vitest cho `src/engine/*` (bắt buộc, xem AC 3 đến 12). `pnpm test` ở root tự nhận thêm package vì có script `test`. Không viết test component Angular ở bản 1; qa kiểm bằng trình duyệt.
-- **Hiệu năng:** 60 fps khi quân trượt (CSS transition trên `transform`, mỗi bước 120 ms), không long task > 50 ms; bàn là một SVG với <= 52 ô + 16 quân, không rAF chạy liên tục; bundle game (gồm Angular, không tính react) <= 80 KB gzip.
-- **Dọn dẹp khi unmount:** `ApplicationRef.destroy()`, huỷ mọi `setTimeout` (máy nghĩ, tự qua lượt, thông báo, xúc xắc), gỡ listener bàn phím, không emit event hay đổi state sau unmount. Mọi timer lưu trong một nơi và xoá bằng `DestroyRef.onDestroy`.
-- **Accessibility:** theo mục 5 của mockup. Quân bấm được là `<button>` (SVG `<g role="button" tabindex="0">`) có `aria-label` ("Đỏ quân 2, ô 14, đi 4 ô được"). Vùng bấm quân trên điện thoại bán kính 24 px.
-- **Dependency mới và lý do:** Angular 22 + analog plugin + TypeScript 6.0 chỉ trong `apps/game-ludo` (xem trên). Không đổi `federation shared`, không đổi `turbo.json`; nếu cần biến môi trường thì không có.
+- **three.js trong cùng remote (đã đo kích thước):** `three@^0.187.0` (cùng bản với Đua xe và Chess) chỉ trong `apps/game-ludo`, **không** share qua federation (mỗi remote tự mang; chỉ tải khi mở game), import tên từng lớp (không `import * as`) và `OrbitControls`, `RoomEnvironment` từ `three/addons`. Không dùng Angular wrapper cho three (ngx-three...) và không dùng R3F: cảnh gần như tĩnh, viết tay ít code và không phụ thuộc phiên bản Angular.
+  - Đã build thử trong thư mục tạm cùng cấu hình Vite + analog + federation, import đúng các lớp three mà prototype dùng (30 lớp + OrbitControls + RoomEnvironment): chunk game **~174 KB gzip** (gồm Angular ~33 KB và three ~140 KB) + chunk runtime Angular ~20 KB, tức khoảng **195 KB gzip** trước khi có code game. Cảnh báo: chưa nén brotli, chưa tính code game và CSS.
+  - **Ngân sách:** tổng JS của remote <= 260 KB gzip (nặng hơn game React vì mang cả Angular lẫn three; chỉ tải khi mở game, nên chấp nhận). Vượt thì cắt `RoomEnvironment`/`MeshPhysicalMaterial` (đổi sang `MeshStandardMaterial` + `HemisphereLight`) trước khi cắt tính năng.
+- **Hiệu năng:** vòng `requestAnimationFrame` chạy khi tab hiển thị (cần vì vòng nhấp nháy và tween), **tạm dừng khi `document.hidden`** và khi game unmount; không rAF thứ hai. `setPixelRatio(min(devicePixelRatio, 2))`, 1,5 trên điện thoại. Bóng đổ: một `DirectionalLight`, shadow map 2048 (1024 trên điện thoại). Bàn là các `Mesh` tĩnh (~100 ô, gộp được bằng `InstancedMesh` nếu draw call > 150), 16 quân (mỗi quân 3 mesh), 1 xúc xắc: mục tiêu <= 150 draw call, 60 fps trên điện thoại tầm trung, không long task > 50 ms khi đi quân hoặc khôi phục ván. Texture (số trên quân, mặt xúc xắc, sao, vân gỗ) tạo bằng `CanvasTexture` một lần, không tải file ảnh.
+- **Dọn dẹp khi unmount (bắt buộc):** `LudoScene.dispose()` (gọi `dispose()` mọi `BufferGeometry`, `Material`, `Texture`, `PMREMGenerator` và environment map, `OrbitControls.dispose()`, `renderer.dispose()` rồi `renderer.forceContextLoss()`, gỡ canvas), huỷ rAF, `ApplicationRef.destroy()`, huỷ mọi `setTimeout` (máy nghĩ, tự qua lượt, thông báo, hoạt ảnh xúc xắc), gỡ listener (`pointer*`, `keydown`, `resize`/`ResizeObserver`, `visibilitychange`, `webglcontextlost`/`restored`), không emit event hay đổi state sau unmount. Mọi timer lưu một nơi và xoá bằng `DestroyRef.onDestroy`. Mất context WebGL giữa ván: hiện màn Không hỗ trợ, ván dở vẫn được lưu.
+- **Accessibility (canvas 3D không có cây DOM):** ngoài cảnh 3D, có một thanh "Quân đi được" là các `<button>` thật (thứ tự quân 1-4, `aria-label` kiểu "Đỏ quân 2, ô 14, đi 4 ô"), luôn hiện khi đến lượt người chơi (ẩn bằng class `sr-only` trên desktop nhưng vẫn focus được, hiện thành hàng nút nhỏ phía dưới bàn trên điện thoại). Khi button được focus, scene làm nổi quân đó. Bấm trực tiếp vào quân hoặc ô đến trên canvas (raycast, bán kính chọn 24 px) là đường chính cho chuột và cảm ứng. Phần còn lại theo mục 5 của mockup. `prefers-reduced-motion`: tắt nhấp nháy, tween coi như tức thời, camera không tự xoay, xúc xắc hiện luôn kết quả.
+- **Dependency mới và lý do:** Angular 22 + analog plugin + TypeScript 6.0 + `three` và `@types/three` ^0.187.0, tất cả chỉ trong `apps/game-ludo` (xem trên). Không đổi `federation shared`, không đổi `turbo.json`; nếu cần biến môi trường thì không có.
 - **Online (để sau, ghi lại để Kam quyết định có làm không):** tái dùng `apps/chess-server` được theo đúng cách đã làm cho cờ tướng: **thêm file mới, không sửa file Chess**. Cụ thể: `ludo-room.ts` + `ludo-logic.ts` (Durable Object `LudoRoom`, 2-4 ghế, server đổ xúc xắc để chống gian lận), `index.ts` thêm route `/ludo/...`, `wrangler.jsonc` thêm binding `LUDO_ROOMS` + migration `v3`, thêm origin 5179. Code Chess (`room.ts`, `room-logic.ts`, hai file test) **không đổi**; rủi ro duy nhất giống cờ tướng là cùng Worker nên deploy chung. **Khác với cờ vua/cờ tướng ở chỗ không dùng lại được `ClientMessage`/`ServerMessage` của `chess-protocol`** (chúng gắn với 2 màu, nước đi UCI và đồng hồ), nên cần thêm `packages/ludo-protocol`, và `engine/` đã viết ở dạng TS thuần sẽ được server import lại (một nguồn luật). Chỉ tái dùng được các hằng/hàm mã phòng của `chess-protocol` (`ROOM_ID_ALPHABET`, `normalizeRoomId`...). Vì thế online là một spec riêng sau bản 1, không nhét vào PR này.
 
 ## Acceptance criteria
@@ -142,9 +148,12 @@ Màn hình và hành vi:
 16. Tải lại trang giữa ván: hiện "Tiếp tục ván dở" và khôi phục đúng thế cờ, lượt, và số lần 6 liên tiếp; ván đã kết thúc không hiện hỏi lại.
 17. Thắng: Đỏ thắng khi có ít nhất một ghế Máy thì emit đúng một `score:submit` (kể cả tải lại màn kết quả); toàn ghế Người hoặc Đỏ thua thì không emit.
 18. Khách (không `ctx.user`) chơi được và thấy dòng "Đăng nhập để lưu điểm"; bấm nút emit `auth:login`.
-19. Điện thoại 360 px: bàn không tràn ngang, vòng tròn bấm >= 24 px bán kính, không phải cuộn ngang; ba quân Đỏ có thể bấm chính xác bằng ô đến khi chồng nhau.
-20. Bàn phím: đổ xúc xắc và chọn quân hoàn toàn bằng Tab/Enter/Space; `aria-live` đọc nhật ký; có `prefers-reduced-motion` thì không nhấp nháy, không trễ giả.
-21. Hiệu năng: không long task > 50 ms khi đi quân hoặc khôi phục ván (đo bằng Performance panel); bundle game <= 80 KB gzip.
+19. Điện thoại 360 px: canvas không tràn ngang, thấy đủ cả bàn; chọn quân bằng chạm trong bán kính 24 px và bằng ô đến; nút Góc nhìn "Từ trên" hoạt động; ba quân Đỏ chồng nhau vẫn chọn được bằng ô đến.
+20. Bàn phím: đổ xúc xắc và chọn quân hoàn toàn bằng Tab/Enter/Space qua thanh "Quân đi được"; focus nút làm nổi đúng quân trên cảnh; `aria-live` đọc nhật ký; có `prefers-reduced-motion` thì không nhấp nháy, không camera tự xoay, không trễ giả.
+21. Hiệu năng: không long task > 50 ms khi đi quân hoặc khôi phục ván (Performance panel); 60 fps khi quân trượt và camera xoay trên điện thoại tầm trung (hoặc CPU 4x chậm trong DevTools >= 30 fps); <= 150 draw call (`renderer.info`); tổng JS remote <= 260 KB gzip.
+22. WebGL: tắt WebGL (hoặc ép `getContext` lỗi) hiện màn Không hỗ trợ và nút Thoát, không có lỗi chưa bắt; mất context giữa ván hiện cùng màn và ván dở vẫn tiếp tục được khi mở lại.
+23. Mở game rồi thoát 20 lần: không có cảnh báo "Too many active WebGL contexts", `renderer.info.memory` (geometries, textures) về 0 sau `dispose()`, heap không tăng dần, không còn rAF chạy khi tab ẩn hoặc sau unmount.
+24. Xúc xắc 3D luôn dừng đúng mặt bằng kết quả logic (test: mọi giá trị 1..6 ánh xạ đúng góc quay cuối), kể cả khi tab ẩn giữa lúc lăn.
 
 ## Câu hỏi mở / quyết định chờ Kam xác nhận
 
