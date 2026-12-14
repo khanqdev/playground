@@ -17,7 +17,7 @@ describe("searchBestMove", () => {
       const g = new Chess();
       expect(() => g.move({ from: r.uci.slice(0, 2), to: r.uci.slice(2, 4) })).not.toThrow();
     }
-  });
+  }, 30_000); // tìm kiếm 3 mức mất ~1,6 s, runner chậm dễ quá 5 s
 
   it("Vừa và Khó chiếu hết khi có chiếu hết 1 nước", () => {
     // Trắng: Qh5 + Bc4 -> Qxf7#
