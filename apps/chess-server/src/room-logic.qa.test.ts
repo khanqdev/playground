@@ -52,7 +52,7 @@ describe("QA: luật 50 nước", () => {
     expect(room.status).toBe("playing");
     feed(room, ucis.slice(99));
     expect(room.result).toEqual({ winner: null, reason: "fifty" });
-  });
+  }, 30_000); // sinh 100 nước bằng chess.js, runner chậm dễ quá 5 s
 });
 
 describe("QA: hết nước đi", () => {
