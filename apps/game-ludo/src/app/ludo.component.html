@@ -191,22 +191,7 @@
     } @else if (screen() === "room") {
       <section class="rounded-lg border bg-card p-4 text-sm" role="status">Đang kết nối…</section>
     } @else if (screen() === "resume") {
-      <section class="flex flex-col gap-3 rounded-lg border bg-card p-4">
-        <h2 class="text-lg font-bold">Ván đang chơi dở</h2>
-        <button
-          type="button"
-          class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
-          (click)="resume()"
-        >
-          Tiếp tục
-        </button>
-        <button type="button" class="h-11 rounded-md border text-sm sm:h-9" (click)="newGame()">
-          Ván mới
-        </button>
-        <button type="button" class="h-11 rounded-md border text-sm sm:h-9" (click)="exit()">
-          Thoát
-        </button>
-      </section>
+      <!-- Popup chơi tiếp nằm ngoài aside -->
     } @else {
       <section
         class="flex flex-col gap-2 rounded-lg border bg-card p-3 md:bg-card/90 md:backdrop-blur"
@@ -275,6 +260,43 @@
       </section>
     }
   </aside>
+
+  @if (screen() === "resume") {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-title"
+    >
+      <section
+        class="flex w-full max-w-xs flex-col gap-3 rounded-lg bg-card p-5 text-card-foreground shadow-lg"
+      >
+        <h2 id="resume-title" class="text-lg font-bold">
+          {{ pendingRoom() ? "Bạn đang ở trong một phòng" : "Ván đang chơi dở" }}
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          {{
+            pendingRoom()
+              ? "Phòng " + pendingRoom() + ". Chơi tiếp phòng này hay bắt đầu ván mới?"
+              : "Chơi tiếp ván hiện tại hay vào ván mới?"
+          }}
+        </p>
+        <button
+          type="button"
+          class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+          (click)="resume()"
+        >
+          Chơi tiếp
+        </button>
+        <button type="button" class="h-11 rounded-md border text-sm sm:h-9" (click)="newGame()">
+          Ván mới
+        </button>
+        <button type="button" class="h-11 rounded-md border text-sm sm:h-9" (click)="exit()">
+          Thoát
+        </button>
+      </section>
+    </div>
+  }
 
   @if (rulesOpen()) {
     <div
