@@ -74,6 +74,8 @@ export class LudoComponent {
   readonly sent = signal(false);
   readonly now = signal(Date.now());
   readonly online = signal(false);
+  /** Phòng online đang chơi dở (còn vé ghế), dùng cho popup chơi tiếp. */
+  readonly pendingRoom = signal<string | null>(null);
   readonly guestName = `Khách ${1000 + Math.floor(Math.random() * 9000)}`;
   readonly initialName = saved.name();
   readonly initialCode = new URLSearchParams(location.search).get("room") ?? "";
@@ -171,10 +173,26 @@ export class LudoComponent {
       this.timers.forEach((t) => clearTimeout(t));
     });
     inject(DestroyRef).onDestroy(() => this.disconnect());
+    const code = normalizeRoomId(this.initialCode);
     const last = saved.last();
-    if (last && saved.token(last))
-      this.enterRoom(last, saved.name() || this.accountName || this.guestName);
-    else this.screen.set(loadGame() ? "resume" : "lobby");
+    if (isRoomId(code)) {
+      // Link chia sẻ có mã phòng: vào thẳng phòng, không bắt đầu từ sảnh.
+      const url = new URL(location.href);
+      url.searchParams.delete("room");
+      history.replaceState(history.state, "", url);
+      if (saved.token(code)) this.enterRoom(code, this.myName());
+      else if (this.accountName) {
+        this.screen.set("online");
+        void this.joinOnline({ code, name: this.accountName });
+      } else this.screen.set("online"); // khách cần nhập tên, mã đã điền sẵn
+    } else if (last && saved.token(last)) {
+      this.pendingRoom.set(last); // hỏi chơi tiếp hay ván mới
+      this.screen.set("resume");
+    } else this.screen.set(loadGame() ? "resume" : "lobby");
+  }
+
+  private myName() {
+    return saved.name() || this.accountName || this.guestName;
   }
 
   // ===== Vòng đời cảnh =====
@@ -202,13 +220,26 @@ export class LudoComponent {
   }
 
   // ===== Điều khiển =====
+  /** Popup "chơi tiếp": online thì nối lại phòng, offline thì mở ván đã lưu. */
   resume() {
+    const room = this.pendingRoom();
+    if (room) {
+      this.pendingRoom.set(null);
+      return this.enterRoom(room, this.myName());
+    }
     const s = loadGame();
     if (!s) return this.screen.set("lobby");
     this.screen.set("play");
     this.commit(s);
   }
   newGame() {
+    const room = this.pendingRoom();
+    if (room) {
+      // Bỏ ghế cũ: server tự cho máy thay sau 60 giây mất kết nối.
+      saved.forget(room);
+      this.pendingRoom.set(null);
+      return this.screen.set("lobby");
+    }
     clearGame();
     this.screen.set("lobby");
     this.state.set(null);
