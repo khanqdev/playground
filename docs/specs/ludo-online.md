@@ -1,6 +1,6 @@
 # Cờ cá ngựa online (2-4 người)
 
-Status: draft (chờ Kam duyệt) Mockup: chưa có (designer vẽ sau khi spec được duyệt: `docs/design/ludo-online.html`)
+Status: approved (Kam duyệt 2026-12-14) Mockup: chưa có (designer vẽ sau khi spec được duyệt: `docs/design/ludo-online.html`)
 
 Phụ thuộc: `docs/specs/ludo.md` (bản 1 chơi chung máy và với máy, đã merge). Spec này chỉ thêm chế độ online, không đổi luật.
 
@@ -28,7 +28,7 @@ Phụ thuộc: `docs/specs/ludo.md` (bản 1 chơi chung máy và với máy, đ
 9. **Không tính điểm** cho ván online (không emit `score:submit`).
 10. Giữ chế độ offline, thêm nút "Chơi online" ở Sảnh.
 11. Bỏ qua chat, xem ván, Elo.
-12. **Tên hiển thị:** người đã đăng nhập dùng phần email trước `@` (ví dụ `user1@gmail.com` thành `user1`) làm tên ghế, thay cho các chữ như "Bạn", "Xanh lá"; khách dùng "Khách" kèm 4 chữ số ngẫu nhiên.
+12. **Tên hiển thị:** người đã đăng nhập dùng phần email trước `@` (ví dụ `user1@gmail.com` thành `user1`) làm tên ghế, thay cho các chữ như "Bạn", "Xanh lá"; khách tự đặt tên trước khi vào phòng, để trống thì "Khách" kèm 4 chữ số ngẫu nhiên.
 
 ## Business flow
 
@@ -117,19 +117,19 @@ Server (test vitest trên `ludo-logic.ts`):
 
 Client và tích hợp:
 
-8. Hai trình duyệt (một đã đăng nhập, một khách) tạo phòng, vào, bắt đầu và chơi hết ván trong shell thật qua `wrangler dev` (cổng 8787) + `pnpm dev`; tên ghế là phần email trước `@` và "Khách 1234".
+8. Hai trình duyệt (một đã đăng nhập, một khách) tạo phòng, vào, bắt đầu và chơi hết ván trong shell thật qua `wrangler dev` (cổng 8787) + `pnpm dev`; tên ghế là phần email trước `@`, tên khách tự đặt, và "Khách 1234" khi khách để trống.
 9. Mỗi client thấy cùng kết quả xúc xắc, cùng hoạt ảnh đi quân và đá quân; camera luôn nhìn từ ghế của mình.
 10. Tải lại trang giữa ván: tự nối lại và thấy đúng thế cờ, lượt và đồng hồ; rút mạng 10 giây rồi nối lại không mất ghế.
 11. Đồng hồ đếm ngược hiển thị khớp với server (lệch dưới 1 giây).
 12. Chế độ offline của bản 1 không đổi (test engine cũ vẫn xanh sau khi chuyển package; `pnpm lint`, `format:check`, `typecheck`, `test`, `build` xanh toàn repo, `chess-server` không đổi hành vi Chess và Cờ tướng).
 13. Mở/thoát nhiều lần: đóng WebSocket, huỷ timer, không rò listener (như AC 2 và 23 của bản 1).
 
-## Câu hỏi mở / mặc định chờ Kam xác nhận
+## Giả định đã được Kam xác nhận (2026-12-14)
 
-Các mục dưới là mặc định mình tự chọn vì chưa nêu trong 11 quyết định:
+Mục 1 đến 4 đồng ý nguyên văn; mục 5 được sửa như bên dưới:
 
 1. **"Quá 5 lần" hết giờ:** hiểu là lần hết giờ **liên tiếp thứ 6** mới rời bàn (5 lần đầu chỉ bị bỏ lượt). Phương án khác: rời bàn ngay ở lần thứ 5.
 2. **Rời bàn và mất kết nối** cùng kết quả: máy (Vừa) thay hẳn tới hết ván, người đó **không** lấy lại ghế sau khi máy đã thay.
 3. **Bắt đầu ván:** chủ phòng bấm **Bắt đầu** (cần từ 2 người), không tự bắt đầu khi đủ người.
 4. **Không có ván lại:** sau khi ván kết thúc, mọi người thoát về Sảnh và tạo phòng mới nếu muốn chơi tiếp.
-5. **Tên khách:** "Khách" kèm 4 chữ số ngẫu nhiên; nhiều người trùng tên vẫn được (phân biệt bằng màu ghế).
+5. **Tên khách:** trước khi tạo hoặc vào phòng, khách **tự đặt tên** (ô nhập tên giống các game khác, tối đa 16 ký tự). Để trống thì dùng "Khách" kèm 4 chữ số ngẫu nhiên. Người đã đăng nhập không phải nhập, dùng phần email trước `@`. Trùng tên vẫn được (phân biệt bằng màu ghế).
