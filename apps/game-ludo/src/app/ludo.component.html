@@ -30,13 +30,15 @@
       } @else {
         @if (screen() === "play") {
           <div class="absolute top-2 right-2 hidden gap-1 md:flex">
-            <button
-              type="button"
-              class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
-              (click)="newGame()"
-            >
-              Ván mới
-            </button>
+            @if (!online()) {
+              <button
+                type="button"
+                class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+                (click)="newGame()"
+              >
+                Ván mới
+              </button>
+            }
             <button
               type="button"
               class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
@@ -52,6 +54,23 @@
               Thoát
             </button>
           </div>
+        }
+      }
+      @if (online() && screen() === "play") {
+        @if (net() === "reconnecting") {
+          <p
+            class="absolute top-2 left-2 rounded-md bg-amber-500/90 px-3 py-1 text-xs font-medium text-black"
+            role="status"
+          >
+            Đang nối lại…
+          </p>
+        } @else if (meReplaced()) {
+          <p
+            class="absolute top-2 left-2 rounded-md bg-background/90 px-3 py-1 text-xs font-medium"
+            role="status"
+          >
+            Máy đã chơi thay bạn
+          </p>
         }
       }
       @if (canRoll()) {
@@ -78,9 +97,14 @@
           role="dialog"
           aria-label="Kết quả"
         >
-          <h3 class="text-2xl font-bold">
-            {{ youWon() ? "Bạn thắng!" : winnerName() + " thắng" }}
-          </h3>
+          @if (room()?.aborted) {
+            <h3 class="text-2xl font-bold">Ván đã dừng</h3>
+            <p class="text-sm">Không còn người chơi nào trong phòng.</p>
+          } @else {
+            <h3 class="text-2xl font-bold">
+              {{ youWon() ? "Bạn thắng!" : winnerName() + " thắng" }}
+            </h3>
+          }
           @if (scored()) {
             <p class="text-sm">+1 điểm</p>
             @if (isGuest) {
@@ -94,13 +118,15 @@
             }
           }
           <div class="flex gap-2">
-            <button
-              type="button"
-              class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
-              (click)="newGame()"
-            >
-              Ván mới
-            </button>
+            @if (!online()) {
+              <button
+                type="button"
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+                (click)="newGame()"
+              >
+                Ván mới
+              </button>
+            }
             <button
               type="button"
               class="h-11 rounded-md border px-4 text-sm sm:h-9"
@@ -135,7 +161,35 @@
 
   <aside [class]="asideClass()">
     @if (screen() === "lobby") {
-      <ludo-lobby (start)="begin($event)" (rules)="rulesOpen.set(true)" (leave)="exit()" />
+      <ludo-lobby
+        (start)="begin($event)"
+        (rules)="rulesOpen.set(true)"
+        (online)="goOnline()"
+        (leave)="exit()"
+      />
+    } @else if (screen() === "online") {
+      <ludo-online-menu
+        [loggedInName]="accountName"
+        [guestName]="guestName"
+        [initialName]="initialName"
+        [initialCode]="initialCode"
+        [error]="onlineError()"
+        [busy]="connecting()"
+        (create)="createOnline($event)"
+        (join)="joinOnline($event)"
+        (back)="backToLobby()"
+      />
+    } @else if (screen() === "room" && room()) {
+      <ludo-online-room
+        [room]="room()!"
+        [you]="you()"
+        [copied]="copied()"
+        (start)="startOnline()"
+        (leave)="leaveRoom()"
+        (copy)="copyLink()"
+      />
+    } @else if (screen() === "room") {
+      <section class="rounded-lg border bg-card p-4 text-sm" role="status">Đang kết nối…</section>
     } @else if (screen() === "resume") {
       <section class="flex flex-col gap-3 rounded-lg border bg-card p-4">
         <h2 class="text-lg font-bold">Ván đang chơi dở</h2>
@@ -167,7 +221,11 @@
               <span class="size-3.5 rounded-full" [class]="dot[r.color]"></span>
               <span class="min-w-0 flex-1 truncate"
                 >{{ r.name }}
-                <span class="font-normal text-muted-foreground">{{ r.kind }}</span></span
+                <span
+                  class="font-normal"
+                  [class]="r.warn ? 'text-destructive' : 'text-muted-foreground'"
+                  >{{ r.kind }}</span
+                ></span
               >
               <span class="tabular-nums">{{ r.home }}/4</span>
             </li>
@@ -190,13 +248,15 @@
           <p class="text-xs text-destructive">Không lưu được ván (bộ nhớ trình duyệt bị chặn).</p>
         }
         <div class="flex gap-2 md:hidden">
-          <button
-            type="button"
-            class="h-11 flex-1 rounded-md border text-sm sm:h-9"
-            (click)="newGame()"
-          >
-            Ván mới
-          </button>
+          @if (!online()) {
+            <button
+              type="button"
+              class="h-11 flex-1 rounded-md border text-sm sm:h-9"
+              (click)="newGame()"
+            >
+              Ván mới
+            </button>
+          }
           <button
             type="button"
             class="h-11 flex-1 rounded-md border text-sm sm:h-9"

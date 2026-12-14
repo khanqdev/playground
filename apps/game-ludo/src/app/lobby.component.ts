@@ -28,6 +28,7 @@ const KINDS: { value: SeatKind; label: string }[] = [
 export class LobbyComponent {
   readonly start = output<Seat[]>();
   readonly rules = output<void>();
+  readonly online = output<void>();
   readonly leave = output<void>();
   readonly kinds = KINDS;
   readonly counts = [2, 3, 4] as const;

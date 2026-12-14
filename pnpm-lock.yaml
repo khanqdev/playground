@@ -173,9 +173,15 @@ importers:
       '@angular/platform-browser':
         specifier: ^22.3.3
         version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
+      '@playground/chess-protocol':
+        specifier: workspace:*
+        version: link:../../packages/chess-protocol
       '@playground/ludo-engine':
         specifier: workspace:*
         version: link:../../packages/ludo-engine
+      '@playground/ludo-protocol':
+        specifier: workspace:*
+        version: link:../../packages/ludo-protocol
       '@playground/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
