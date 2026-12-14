@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="vi" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cờ cá ngựa online - mockup</title>
+    <!-- Mockup cho docs/specs/ludo-online.md. Nền tối = shell dark. Bàn 3D chỉ vẽ giả bằng khối màu
+         (cảnh thật xem docs/design/ludo-3d.html). Màu quân dùng cùng lớp bg-red/green/yellow/blue-600 như app.
+         Mỗi <section> là một trạng thái; khung rộng 768px (md+, trong max-w-3xl) hoặc 360px (mobile). -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @custom-variant dark (&:is(.dark *));
+      :root {
+        --radius: 0.625rem;
+        --background: oklch(1 0 0);
+        --foreground: oklch(0.145 0 0);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.145 0 0);
+        --popover: oklch(1 0 0);
+        --popover-foreground: oklch(0.145 0 0);
+        --primary: #4f46e5;
+        --primary-foreground: oklch(0.985 0 0);
+        --secondary: oklch(0.97 0 0);
+        --secondary-foreground: oklch(0.205 0 0);
+        --muted: oklch(0.97 0 0);
+        --muted-foreground: oklch(0.556 0 0);
+        --accent: oklch(0.97 0 0);
+        --accent-foreground: oklch(0.205 0 0);
+        --destructive: oklch(0.577 0.245 27.325);
+        --border: oklch(0.922 0 0);
+        --input: oklch(0.922 0 0);
+        --ring: #6366f1;
+      }
+      .dark {
+        --background: oklch(0.145 0 0);
+        --foreground: oklch(0.985 0 0);
+        --card: oklch(0.205 0 0);
+        --card-foreground: oklch(0.985 0 0);
+        --popover: oklch(0.205 0 0);
+        --popover-foreground: oklch(0.985 0 0);
+        --primary: #6366f1;
+        --primary-foreground: oklch(0.985 0 0);
+        --secondary: oklch(0.269 0 0);
+        --secondary-foreground: oklch(0.985 0 0);
+        --muted: oklch(0.269 0 0);
+        --muted-foreground: oklch(0.708 0 0);
+        --accent: oklch(0.269 0 0);
+        --accent-foreground: oklch(0.985 0 0);
+        --destructive: oklch(0.704 0.191 22.216);
+        --border: oklch(1 0 0 / 10%);
+        --input: oklch(1 0 0 / 15%);
+        --ring: #6366f1;
+      }
+      @theme {
+        --color-brand-50: #eef2ff;
+        --color-brand-500: #6366f1;
+        --color-brand-600: #4f46e5;
+        --color-brand-700: #4338ca;
+        --font-sans: "Inter", system-ui, sans-serif;
+      }
+      @theme inline {
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+      }
+    </style>
+  </head>
+  <body class="bg-background font-sans text-foreground">
+    <!-- Bàn giả: dùng lại bằng <div data-board> (script cuối trang chỉ nhân bản mẫu này để file đỡ dài) -->
+    <template id="board">
+      <div class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+        <div
+          class="grid h-[92%] aspect-square grid-cols-[2fr_1fr_2fr] grid-rows-[2fr_1fr_2fr] gap-px rounded-sm bg-stone-300 p-px"
+        >
+          <div class="bg-red-600"></div>
+          <div class="bg-stone-100"></div>
+          <div class="bg-green-600"></div>
+          <div class="bg-stone-100"></div>
+          <div class="bg-stone-300"></div>
+          <div class="bg-stone-100"></div>
+          <div class="bg-blue-600"></div>
+          <div class="bg-stone-100"></div>
+          <div class="bg-yellow-600"></div>
+        </div>
+      </div>
+    </template>
+
+    <main class="mx-auto flex max-w-[1100px] flex-col gap-12 p-4 md:p-8">
+      <header class="flex flex-col gap-1">
+        <h1 class="text-2xl font-bold">Cờ cá ngựa online (2-4 người)</h1>
+        <p class="text-sm text-muted-foreground">
+          Mockup cho docs/specs/ludo-online.md. Mỗi khối dưới đây là một trạng thái; khung 768px là
+          bố cục từ md trở lên, khung 360px là điện thoại.
+        </p>
+        <!-- note: trang tĩnh, chỉ dùng để duyệt. Hoạt ảnh, đếm ngược và kết nối thật do app xử lý. -->
+      </header>
+
+      <!-- ============ 1. SẢNH (spec: Screens 1) ============ -->
+      <section aria-labelledby="s1" class="flex flex-col gap-3">
+        <h2 id="s1" class="text-lg font-bold">
+          1. Sảnh có nút Chơi online (spec: Screens and states 1)
+        </h2>
+        <div class="flex flex-wrap items-start gap-6">
+          <!-- desktop -->
+          <div
+            class="relative aspect-4/3 w-full max-w-3xl overflow-hidden rounded-lg border bg-stone-800"
+          >
+            <div data-board class="opacity-40"></div>
+            <div class="absolute inset-0 flex items-center justify-center p-4">
+              <section
+                class="flex w-80 flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground"
+              >
+                <h3 class="text-lg font-bold">Cờ cá ngựa</h3>
+                <fieldset class="flex flex-col gap-1.5">
+                  <legend class="text-sm font-medium">Số ghế</legend>
+                  <div class="flex gap-2">
+                    <button class="h-9 flex-1 rounded-md border bg-background text-sm font-medium">
+                      2
+                    </button>
+                    <button
+                      class="h-9 flex-1 rounded-md border border-primary bg-primary text-sm font-medium text-primary-foreground"
+                    >
+                      3
+                    </button>
+                    <button class="h-9 flex-1 rounded-md border bg-background text-sm font-medium">
+                      4
+                    </button>
+                  </div>
+                </fieldset>
+                <div class="flex flex-col gap-2 text-sm">
+                  <div class="flex items-center gap-2">
+                    <span class="size-4 rounded-full bg-red-600"></span
+                    ><span class="w-24">Đỏ (bạn)</span
+                    ><span class="h-9 flex-1 rounded-md border bg-background px-2 py-2">Người</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="size-4 rounded-full bg-green-600"></span
+                    ><span class="w-24">Xanh lá</span
+                    ><span class="h-9 flex-1 rounded-md border bg-background px-2 py-2"
+                      >Máy (Vừa)</span
+                    >
+                  </div>
+                </div>
+                <!-- ui: Button variant=default -->
+                <button
+                  class="h-9 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  Bắt đầu
+                </button>
+                <!-- ui: Button variant=outline, MỚI, nút nổi bật hơn ở chế độ online -->
+                <button
+                  class="flex h-9 items-center justify-center gap-2 rounded-md border border-primary text-sm font-semibold"
+                >
+                  <span aria-hidden="true">🌐</span> Chơi online
+                </button>
+                <!-- ui: Button variant=outline -->
+                <button class="h-9 rounded-md border text-sm">Xem luật</button>
+                <button class="h-9 rounded-md border text-sm">Thoát</button>
+              </section>
+            </div>
+          </div>
+          <!-- mobile -->
+          <div class="flex w-[360px] flex-col gap-3">
+            <div class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800">
+              <div data-board class="opacity-40"></div>
+            </div>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <h3 class="text-lg font-bold">Cờ cá ngựa</h3>
+              <div class="flex gap-2">
+                <button class="h-11 flex-1 rounded-md border bg-background text-sm">2</button>
+                <button
+                  class="h-11 flex-1 rounded-md border border-primary bg-primary text-sm text-primary-foreground"
+                >
+                  3
+                </button>
+                <button class="h-11 flex-1 rounded-md border bg-background text-sm">4</button>
+              </div>
+              <button
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+              >
+                Bắt đầu
+              </button>
+              <button
+                class="flex h-11 items-center justify-center gap-2 rounded-md border border-primary text-sm font-semibold"
+              >
+                <span aria-hidden="true">🌐</span> Chơi online
+              </button>
+              <button class="h-11 rounded-md border text-sm">Xem luật</button>
+              <button class="h-11 rounded-md border text-sm">Thoát</button>
+            </section>
+          </div>
+        </div>
+        <!-- note: nút Chơi online nằm giữa Bắt đầu và Xem luật. Chế độ offline giữ nguyên. -->
+      </section>
+
+      <!-- ============ 2. CHƠI ONLINE (spec: Screens 2, Business flow 1) ============ -->
+      <section aria-labelledby="s2" class="flex flex-col gap-3">
+        <h2 id="s2" class="text-lg font-bold">
+          2. Chơi online: tạo phòng hoặc vào phòng (spec: Screens 2)
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          Card nằm ở vị trí của card Sảnh (trên nền bàn mờ). 2a khách, 2b đã đăng nhập, 2c đang kết
+          nối, 2d-2f lỗi. Hai nhánh Tạo phòng và Vào phòng cùng dùng chung ô tên khi là khách.
+        </p>
+        <div class="flex flex-wrap items-start gap-6">
+          <!-- 2a khách -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">2a. Khách: nhập tên, chọn Tạo phòng hoặc Vào phòng</h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <h4 class="text-lg font-bold">Chơi online</h4>
+              <label class="flex flex-col gap-1.5 text-sm font-medium" for="g1">
+                Tên của bạn
+                <!-- ui: Input -->
+                <input
+                  id="g1"
+                  maxlength="16"
+                  placeholder="Để trống sẽ là Khách 4821"
+                  class="h-11 rounded-md border border-input bg-transparent px-3 text-sm font-normal sm:h-9"
+                />
+                <span class="text-xs font-normal text-muted-foreground"
+                  >Tối đa 16 ký tự. Trùng tên vẫn được, phân biệt bằng màu ghế.</span
+                >
+              </label>
+              <button
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+              >
+                Tạo phòng
+              </button>
+              <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                <span class="h-px flex-1 bg-border"></span>hoặc<span
+                  class="h-px flex-1 bg-border"
+                ></span>
+              </div>
+              <label class="flex flex-col gap-1.5 text-sm font-medium" for="g2">
+                Mã phòng
+                <div class="flex gap-2">
+                  <input
+                    id="g2"
+                    maxlength="6"
+                    placeholder="6 ký tự"
+                    class="h-11 min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 text-sm font-normal tracking-widest uppercase sm:h-9"
+                  />
+                  <button
+                    class="h-11 rounded-md border px-4 text-sm font-medium disabled:opacity-50 sm:h-9"
+                    disabled
+                  >
+                    Vào phòng
+                  </button>
+                </div>
+              </label>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Quay lại</button>
+            </section>
+          </div>
+
+          <!-- 2b đăng nhập -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">
+              2b. Đã đăng nhập: bỏ qua ô tên (mã đã nhập, mở từ link ?room=)
+            </h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <h4 class="text-lg font-bold">Chơi online</h4>
+              <p class="text-sm">
+                Bạn chơi với tên <strong>user1</strong>
+                <span class="text-muted-foreground">(lấy từ email)</span>
+              </p>
+              <button
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+              >
+                Tạo phòng
+              </button>
+              <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                <span class="h-px flex-1 bg-border"></span>hoặc<span
+                  class="h-px flex-1 bg-border"
+                ></span>
+              </div>
+              <div class="flex gap-2">
+                <input
+                  aria-label="Mã phòng"
+                  value="K7M2QX"
+                  readonly
+                  class="h-11 min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 text-sm tracking-widest sm:h-9"
+                />
+                <button
+                  class="h-11 rounded-md border border-primary px-4 text-sm font-medium sm:h-9"
+                >
+                  Vào phòng
+                </button>
+              </div>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Quay lại</button>
+            </section>
+          </div>
+
+          <!-- 2c đang kết nối -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">2c. Đang kết nối (nút khoá, có thể Huỷ)</h3>
+            <section
+              class="flex flex-col items-center gap-3 rounded-lg border bg-card p-6 text-center text-card-foreground"
+              role="status"
+            >
+              <span
+                class="size-6 animate-spin rounded-full border-2 border-muted border-t-primary"
+              ></span>
+              <p class="text-sm font-medium">Đang kết nối…</p>
+              <p class="text-xs text-muted-foreground">Máy chủ có thể mất vài giây để khởi động.</p>
+              <button class="h-11 rounded-md border px-4 text-sm sm:h-9">Huỷ</button>
+            </section>
+            <!-- note: spinner quay liên tục; tôn trọng prefers-reduced-motion. -->
+          </div>
+
+          <!-- 2d-2f lỗi -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">2d. Lỗi: Không tìm thấy phòng (code not-found)</h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <h4 class="text-lg font-bold">Chơi online</h4>
+              <div class="flex gap-2">
+                <input
+                  aria-label="Mã phòng"
+                  value="ZZ9ZZ9"
+                  aria-invalid="true"
+                  class="h-11 min-w-0 flex-1 rounded-md border border-destructive bg-transparent px-3 text-sm tracking-widest sm:h-9"
+                />
+                <button class="h-11 rounded-md border px-4 text-sm font-medium sm:h-9">
+                  Vào phòng
+                </button>
+              </div>
+              <p class="text-sm text-destructive" role="alert">
+                Không tìm thấy phòng ZZ9ZZ9. Kiểm tra lại mã với người tạo phòng.
+              </p>
+            </section>
+          </div>
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">2e. Lỗi: Phòng đầy (code full)</h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <h4 class="text-lg font-bold">Phòng đầy</h4>
+              <p class="text-sm text-muted-foreground" role="alert">
+                Phòng K7M2QX đã đủ 4 người. Nhờ chủ phòng tạo phòng khác hoặc chờ có người rời.
+              </p>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Quay lại</button>
+            </section>
+          </div>
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">2f. Lỗi: Ván đã bắt đầu (code started)</h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <h4 class="text-lg font-bold">Ván đã bắt đầu</h4>
+              <p class="text-sm text-muted-foreground" role="alert">
+                Phòng K7M2QX đang chơi, chỉ người đã có ghế mới vào lại được.
+              </p>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Quay lại</button>
+            </section>
+          </div>
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">2g. Lỗi: không nối được máy chủ (lúc tạo phòng)</h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <h4 class="text-lg font-bold">Không kết nối được</h4>
+              <p class="text-sm text-destructive" role="alert">
+                Không nối được máy chủ. Kiểm tra mạng rồi thử lại.
+              </p>
+              <button
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+              >
+                Thử lại
+              </button>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Quay lại</button>
+            </section>
+            <!-- note: lỗi này không có trong spec (chỉ có not-found/full/started); đề xuất, chờ Tech Lead xác nhận. -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. PHÒNG CHỜ (spec: Screens 3, Business flow 2) ============ -->
+      <section aria-labelledby="s3" class="flex flex-col gap-3">
+        <h2 id="s3" class="text-lg font-bold">3. Phòng chờ (spec: Screens 3, Business flow 2-3)</h2>
+        <div class="flex flex-wrap items-start gap-6">
+          <!-- 3a chủ phòng, mới 1 người -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">3a. Chủ phòng, mới 1 người: Bắt đầu bị khoá</h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <div class="flex flex-col gap-1">
+                <p class="text-xs text-muted-foreground">Mã phòng</p>
+                <div class="flex items-center gap-2">
+                  <p class="flex-1 text-3xl font-bold tracking-[0.3em]">K7M2QX</p>
+                  <!-- ui: Button variant=outline size=sm -->
+                  <button class="h-9 rounded-md border px-3 text-xs font-medium">
+                    Sao chép link
+                  </button>
+                </div>
+              </div>
+              <ul class="flex flex-col gap-1.5 text-sm" aria-label="Người trong phòng">
+                <li class="flex items-center gap-2 rounded-md px-2 py-1 ring-1 ring-primary/60">
+                  <span class="size-3.5 rounded-full bg-red-600"></span>
+                  <span class="min-w-0 flex-1 truncate"
+                    >Lan <span class="text-muted-foreground">(bạn)</span></span
+                  >
+                  <!-- ui: Badge variant=secondary -->
+                  <span
+                    class="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground"
+                    >Chủ phòng</span
+                  >
+                  <span class="size-2 rounded-full bg-green-600" title="Đang kết nối"></span>
+                </li>
+                <li class="rounded-md border border-dashed px-2 py-1 text-muted-foreground">
+                  Chờ người chơi… (còn 3 ghế)
+                </li>
+              </ul>
+              <button
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50 sm:h-9"
+                disabled
+              >
+                Bắt đầu
+              </button>
+              <p class="text-xs text-muted-foreground">Cần từ 2 người để bắt đầu.</p>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Rời phòng</button>
+            </section>
+          </div>
+
+          <!-- 3b chủ phòng, 3 người, 1 mất kết nối, đã sao chép -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">
+              3b. Chủ phòng, 3 người: Bắt đầu bật, đã sao chép, 1 người mất kết nối
+            </h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <div class="flex items-center gap-2">
+                <p class="flex-1 text-3xl font-bold tracking-[0.3em]">K7M2QX</p>
+                <button class="h-9 rounded-md border border-green-600 px-3 text-xs font-medium">
+                  Đã sao chép
+                </button>
+              </div>
+              <ul class="flex flex-col gap-1.5 text-sm" aria-label="Người trong phòng">
+                <li class="flex items-center gap-2 rounded-md px-2 py-1 ring-1 ring-primary/60">
+                  <span class="size-3.5 rounded-full bg-red-600"></span>
+                  <span class="min-w-0 flex-1 truncate"
+                    >Lan <span class="text-muted-foreground">(bạn)</span></span
+                  >
+                  <span
+                    class="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground"
+                    >Chủ phòng</span
+                  >
+                  <span class="size-2 rounded-full bg-green-600"></span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-green-600"></span>
+                  <span class="min-w-0 flex-1 truncate">user1</span>
+                  <span class="size-2 rounded-full bg-green-600"></span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-yellow-600"></span>
+                  <span class="min-w-0 flex-1 truncate"
+                    >Khách 4821 <span class="text-xs text-muted-foreground">mất kết nối</span></span
+                  >
+                  <span class="size-2 rounded-full bg-muted-foreground"></span>
+                </li>
+              </ul>
+              <p class="text-xs text-muted-foreground">
+                Màu theo thứ tự vào phòng. Ván 3 người dùng Đỏ, Xanh lá, Vàng.
+              </p>
+              <button
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+              >
+                Bắt đầu
+              </button>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Rời phòng</button>
+            </section>
+            <!-- note: Sao chép link đổi chữ thành Đã sao chép khoảng 2 giây rồi trở lại. -->
+          </div>
+
+          <!-- 3c không phải chủ, phòng đầy -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">
+              3c. Không phải chủ phòng, đủ 4 người: chờ chủ bắt đầu
+            </h3>
+            <section class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground">
+              <div class="flex items-center gap-2">
+                <p class="flex-1 text-3xl font-bold tracking-[0.3em]">K7M2QX</p>
+                <button class="h-9 rounded-md border px-3 text-xs font-medium">
+                  Sao chép link
+                </button>
+              </div>
+              <ul class="flex flex-col gap-1.5 text-sm" aria-label="Người trong phòng">
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-red-600"></span
+                  ><span class="min-w-0 flex-1 truncate">Lan</span
+                  ><span
+                    class="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground"
+                    >Chủ phòng</span
+                  ><span class="size-2 rounded-full bg-green-600"></span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1 ring-1 ring-primary/60">
+                  <span class="size-3.5 rounded-full bg-green-600"></span
+                  ><span class="min-w-0 flex-1 truncate"
+                    >user1 <span class="text-muted-foreground">(bạn)</span></span
+                  ><span class="size-2 rounded-full bg-green-600"></span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-yellow-600"></span
+                  ><span class="min-w-0 flex-1 truncate">Minh</span
+                  ><span class="size-2 rounded-full bg-green-600"></span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-blue-600"></span
+                  ><span class="min-w-0 flex-1 truncate">Khách 1234</span
+                  ><span class="size-2 rounded-full bg-green-600"></span>
+                </li>
+              </ul>
+              <p class="text-center text-sm text-muted-foreground" role="status">
+                Đang chờ Lan bắt đầu ván…
+              </p>
+              <button class="h-11 rounded-md border text-sm sm:h-9">Rời phòng</button>
+            </section>
+            <!-- note: khi chủ phòng rời, nhãn Chủ phòng chuyển sang người vào sớm nhất; nếu là bạn thì nút Bắt đầu xuất hiện. -->
+          </div>
+
+          <!-- 3d desktop -->
+          <div class="flex w-full max-w-3xl flex-col gap-2">
+            <h3 class="text-sm font-medium">3d. Phòng chờ ở md+ (card nằm giữa bàn mờ)</h3>
+            <div class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800">
+              <div data-board class="opacity-40"></div>
+              <div class="absolute inset-0 flex items-center justify-center p-4">
+                <section
+                  class="flex w-96 flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground"
+                >
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1">
+                      <p class="text-xs text-muted-foreground">Mã phòng</p>
+                      <p class="text-2xl font-bold tracking-[0.3em]">K7M2QX</p>
+                    </div>
+                    <button class="h-9 rounded-md border px-3 text-xs font-medium">
+                      Sao chép link
+                    </button>
+                  </div>
+                  <ul class="flex flex-col gap-1.5 text-sm">
+                    <li class="flex items-center gap-2 rounded-md px-2 py-1 ring-1 ring-primary/60">
+                      <span class="size-3.5 rounded-full bg-red-600"></span
+                      ><span class="flex-1">Lan (bạn)</span
+                      ><span
+                        class="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground"
+                        >Chủ phòng</span
+                      ><span class="size-2 rounded-full bg-green-600"></span>
+                    </li>
+                    <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                      <span class="size-3.5 rounded-full bg-green-600"></span
+                      ><span class="flex-1">user1</span
+                      ><span class="size-2 rounded-full bg-green-600"></span>
+                    </li>
+                  </ul>
+                  <div class="flex gap-2">
+                    <button
+                      class="h-9 flex-1 rounded-md bg-primary text-sm font-semibold text-primary-foreground"
+                    >
+                      Bắt đầu
+                    </button>
+                    <button class="h-9 flex-1 rounded-md border text-sm">Rời phòng</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. ĐANG CHƠI (spec: Screens 4, Business flow 4) ============ -->
+      <section aria-labelledby="s4" class="flex flex-col gap-3">
+        <h2 id="s4" class="text-lg font-bold">
+          4. Đang chơi online (spec: Screens 4, Rules: đồng hồ, mất kết nối, máy thay)
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          Giữ nguyên bố cục bản 1: md+ popup Đổ xúc xắc giữa bàn, danh sách ghế góc dưới phải;
+          mobile xếp dọc. Khác bản 1: tên thật thay "Bạn" và tên màu, ghế của mình có viền và nhãn
+          "(bạn)", không có nút Ván mới.
+        </p>
+
+        <!-- 4a md+ đến lượt mình -->
+        <div class="flex flex-col gap-2">
+          <h3 class="text-sm font-medium">4a. md+, đến lượt bạn, chờ đổ (đồng hồ 24s)</h3>
+          <div
+            class="relative aspect-4/3 w-full max-w-3xl overflow-hidden rounded-lg border bg-stone-800"
+          >
+            <div data-board></div>
+            <div class="absolute top-2 right-2 flex gap-1">
+              <button
+                class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+              >
+                Luật chơi
+              </button>
+              <button
+                class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+              >
+                Thoát
+              </button>
+            </div>
+            <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div
+                class="flex flex-col items-center gap-2 rounded-xl border bg-card/95 p-3 shadow-lg"
+              >
+                <p class="text-sm font-medium">Lượt của Lan (bạn)</p>
+                <button
+                  class="h-9 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  Đổ xúc xắc
+                </button>
+                <p class="text-xs text-muted-foreground tabular-nums">Còn 24 giây</p>
+              </div>
+            </div>
+            <section
+              class="absolute right-2 bottom-2 flex w-60 flex-col gap-1 rounded-lg border bg-card/90 p-2 backdrop-blur"
+            >
+              <ul class="flex flex-col gap-1 text-sm">
+                <li
+                  class="flex flex-col gap-1 rounded-md bg-accent px-2 py-1 font-semibold ring-1 ring-primary/60"
+                  aria-current="true"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="size-3.5 rounded-full bg-red-600"></span
+                    ><span class="min-w-0 flex-1 truncate"
+                      >Lan <span class="font-normal text-muted-foreground">(bạn)</span></span
+                    ><span
+                      class="rounded-full bg-primary px-2 text-xs font-medium text-primary-foreground tabular-nums"
+                      >24s</span
+                    ><span class="tabular-nums">1/4</span>
+                  </div>
+                  <div class="h-0.5 rounded-full bg-muted">
+                    <div class="h-full w-4/5 rounded-full bg-primary"></div>
+                  </div>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-green-600"></span
+                  ><span class="min-w-0 flex-1 truncate">user1</span
+                  ><span class="tabular-nums">0/4</span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-yellow-600"></span
+                  ><span class="min-w-0 flex-1 truncate">Minh</span
+                  ><span class="tabular-nums">2/4</span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-blue-600"></span
+                  ><span class="min-w-0 flex-1 truncate">Khách 1234</span
+                  ><span class="tabular-nums">0/4</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+          <!-- note: đồng hồ = deadline server - giờ server ước tính (đã bù lệch), cập nhật mỗi giây; thanh nhỏ co dần từ 30s. Camera tự xoay về ghế bạn khi đến lượt. -->
+        </div>
+
+        <!-- 4b md+ lượt người khác, mất kết nối + máy thay + hết giờ -->
+        <div class="flex flex-col gap-2">
+          <h3 class="text-sm font-medium">
+            4b. md+, lượt người khác: còn 8s (cảnh báo), 1 người mất kết nối, 1 ghế máy thay, toast
+            hết giờ
+          </h3>
+          <div
+            class="relative aspect-4/3 w-full max-w-3xl overflow-hidden rounded-lg border bg-stone-800"
+          >
+            <div data-board></div>
+            <div class="absolute top-2 right-2 flex gap-1">
+              <button
+                class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+              >
+                Luật chơi
+              </button>
+              <button
+                class="h-9 rounded-md bg-background/80 px-3 text-xs font-medium backdrop-blur"
+              >
+                Thoát
+              </button>
+            </div>
+            <!-- ui: new Sonner/Toast (shadcn), hoặc div tự vẽ nếu không thêm component -->
+            <div
+              class="absolute top-2 left-1/2 -translate-x-1/2 rounded-md border bg-card/95 px-3 py-2 text-sm shadow-lg"
+              role="status"
+            >
+              Minh hết giờ, mất lượt.
+            </div>
+            <section
+              class="absolute right-2 bottom-2 flex w-64 flex-col gap-1 rounded-lg border bg-card/90 p-2 backdrop-blur"
+            >
+              <ul class="flex flex-col gap-1 text-sm">
+                <li class="flex items-center gap-2 rounded-md px-2 py-1 ring-1 ring-primary/60">
+                  <span class="size-3.5 rounded-full bg-red-600"></span
+                  ><span class="min-w-0 flex-1 truncate"
+                    >Lan <span class="text-muted-foreground">(bạn)</span></span
+                  ><span class="tabular-nums">1/4</span>
+                </li>
+                <li
+                  class="flex flex-col gap-1 rounded-md bg-accent px-2 py-1 font-semibold"
+                  aria-current="true"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="size-3.5 rounded-full bg-green-600"></span
+                    ><span class="min-w-0 flex-1 truncate">user1</span
+                    ><span
+                      class="rounded-full bg-destructive px-2 text-xs font-medium text-white tabular-nums"
+                      >8s</span
+                    ><span class="tabular-nums">0/4</span>
+                  </div>
+                  <div class="h-0.5 rounded-full bg-muted">
+                    <div class="h-full w-1/4 rounded-full bg-destructive"></div>
+                  </div>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-yellow-600"></span>
+                  <span class="min-w-0 flex-1 truncate"
+                    >Minh
+                    <!-- ui: Badge variant=destructive -->
+                    <span
+                      class="rounded-full bg-destructive/20 px-1.5 text-xs font-medium text-destructive"
+                      >mất kết nối</span
+                    >
+                  </span>
+                  <span class="tabular-nums">2/4</span>
+                </li>
+                <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                  <span class="size-3.5 rounded-full bg-blue-600"></span>
+                  <span class="min-w-0 flex-1 truncate"
+                    >Máy Xanh dương
+                    <!-- ui: Badge variant=secondary -->
+                    <span
+                      class="rounded-full bg-secondary px-1.5 text-xs font-medium text-secondary-foreground"
+                      >máy thay</span
+                    >
+                  </span>
+                  <span class="tabular-nums">0/4</span>
+                </li>
+              </ul>
+              <p class="px-2 text-xs text-muted-foreground">
+                Minh mất kết nối, máy thay sau 60s nếu không vào lại.
+              </p>
+            </section>
+          </div>
+          <!-- note: toast tự tắt sau ~3 giây. Badge "mất kết nối" kèm đếm ngược 60s (cập nhật mỗi giây, hiển thị ở dòng chú thích). Hết 60s badge đổi thành "máy thay" và tên đổi thành "Máy Vàng". -->
+        </div>
+
+        <div class="flex flex-wrap items-start gap-6">
+          <!-- 4c mobile đến lượt mình -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">4c. Mobile, đến lượt bạn: nút Đổ xúc xắc dưới bàn</h3>
+            <div class="flex flex-col gap-3 text-sm">
+              <div
+                class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800"
+              >
+                <div data-board></div>
+              </div>
+              <div role="group" aria-label="Quân đi được" class="flex flex-wrap gap-2">
+                <button class="h-11 rounded-md border bg-card px-3 text-sm">Quân 2</button>
+                <button class="h-11 rounded-md border bg-card px-3 text-sm">Quân 3</button>
+              </div>
+              <section class="flex flex-col gap-2 rounded-lg border bg-card p-3">
+                <ul class="flex flex-col gap-1.5">
+                  <li
+                    class="flex flex-col gap-1 rounded-md bg-accent px-2 py-1 font-semibold ring-1 ring-primary/60"
+                    aria-current="true"
+                  >
+                    <div class="flex items-center gap-2">
+                      <span class="size-3.5 rounded-full bg-red-600"></span
+                      ><span class="min-w-0 flex-1 truncate"
+                        >Lan <span class="font-normal text-muted-foreground">(bạn)</span></span
+                      ><span
+                        class="rounded-full bg-primary px-2 text-xs font-medium text-primary-foreground tabular-nums"
+                        >24s</span
+                      ><span class="tabular-nums">1/4</span>
+                    </div>
+                    <div class="h-0.5 rounded-full bg-muted">
+                      <div class="h-full w-4/5 rounded-full bg-primary"></div>
+                    </div>
+                  </li>
+                  <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                    <span class="size-3.5 rounded-full bg-green-600"></span
+                    ><span class="min-w-0 flex-1 truncate">user1</span
+                    ><span class="tabular-nums">0/4</span>
+                  </li>
+                  <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                    <span class="size-3.5 rounded-full bg-yellow-600"></span
+                    ><span class="min-w-0 flex-1 truncate">Minh</span
+                    ><span class="tabular-nums">2/4</span>
+                  </li>
+                </ul>
+                <button
+                  class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  Đổ xúc xắc (vừa đổ: 4)
+                </button>
+                <p class="min-h-12 text-xs text-muted-foreground" aria-live="polite">
+                  Minh đổ 3, đi quân 1.<br />user1 đổ 5.
+                </p>
+                <div class="flex gap-2">
+                  <button class="h-11 flex-1 rounded-md border text-sm">Luật</button
+                  ><button class="h-11 flex-1 rounded-md border text-sm">Thoát</button>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- 4d mobile lượt người khác, mất kết nối, đang nối lại -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">
+              4d. Mobile, lượt người khác: có người mất kết nối + máy thay, nút Đổ khoá
+            </h3>
+            <div class="flex flex-col gap-3 text-sm">
+              <div
+                class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800"
+              >
+                <div data-board></div>
+                <div
+                  class="absolute top-2 left-1/2 -translate-x-1/2 rounded-md border bg-card/95 px-3 py-2 text-xs shadow-lg"
+                  role="status"
+                >
+                  Minh hết giờ, mất lượt.
+                </div>
+              </div>
+              <section class="flex flex-col gap-2 rounded-lg border bg-card p-3">
+                <ul class="flex flex-col gap-1.5">
+                  <li class="flex items-center gap-2 rounded-md px-2 py-1 ring-1 ring-primary/60">
+                    <span class="size-3.5 rounded-full bg-red-600"></span
+                    ><span class="min-w-0 flex-1 truncate"
+                      >Lan <span class="text-muted-foreground">(bạn)</span></span
+                    ><span class="tabular-nums">1/4</span>
+                  </li>
+                  <li
+                    class="flex flex-col gap-1 rounded-md bg-accent px-2 py-1 font-semibold"
+                    aria-current="true"
+                  >
+                    <div class="flex items-center gap-2">
+                      <span class="size-3.5 rounded-full bg-green-600"></span
+                      ><span class="min-w-0 flex-1 truncate">user1</span
+                      ><span
+                        class="rounded-full bg-primary px-2 text-xs font-medium text-primary-foreground tabular-nums"
+                        >17s</span
+                      ><span class="tabular-nums">0/4</span>
+                    </div>
+                    <div class="h-0.5 rounded-full bg-muted">
+                      <div class="h-full w-1/2 rounded-full bg-primary"></div>
+                    </div>
+                  </li>
+                  <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                    <span class="size-3.5 rounded-full bg-yellow-600"></span
+                    ><span class="min-w-0 flex-1 truncate"
+                      >Minh
+                      <span
+                        class="rounded-full bg-destructive/20 px-1.5 text-xs font-medium text-destructive"
+                        >mất kết nối</span
+                      ></span
+                    ><span class="tabular-nums">2/4</span>
+                  </li>
+                  <li class="flex items-center gap-2 rounded-md px-2 py-1">
+                    <span class="size-3.5 rounded-full bg-blue-600"></span
+                    ><span class="min-w-0 flex-1 truncate"
+                      >Máy Xanh dương
+                      <span
+                        class="rounded-full bg-secondary px-1.5 text-xs font-medium text-secondary-foreground"
+                        >máy thay</span
+                      ></span
+                    ><span class="tabular-nums">0/4</span>
+                  </li>
+                </ul>
+                <button
+                  class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                  disabled
+                >
+                  Đổ xúc xắc
+                </button>
+                <p class="min-h-12 text-xs text-muted-foreground" aria-live="polite">
+                  Chờ user1 đổ xúc xắc…
+                </p>
+                <div class="flex gap-2">
+                  <button class="h-11 flex-1 rounded-md border text-sm">Luật</button
+                  ><button class="h-11 flex-1 rounded-md border text-sm">Thoát</button>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- 4e đang nối lại (cả mobile và md) -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">4e. Mất mạng của chính bạn: banner Đang nối lại…</h3>
+            <div class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800">
+              <div data-board class="opacity-60"></div>
+              <!-- ui: Alert (shadcn) hoặc div tự vẽ -->
+              <div
+                class="absolute inset-x-0 top-0 flex items-center gap-2 bg-yellow-600 px-3 py-2 text-sm font-medium text-white"
+                role="alert"
+              >
+                <span
+                  class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                ></span>
+                Đang nối lại… Ván vẫn giữ chỗ cho bạn 60 giây.
+              </div>
+            </div>
+            <p class="text-xs text-muted-foreground">
+              Khi đang nối lại: nút Đổ xúc xắc và chọn quân bị khoá; bàn vẫn xoay được. Nối lại xong
+              thì banner biến mất và bàn đồng bộ theo trạng thái server.
+            </p>
+            <!-- note: nối lại tự động có backoff; không có nút bấm. Banner dùng chung cho md+ và mobile (full width trên cùng khung bàn). -->
+          </div>
+
+          <!-- 4f bị máy thay -->
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">4f. Vào lại sau khi máy đã thay (code replaced)</h3>
+            <section
+              class="flex flex-col gap-3 rounded-lg border bg-card p-4 text-card-foreground"
+              role="alert"
+            >
+              <h4 class="text-lg font-bold">Máy đã chơi thay bạn</h4>
+              <p class="text-sm text-muted-foreground">
+                Bạn mất kết nối hơn 60 giây nên ghế Vàng do máy chơi tiếp tới hết ván. Bạn không lấy
+                lại ghế được.
+              </p>
+              <button
+                class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground sm:h-9"
+              >
+                Thoát về Sảnh
+              </button>
+            </section>
+            <!-- note: cùng thông báo cho trường hợp rời bàn do hết giờ liên tiếp (câu chữ có thể đổi, xem câu hỏi). -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5. KẾT QUẢ (spec: Screens 5, Business flow 5) ============ -->
+      <section aria-labelledby="s5" class="flex flex-col gap-3">
+        <h2 id="s5" class="text-lg font-bold">
+          5. Kết quả (spec: Screens 5): không có điểm, không có ván lại, chỉ Thoát
+        </h2>
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="flex w-full max-w-3xl flex-col gap-2">
+            <h3 class="text-sm font-medium">5a. md+, bạn thắng</h3>
+            <div class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800">
+              <div data-board></div>
+              <div
+                class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/85 p-4 text-center"
+                role="dialog"
+                aria-label="Kết quả"
+              >
+                <h3 class="text-2xl font-bold">Bạn thắng!</h3>
+                <p class="text-sm text-muted-foreground">Cả 4 quân Đỏ đã về đích.</p>
+                <button
+                  class="h-9 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  Thoát
+                </button>
+                <p class="text-xs text-muted-foreground">
+                  Muốn chơi tiếp thì tạo phòng mới ở Sảnh.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">5b. Mobile, người khác thắng (tên + màu)</h3>
+            <div class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800">
+              <div data-board></div>
+              <div
+                class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/85 p-4 text-center"
+                role="dialog"
+                aria-label="Kết quả"
+              >
+                <span class="size-4 rounded-full bg-green-600"></span>
+                <h3 class="text-xl font-bold">user1 thắng</h3>
+                <p class="text-sm text-muted-foreground">Xanh lá về đích đủ 4 quân.</p>
+                <button
+                  class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  Thoát
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="flex w-[360px] flex-col gap-2">
+            <h3 class="text-sm font-medium">5c. Ván hết người thật (aborted)</h3>
+            <div class="relative aspect-4/3 w-full overflow-hidden rounded-lg border bg-stone-800">
+              <div data-board></div>
+              <div
+                class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/85 p-4 text-center"
+                role="dialog"
+                aria-label="Kết quả"
+              >
+                <h3 class="text-xl font-bold">Ván đã dừng</h3>
+                <p class="max-w-64 text-sm text-muted-foreground">
+                  Không còn người chơi nào trong phòng, máy không chơi tiếp một mình.
+                </p>
+                <button
+                  class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  Thoát
+                </button>
+              </div>
+            </div>
+            <!-- note: aborted chỉ thấy được khi bạn vào lại phòng vừa bị huỷ; không có trong spec dưới dạng màn riêng (xem câu hỏi). -->
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="s6" class="flex flex-col gap-2 text-sm">
+        <h2 id="s6" class="text-lg font-bold">Câu hỏi cho Kam / Tech Lead</h2>
+        <ul class="list-disc space-y-1 pl-5 text-muted-foreground">
+          <li>
+            Toast "hết giờ" dùng thêm component Toast (shadcn Sonner) hay div tự vẽ? Mockup vẽ div;
+            cần thêm Sonner nếu muốn chuẩn.
+          </li>
+          <li>
+            Màn "Ván đã dừng" (aborted) và lỗi "không nối được máy chủ" không có trong spec, mockup
+            đề xuất; bỏ được nếu không cần.
+          </li>
+          <li>Ghế rời bàn do hết giờ liên tiếp: dùng chung thông báo "Máy đã chơi thay bạn"?</li>
+          <li>Lượt người khác: popup giữa bàn ẩn hoàn toàn (như bản 1 khi không đổ được)?</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      // Chỉ nhân bản bàn giả vào các khối [data-board], không có logic app.
+      document.querySelectorAll("[data-board]").forEach((el) => {
+        const cls = el.className;
+        el.className = cls + " absolute inset-0";
+        el.append(document.getElementById("board").content.cloneNode(true));
+      });
+    </script>
+  </body>
+</html>
