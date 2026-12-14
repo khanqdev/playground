@@ -148,11 +148,11 @@ Màn hình và hành vi:
 
 ## Câu hỏi mở / quyết định chờ Kam xác nhận
 
-Mỗi mục có đề xuất của tech lead; nếu Kam không phản đối thì giữ đề xuất.
+Mục 1-3 Kam đã chọn đúng đề xuất (14/12/2026, thẻ quyết định). Mục 4-6 là mặc định của tech lead, chờ Kam xác nhận.
 
-1. **Phạm vi bản 1 [Kam quyết].** Đề xuất: chơi với máy + chung một máy, **chưa làm online**. Lý do: online là một spec riêng (server mới 2-4 ghế, giao thức mới), mà mục tiêu chính của game này là chứng minh Angular chạy được trong shell. Phương án khác: làm online ngay trong bản 1 (tăng nhiều công việc và rủi ro lên Worker chung).
-2. **Ra quân bằng mấy [Kam quyết].** Đề xuất: **chỉ 6**. Phương án khác: 1 hoặc 6 (nhanh hơn, hợp luật một số vùng).
-3. **Đá quân [Kam quyết].** Đề xuất: đá hết quân đối thủ trên ô, ô an toàn (xuất phát + 4 ô sao) không bị đá, không có khối chặn. Phương án khác: có khối chặn khi 2 quân cùng màu đứng chung.
+1. **Phạm vi bản 1 (Kam đã chọn).** Đề xuất: chơi với máy + chung một máy, **chưa làm online**. Lý do: online là một spec riêng (server mới 2-4 ghế, giao thức mới), mà mục tiêu chính của game này là chứng minh Angular chạy được trong shell. Phương án khác: làm online ngay trong bản 1 (tăng nhiều công việc và rủi ro lên Worker chung).
+2. **Ra quân bằng mấy (Kam đã chọn).** Đề xuất: **chỉ 6**. Phương án khác: 1 hoặc 6 (nhanh hơn, hợp luật một số vùng).
+3. **Đá quân (Kam đã chọn).** Đề xuất: đá hết quân đối thủ trên ô, ô an toàn (xuất phát + 4 ô sao) không bị đá, không có khối chặn. Phương án khác: có khối chặn khi 2 quân cùng màu đứng chung.
 4. **Về đích.** Đề xuất: phải đổ vừa đủ; ván kết thúc ngay khi có người đầu tiên đưa đủ 4 quân về đích. Phương án khác: xếp hạng đến hết (phức tạp thêm màn hình).
 5. **Điểm.** Đề xuất: Đỏ thắng và có ít nhất một ghế Máy thì +1 điểm (giống Chess); toàn ghế Người thì không có điểm.
 6. **Mức máy.** Đề xuất: 2 mức Dễ / Vừa (không có Khó).
