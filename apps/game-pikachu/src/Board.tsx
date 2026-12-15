@@ -82,12 +82,7 @@ function BoardView({
           style={{ gridRow: row + 1, gridColumn: col + 1 }}
           className={`relative block cursor-pointer overflow-hidden rounded-md p-0 outline-none hover:brightness-95 focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-ring ${state}`}
         >
-          <img
-            src={animal.src}
-            alt=""
-            draggable={false}
-            className="block size-full [image-rendering:pixelated]"
-          />
+          <img src={animal.src} alt="" draggable={false} className="block size-full" />
         </button>,
       );
     }
@@ -118,11 +113,7 @@ function BoardView({
               className="pk-fade pointer-events-none overflow-hidden rounded-md"
               style={{ gridRow: row + 1, gridColumn: col + 1 }}
             >
-              <img
-                src={ANIMALS[g.type - 1].src}
-                alt=""
-                className="block size-full [image-rendering:pixelated]"
-              />
+              <img src={ANIMALS[g.type - 1].src} alt="" className="block size-full" />
             </div>
           );
         })}
