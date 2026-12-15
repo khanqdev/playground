@@ -1,4 +1,4 @@
-# Nối thú (Pikachu cổ điển)
+# Pikachu cổ điển (Pikachu cổ điển)
 
 Status: approved Mockup: docs/design/pikachu.html
 
@@ -110,7 +110,7 @@ Game nằm trong card nội dung của shell (max-w-3xl). Breakpoint: **mobile**
 2. **Lưới thú:** ô vuông bo góc, nền sáng, hình thú ở giữa; ô trống thật sự rỗng (thấy nền bàn); vòng viền ngoài chừa lề cho đường nối. Ô đang chọn: viền `primary` dày + nền nhạt. Ô gợi ý: viền nhấp nháy 1,5 s. Ô sai: rung 200 ms.
 3. **Đường nối:** đường gấp khúc SVG dày 4 px, màu `primary`, nối tâm hai ô, hiện 300 ms.
 4. **Thanh nút dưới bàn:** `Âm thanh` (bật/tắt, đổi icon loa), `Đổi vị trí (N)`, `Gợi ý (N)` (đếm lượt trong ngoặc/badge), `Cỡ bàn` (menu Nhỏ/Vừa/Lớn, hiện cỡ hiện tại), `Chơi lại`. Nút hết lượt `disabled`. Mobile: lưới 2-3 nút mỗi hàng, mỗi nút >= 44 px cao.
-5. **Sẵn sàng:** overlay với tiêu đề "Nối thú", hướng dẫn 1 dòng ("Chọn hai thú giống nhau, nối được bằng tối đa 2 góc rẽ."), chọn Cỡ bàn (3 lựa chọn), nút "Bắt đầu"; khách có Supabase thêm "Đăng nhập" (outline; mobile xếp dưới, từ tablet cùng hàng bên phải).
+5. **Sẵn sàng:** overlay với tiêu đề "Pikachu cổ điển", hướng dẫn 1 dòng ("Chọn hai thú giống nhau, nối được bằng tối đa 2 góc rẽ."), chọn Cỡ bàn (3 lựa chọn), nút "Bắt đầu"; khách có Supabase thêm "Đăng nhập" (outline; mobile xếp dưới, từ tablet cùng hàng bên phải).
 6. **Tạm dừng:** overlay che bàn (để không nhìn lén khi dừng giờ), nút "Tiếp tục".
 7. **Qua bàn:** toast/dải ngắn giữa bàn "Qua bàn N! +X giây thưởng", 1 s, rồi bàn mới (không chặn input quá 1 s).
 8. **Toast xáo bàn:** "Hết nước đi, đã xáo bàn" 1,5 s.
@@ -127,7 +127,7 @@ Không cần vẽ loading/lỗi tải (shell đã có). Ghi chú tương tác ch
 - **`GameContext`:** dùng `ctx.gameId` (`"pikachu"`), `ctx.bus`, `ctx.user` và `ctx.supabase` chỉ để quyết định nút Đăng nhập (`!ctx.user && ctx.supabase`) và đọc xếp hạng (chỉ khi cả hai khác null).
 - **Event có sẵn:** `score:submit` `{ gameId, score }` (một lần mỗi ván, khi thua hoặc Thoát với `score > 0`), `game:exit` `{ gameId }`, `auth:login` `{ gameId }`. **Không thêm event mới.**
 - **Supabase:** dùng bảng `scores` sẵn có, `game_id = "pikachu"`. Game chỉ **đọc** điểm của chính mình để tính hạng (RLS `select` cho phép); không ghi trực tiếp (shell ghi). Không đổi schema/RLS trong bản này.
-- **Manifest:** thêm `{ id: "pikachu", name: "Nối thú", description: "...", remote: "pikachu", entry: "http://localhost:5180/remoteEntry.js" }` vào `manifest.local.json` và entry production vào `manifest.json`.
+- **Manifest:** thêm `{ id: "pikachu", name: "Pikachu cổ điển", description: "...", remote: "pikachu", entry: "http://localhost:5180/remoteEntry.js" }` vào `manifest.local.json` và entry production vào `manifest.json`.
 
 ## Tech decisions
 

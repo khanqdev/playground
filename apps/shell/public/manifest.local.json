@@ -43,7 +43,7 @@
   },
   {
     "id": "pikachu",
-    "name": "Nối thú",
+    "name": "Pikachu cổ điển",
     "description": "Nối các cặp thú giống nhau bằng tối đa 2 góc rẽ trước khi hết giờ.",
     "remote": "pikachu",
     "entry": "http://localhost:5180/remoteEntry.js"

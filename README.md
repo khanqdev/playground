@@ -12,7 +12,7 @@ apps/
   game-chess/       # Chess: cờ vua 3D, online 2 người hoặc chơi với máy (three.js, cổng 5177)
   game-chinese-chess/ # Cờ tướng 2D (SVG), online 2 người hoặc chơi với máy (cổng 5178)
   game-ludo/        # Cờ cá ngựa 3D bằng Angular + three.js, chơi chung máy hoặc với máy (cổng 5179)
-  game-pikachu/     # Nối thú (Pikachu cổ điển) bằng React + CSS grid, chơi một người không cần server (cổng 5180)
+  game-pikachu/     # Pikachu cổ điển (Pikachu cổ điển) bằng React + CSS grid, chơi một người không cần server (cổng 5180)
   chess-server/     # Backend của Chess và Cờ tướng: Cloudflare Worker + Durable Object, WebSocket (cổng 8787)
 packages/
   chess-protocol/   # Kiểu tin nhắn WebSocket dùng chung giữa các game cờ và chess-server
@@ -40,7 +40,7 @@ pnpm dev
 - Đua xe vượt làn chạy riêng: http://localhost:5176
 - Cờ tướng chạy riêng: http://localhost:5178 (online dùng route `/xiangqi/...` của cùng server cờ; chơi với máy cũng không cần server).
 - Cờ cá ngựa chạy riêng: http://localhost:5179 (Angular 22 không dùng zone.js, đóng gói cả Angular và three trong remote, không cần server).
-- Nối thú chạy riêng: http://localhost:5180 (không cần server).
+- Pikachu cổ điển chạy riêng: http://localhost:5180 (không cần server).
 - Chess chạy riêng: http://localhost:5177, server cờ (Worker, `wrangler dev`): http://localhost:8787. Chế độ chơi với máy (3 mức, engine alpha-beta trong Web Worker, ván dở lưu ở `localStorage`) không cần server cờ.
 
 Ở chế độ dev, shell đọc `apps/shell/public/manifest.local.json` (trỏ tới `localhost:5174` đến `localhost:5180`).

@@ -535,7 +535,7 @@ export function Pikachu({ ctx }: { ctx: GameContext }) {
           )}
           {status === "ready" && (
             <div className={`${overlayCls} bg-background/90`}>
-              <h3 className="text-xl font-bold sm:text-2xl">Nối thú</h3>
+              <h3 className="text-xl font-bold sm:text-2xl">Pikachu cổ điển</h3>
               <p className="max-w-[14rem] text-sm text-muted-foreground sm:max-w-sm">
                 Chọn hai thú giống nhau, nối được bằng tối đa 2 góc rẽ.
               </p>
