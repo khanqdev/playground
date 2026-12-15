@@ -66,7 +66,7 @@ function BoardView({
       const animal = ANIMALS[type - 1];
       const sel = same(selected, p);
       const state = sel
-        ? "ring-[3px] ring-primary after:absolute after:inset-0 after:bg-primary/20"
+        ? "after:absolute after:inset-0 after:bg-black/50"
         : has(wrong, p)
           ? "pk-shake ring-[3px] ring-destructive"
           : has(hint, p)
@@ -94,7 +94,7 @@ function BoardView({
 
   return (
     <div
-      className="relative mx-auto max-w-full rounded-lg border bg-muted select-none"
+      className="relative mx-auto rounded-lg border bg-muted select-none"
       style={{ width: width + 2, height: height + 2 }}
     >
       <div
