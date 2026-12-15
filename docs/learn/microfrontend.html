@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Học microfrontend qua repo playground</title>
+    <style>
+      :root {
+        --bg: #f7f6f2;
+        --card: #ffffff;
+        --ink: #1d232b;
+        --muted: #5b6470;
+        --line: #dcd9d0;
+        --shell: #2f6fde;
+        --shell-bg: #e8f0fd;
+        --remote: #13886b;
+        --remote-bg: #e3f4ee;
+        --pkg: #8a5a00;
+        --pkg-bg: #fbf0d9;
+        --server: #b2384d;
+        --server-bg: #fbe7eb;
+        --cf: #e46f1b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+      }
+      h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 1.4rem;
+        margin: 56px 0 12px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      h3 {
+        font-size: 1.05rem;
+        margin: 20px 0 6px;
+      }
+      p,
+      li {
+        max-width: 75ch;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+      nav.toc {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 20px;
+        margin: 20px 0;
+      }
+      nav.toc ol {
+        margin: 0;
+        padding-left: 20px;
+        columns: 2;
+      }
+      a {
+        color: var(--shell);
+      }
+      code,
+      pre {
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+        font-size: 0.88em;
+      }
+      a.f {
+        display: inline-block;
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+        font-size: 0.82em;
+        background: #eef0f3;
+        border: 1px solid #d5d9df;
+        color: var(--ink);
+        padding: 0 6px;
+        border-radius: 6px;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      a.f:hover {
+        border-color: var(--shell);
+        color: var(--shell);
+      }
+      pre {
+        background: #1d232b;
+        color: #e8eaed;
+        padding: 14px 16px;
+        border-radius: 10px;
+        overflow-x: auto;
+        line-height: 1.5;
+      }
+      pre .c {
+        color: #8fa1b3;
+      }
+      pre .k {
+        color: #f2b25c;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 20px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .diagram {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        overflow-x: auto;
+      }
+      .diagram svg {
+        display: block;
+        width: 100%;
+        min-width: 760px;
+        height: auto;
+      }
+      svg text {
+        font-family: system-ui, "Segoe UI", sans-serif;
+      }
+      svg .mono {
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      svg a:hover rect {
+        stroke-width: 3;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin: 8px 4px 0;
+      }
+      .legend span::before {
+        content: "";
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
+        background: var(--c);
+      }
+      ol.steps {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        counter-reset: s;
+      }
+      ol.steps > li {
+        counter-increment: s;
+        position: relative;
+        padding: 0 0 22px 52px;
+        max-width: none;
+      }
+      ol.steps > li::before {
+        content: counter(s);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--shell);
+        color: #fff;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      ol.steps > li::after {
+        content: "";
+        position: absolute;
+        left: 16px;
+        top: 36px;
+        bottom: 2px;
+        width: 2px;
+        background: var(--line);
+      }
+      ol.steps > li:last-child::after {
+        display: none;
+      }
+      ol.steps > li.remote::before {
+        background: var(--remote);
+      }
+      ol.steps > li.cf::before {
+        background: var(--cf);
+      }
+      ol.steps > li > b:first-child {
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        background: #f0eee8;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .note {
+        border-left: 4px solid var(--cf);
+        background: #fff4ea;
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        max-width: 75ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        vertical-align: 2px;
+      }
+      .tag.shell {
+        background: var(--shell-bg);
+        color: var(--shell);
+      }
+      .tag.remote {
+        background: var(--remote-bg);
+        color: var(--remote);
+      }
+      .tag.pkg {
+        background: var(--pkg-bg);
+        color: var(--pkg);
+      }
+      .tag.server {
+        background: var(--server-bg);
+        color: var(--server);
+      }
+      details {
+        margin: 8px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      @media (max-width: 640px) {
+        nav.toc ol {
+          columns: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Microfrontend trong repo playground: đọc sơ đồ, dò theo file</h1>
+      <p class="lead">
+        Trang này giải thích repo <code>khanqdev/playground</code> (nhánh <code>main</code>) bằng sơ
+        đồ. Mỗi ô xám như
+        <a class="f" data-f="apps/shell/src/lib/games.ts#L11-L23"
+          >apps/shell/src/lib/games.ts:11-23</a
+        >
+        là một file có thật, bấm vào để mở đúng dòng trên GitHub. Nên đọc theo thứ tự từ trên xuống,
+        mở file song song để dò.
+      </p>
+
+      <nav class="toc">
+        <ol>
+          <li><a href="#tong-quan">Bức tranh tổng thể</a></li>
+          <li><a href="#monorepo">Monorepo: pnpm + Turborepo</a></li>
+          <li><a href="#hop-dong">Hợp đồng mount / unmount</a></li>
+          <li><a href="#federation">Module Federation và manifest</a></li>
+          <li><a href="#runtime">Đường đi khi bấm vào một game</a></li>
+          <li><a href="#deploy">Deploy: mỗi app một Worker</a></li>
+          <li><a href="#chess-server">chess-server: một microservice thật</a></li>
+          <li><a href="#bai-hoc">Bài học cho microservice</a></li>
+          <li><a href="#bai-tap">Bài tập tự dò</a></li>
+        </ol>
+      </nav>
+
+      <!-- ============================================================ -->
+      <h2 id="tong-quan">1. Bức tranh tổng thể</h2>
+      <p>
+        Người chơi chỉ mở một trang web (shell). Shell không chứa code game nào. Khi người chơi chọn
+        game, trình duyệt tải code game từ một địa chỉ khác (một Worker khác) rồi gắn vào trang. Bấm
+        vào từng khối để nhảy tới phần giải thích.
+      </p>
+      <div class="diagram">
+        <svg viewBox="0 0 1000 600" role="img" aria-labelledby="ov-title">
+          <title id="ov-title">
+            Sơ đồ tổng thể: trình duyệt, các Worker trên Cloudflare và Supabase
+          </title>
+          <defs>
+            <marker
+              id="ar"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="#5b6470" />
+            </marker>
+            <marker
+              id="arR"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="#b2384d" />
+            </marker>
+          </defs>
+
+          <!-- Browser -->
+          <rect
+            x="10"
+            y="10"
+            width="980"
+            height="190"
+            rx="14"
+            fill="#fafafa"
+            stroke="#9aa3ad"
+            stroke-dasharray="6 4"
+          />
+          <text x="28" y="34" font-size="14" font-weight="700" fill="#5b6470">
+            TRÌNH DUYỆT CỦA NGƯỜI CHƠI
+          </text>
+
+          <a href="#runtime">
+            <rect
+              x="30"
+              y="50"
+              width="400"
+              height="130"
+              rx="12"
+              fill="#e8f0fd"
+              stroke="#2f6fde"
+              stroke-width="2"
+            />
+            <text x="48" y="78" font-size="17" font-weight="700" fill="#2f6fde">Shell (host)</text>
+            <text x="48" y="98" font-size="12.5" class="mono" fill="#1d232b">apps/shell</text>
+            <text x="48" y="122" font-size="13" fill="#1d232b">
+              Header, đăng nhập Supabase, danh sách game,
+            </text>
+            <text x="48" y="140" font-size="13" fill="#1d232b">
+              lưu điểm. Đọc manifest, gọi mount(el, ctx).
+            </text>
+            <text x="48" y="164" font-size="12" class="mono" fill="#5b6470">
+              pages/Play.tsx · lib/games.ts
+            </text>
+          </a>
+
+          <a href="#hop-dong">
+            <rect
+              x="580"
+              y="50"
+              width="390"
+              height="130"
+              rx="12"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text x="598" y="78" font-size="17" font-weight="700" fill="#13886b">
+              Game đang chơi (remote)
+            </text>
+            <text x="598" y="98" font-size="12.5" class="mono" fill="#1d232b">
+              apps/game-* → src/game.tsx
+            </text>
+            <text x="598" y="122" font-size="13" fill="#1d232b">
+              Tự render vào một &lt;div&gt; shell đưa cho.
+            </text>
+            <text x="598" y="140" font-size="13" fill="#1d232b">Báo ngược qua event bus.</text>
+            <text x="598" y="164" font-size="12" class="mono" fill="#5b6470">
+              React, three.js... tuỳ game
+            </text>
+          </a>
+
+          <!-- shell <-> game -->
+          <line
+            x1="432"
+            y1="95"
+            x2="576"
+            y2="95"
+            stroke="#5b6470"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <text x="505" y="87" font-size="12" text-anchor="middle" class="mono" fill="#1d232b">
+            mount(el, ctx)
+          </text>
+          <line
+            x1="548"
+            y1="140"
+            x2="454"
+            y2="140"
+            stroke="#5b6470"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <text x="505" y="132" font-size="11" text-anchor="middle" class="mono" fill="#1d232b">
+            bus.emit(...)
+          </text>
+          <text x="505" y="160" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+            score:submit
+          </text>
+          <text x="505" y="174" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+            game:exit · auth:login
+          </text>
+
+          <!-- Cloudflare -->
+          <rect
+            x="22"
+            y="270"
+            width="968"
+            height="200"
+            rx="14"
+            fill="#fff7f0"
+            stroke="#e46f1b"
+            stroke-dasharray="6 4"
+          />
+          <text x="28" y="294" font-size="14" font-weight="700" fill="#e46f1b">
+            CLOUDFLARE WORKERS (mỗi app deploy riêng, *.khanq-dev.workers.dev)
+          </text>
+
+          <a href="#deploy">
+            <rect
+              x="26"
+              y="310"
+              width="150"
+              height="140"
+              rx="10"
+              fill="#e8f0fd"
+              stroke="#2f6fde"
+              stroke-width="2"
+            />
+            <text
+              x="101"
+              y="336"
+              font-size="13.5"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#2f6fde"
+            >
+              playground-shell
+            </text>
+            <text x="101" y="360" font-size="11.5" text-anchor="middle" fill="#1d232b">
+              index.html, JS shell
+            </text>
+            <text x="101" y="378" font-size="11.5" text-anchor="middle" class="mono" fill="#1d232b">
+              manifest.json
+            </text>
+            <text x="101" y="430" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+              file tĩnh
+            </text>
+          </a>
+          <a href="#federation">
+            <rect
+              x="190"
+              y="310"
+              width="150"
+              height="140"
+              rx="10"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text
+              x="265"
+              y="336"
+              font-size="13.5"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#13886b"
+            >
+              playground-tictactoe
+            </text>
+            <text x="265" y="360" font-size="11.5" text-anchor="middle" class="mono" fill="#1d232b">
+              remoteEntry.js
+            </text>
+            <text x="265" y="378" font-size="11.5" text-anchor="middle" fill="#1d232b">
+              + chunk của game
+            </text>
+            <text x="265" y="430" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+              file tĩnh · React
+            </text>
+          </a>
+          <a href="#federation">
+            <rect
+              x="354"
+              y="310"
+              width="150"
+              height="140"
+              rx="10"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text
+              x="429"
+              y="336"
+              font-size="13.5"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#13886b"
+            >
+              hunting-snake
+            </text>
+            <text x="429" y="360" font-size="11.5" text-anchor="middle" class="mono" fill="#1d232b">
+              remoteEntry.js
+            </text>
+            <text x="429" y="378" font-size="11.5" text-anchor="middle" fill="#1d232b">
+              + chunk của game
+            </text>
+            <text x="429" y="430" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+              file tĩnh · React
+            </text>
+          </a>
+          <a href="#federation">
+            <rect
+              x="518"
+              y="310"
+              width="150"
+              height="140"
+              rx="10"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text
+              x="593"
+              y="336"
+              font-size="13.5"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#13886b"
+            >
+              playground-racing
+            </text>
+            <text x="593" y="360" font-size="11.5" text-anchor="middle" class="mono" fill="#1d232b">
+              remoteEntry.js
+            </text>
+            <text x="593" y="378" font-size="11.5" text-anchor="middle" fill="#1d232b">
+              + chunk của game
+            </text>
+            <text x="593" y="430" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+              file tĩnh · three.js
+            </text>
+          </a>
+          <a href="#federation">
+            <rect
+              x="682"
+              y="310"
+              width="150"
+              height="140"
+              rx="10"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text
+              x="757"
+              y="336"
+              font-size="13.5"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#13886b"
+            >
+              playground-chess
+            </text>
+            <text x="757" y="360" font-size="11.5" text-anchor="middle" class="mono" fill="#1d232b">
+              remoteEntry.js
+            </text>
+            <text x="757" y="378" font-size="11.5" text-anchor="middle" fill="#1d232b">
+              + chunk của game
+            </text>
+            <text x="757" y="430" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+              file tĩnh · three.js
+            </text>
+          </a>
+          <a href="#chess-server">
+            <rect
+              x="846"
+              y="310"
+              width="132"
+              height="140"
+              rx="10"
+              fill="#fbe7eb"
+              stroke="#b2384d"
+              stroke-width="2"
+            />
+            <text
+              x="912"
+              y="336"
+              font-size="12.5"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#b2384d"
+            >
+              playground-
+            </text>
+            <text
+              x="912"
+              y="352"
+              font-size="12.5"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#b2384d"
+            >
+              chess-server
+            </text>
+            <text x="912" y="376" font-size="11.5" text-anchor="middle" fill="#1d232b">
+              Worker có code
+            </text>
+            <text x="912" y="394" font-size="11.5" text-anchor="middle" fill="#1d232b">
+              + Durable Object
+            </text>
+            <text x="912" y="430" font-size="10.5" text-anchor="middle" class="mono" fill="#5b6470">
+              backend thật
+            </text>
+          </a>
+
+          <!-- browser -> workers -->
+          <line
+            x1="120"
+            y1="182"
+            x2="101"
+            y2="306"
+            stroke="#2f6fde"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <text x="40" y="232" font-size="12" fill="#2f6fde" font-weight="600">① tải shell</text>
+          <text x="40" y="248" font-size="12" fill="#2f6fde" font-weight="600">
+            + manifest.json
+          </text>
+
+          <path
+            d="M760 182 L760 238 L265 238 L265 306"
+            fill="none"
+            stroke="#13886b"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <line
+            x1="429"
+            y1="238"
+            x2="429"
+            y2="306"
+            stroke="#13886b"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <line
+            x1="593"
+            y1="238"
+            x2="593"
+            y2="306"
+            stroke="#13886b"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <line
+            x1="757"
+            y1="238"
+            x2="757"
+            y2="306"
+            stroke="#13886b"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <text
+            x="500"
+            y="230"
+            font-size="12"
+            text-anchor="middle"
+            fill="#13886b"
+            font-weight="600"
+          >
+            ② tải remoteEntry.js của game được chọn
+          </text>
+
+          <path
+            d="M940 182 L940 230 L912 230 L912 306"
+            fill="none"
+            stroke="#b2384d"
+            stroke-width="2"
+            stroke-dasharray="5 4"
+            marker-end="url(#arR)"
+            marker-start="url(#arR)"
+          />
+          <text x="948" y="262" font-size="11" fill="#b2384d" font-weight="600">③ WS</text>
+
+          <!-- Supabase -->
+          <a href="#runtime">
+            <rect
+              x="26"
+              y="510"
+              width="420"
+              height="74"
+              rx="12"
+              fill="#f0f7ee"
+              stroke="#3e8e41"
+              stroke-width="2"
+            />
+            <text x="44" y="538" font-size="15" font-weight="700" fill="#3e8e41">
+              Supabase (dịch vụ bên ngoài)
+            </text>
+            <text x="44" y="560" font-size="12.5" fill="#1d232b">
+              Đăng nhập + bảng scores, bảo vệ bằng RLS
+            </text>
+            <text x="44" y="576" font-size="11.5" class="mono" fill="#5b6470">
+              supabase/schema.sql
+            </text>
+          </a>
+          <path
+            d="M30 120 L15 120 L15 547 L22 547"
+            fill="none"
+            stroke="#3e8e41"
+            stroke-width="2"
+            marker-end="url(#ar)"
+          />
+          <text x="480" y="540" font-size="12.5" fill="#3e8e41" font-weight="600">
+            ← chỉ shell nói chuyện với Supabase (lưu điểm khi game emit score:submit).
+          </text>
+          <text x="480" y="558" font-size="12.5" fill="#5b6470">
+            Game nhận sẵn client supabase trong ctx, không tự đăng nhập.
+          </text>
+        </svg>
+        <div class="legend">
+          <span style="--c: #2f6fde">Shell (host)</span>
+          <span style="--c: #13886b">Remote (game)</span>
+          <span style="--c: #b2384d">Backend riêng (chess-server)</span>
+          <span style="--c: #e46f1b">Cloudflare</span>
+          <span style="--c: #3e8e41">Supabase</span>
+        </div>
+      </div>
+      <p>
+        Ý chính: <b>shell và mỗi game là các sản phẩm build riêng, deploy riêng, ở URL riêng</b>.
+        Chúng chỉ gặp nhau trong trình duyệt, qua một hợp đồng rất nhỏ (<code>mount</code>,
+        <code>unmount</code>, event bus). Đó là định nghĩa của microfrontend.
+      </p>
+
+      <!-- ============================================================ -->
+      <h2 id="monorepo">2. Monorepo: một repo, nhiều app độc lập</h2>
+      <p>
+        Microfrontend không bắt buộc nhiều repo. Ở đây tất cả nằm chung một repo (monorepo) cho dễ
+        học, nhưng mỗi thư mục trong <code>apps/</code> là một app build và deploy riêng. pnpm lo
+        cài thư viện cho từng app, Turborepo lo chạy lệnh (build, test...) cho đúng thứ tự và chỉ
+        chạy lại phần bị đổi.
+      </p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Ai khai báo workspace?</h3>
+          <ul>
+            <li>
+              <a class="f" data-f="pnpm-workspace.yaml#L1-L3">pnpm-workspace.yaml</a>: mọi thư mục
+              trong <code>apps/*</code> và <code>packages/*</code> là một package.
+            </li>
+            <li>
+              <a class="f" data-f="package.json#L5-L14">package.json:5-14</a>: lệnh gốc
+              <code>pnpm dev</code>, <code>pnpm build</code>... đều gọi <code>turbo run</code>.
+            </li>
+            <li>
+              <a class="f" data-f="turbo.json#L9-L15">turbo.json:9-15</a>:
+              <code>"dependsOn": ["^build"]</code> nghĩa là build package phụ thuộc trước;
+              <code>outputs: dist/**</code> để cache.
+            </li>
+            <li>
+              <a class="f" data-f=".github/workflows/ci.yml#L23-L24"
+                >.github/workflows/ci.yml:23-24</a
+              >: trên PR chạy <code>--affected</code>, tức chỉ kiểm tra app bị ảnh hưởng. Đây là
+              “triển khai độc lập” ở mức CI.
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Liên kết giữa các package</h3>
+          <p>
+            App dùng package nội bộ bằng <code>"workspace:*"</code>, ví dụ
+            <a class="f" data-f="apps/game-chess/package.json#L13-L21"
+              >apps/game-chess/package.json</a
+            >. Các package trong <code>packages/</code> xuất thẳng mã TypeScript, không cần build:
+            <a class="f" data-f="packages/sdk/package.json#L6-L8">packages/sdk/package.json:6-8</a>.
+          </p>
+          <p>
+            Quy tắc vàng: <b>game không bao giờ import game khác</b>. Chúng chỉ dùng chung
+            <code>packages/*</code>.
+          </p>
+        </div>
+      </div>
+
+      <h3>Sơ đồ phụ thuộc lúc build</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 1000 300" role="img" aria-labelledby="dep-title">
+          <title id="dep-title">Các app phụ thuộc vào package dùng chung</title>
+          <defs>
+            <marker
+              id="ar2"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="#9aa3ad" />
+            </marker>
+          </defs>
+          <text x="20" y="28" font-size="13" font-weight="700" fill="#5b6470">apps/</text>
+          <g font-size="13" text-anchor="middle">
+            <rect
+              x="20"
+              y="40"
+              width="140"
+              height="48"
+              rx="8"
+              fill="#e8f0fd"
+              stroke="#2f6fde"
+              stroke-width="2"
+            />
+            <text x="90" y="69" class="mono">shell</text>
+            <rect
+              x="180"
+              y="40"
+              width="140"
+              height="48"
+              rx="8"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text x="250" y="69" class="mono">game-tictactoe</text>
+            <rect
+              x="340"
+              y="40"
+              width="140"
+              height="48"
+              rx="8"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text x="410" y="69" class="mono">game-snake</text>
+            <rect
+              x="500"
+              y="40"
+              width="140"
+              height="48"
+              rx="8"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text x="570" y="69" class="mono">game-racing</text>
+            <rect
+              x="660"
+              y="40"
+              width="140"
+              height="48"
+              rx="8"
+              fill="#e3f4ee"
+              stroke="#13886b"
+              stroke-width="2"
+            />
+            <text x="730" y="69" class="mono">game-chess</text>
+            <rect
+              x="830"
+              y="40"
+              width="150"
+              height="48"
+              rx="8"
+              fill="#fbe7eb"
+              stroke="#b2384d"
+              stroke-width="2"
+            />
+            <text x="905" y="69" class="mono">chess-server</text>
+          </g>
+          <g stroke="#9aa3ad" stroke-width="1.6" fill="none" marker-end="url(#ar2)">
+            <path d="M90 90 L230 208" />
+            <path d="M250 90 L240 208" />
+            <path d="M410 90 L255 208" />
+            <path d="M570 90 L270 208" />
+            <path d="M730 90 L285 208" />
+            <path d="M90 90 L540 208" />
+            <path d="M250 90 L550 208" />
+            <path d="M410 90 L560 208" />
+            <path d="M570 90 L570 208" />
+            <path d="M730 90 L580 208" />
+            <path d="M730 90 L840 208" stroke="#b2384d" />
+            <path d="M905 90 L870 208" stroke="#b2384d" />
+          </g>
+          <text x="20" y="200" font-size="13" font-weight="700" fill="#5b6470">packages/</text>
+          <g font-size="13">
+            <rect
+              x="140"
+              y="210"
+              width="240"
+              height="72"
+              rx="8"
+              fill="#fbf0d9"
+              stroke="#8a5a00"
+              stroke-width="2"
+            />
+            <text x="160" y="236" class="mono" font-weight="700">sdk</text>
+            <text x="160" y="256" font-size="12">GameModule, GameContext,</text>
+            <text x="160" y="272" font-size="12">event bus, tạo client Supabase</text>
+            <rect
+              x="450"
+              y="210"
+              width="240"
+              height="72"
+              rx="8"
+              fill="#fbf0d9"
+              stroke="#8a5a00"
+              stroke-width="2"
+            />
+            <text x="470" y="236" class="mono" font-weight="700">ui</text>
+            <text x="470" y="256" font-size="12">theme Tailwind v4 + component</text>
+            <text x="470" y="272" font-size="12">shadcn/ui (Button, Badge...)</text>
+            <rect
+              x="760"
+              y="210"
+              width="220"
+              height="72"
+              rx="8"
+              fill="#fbe7eb"
+              stroke="#b2384d"
+              stroke-width="2"
+            />
+            <text x="780" y="236" class="mono" font-weight="700">chess-protocol</text>
+            <text x="780" y="256" font-size="12">kiểu tin nhắn client ↔ server</text>
+            <text x="780" y="272" font-size="12">dùng chung 2 phía</text>
+          </g>
+        </svg>
+      </div>
+      <p>
+        Dò theo: <a class="f" data-f="packages/sdk/src/index.ts">packages/sdk/src/index.ts</a> ·
+        <a class="f" data-f="packages/ui/components.json">packages/ui/components.json</a> ·
+        <a class="f" data-f="packages/chess-protocol/src/index.ts"
+          >packages/chess-protocol/src/index.ts</a
+        >
+      </p>
+
+      <!-- ============================================================ -->
+      <h2 id="hop-dong">3. Hợp đồng giữa shell và game: mount / unmount</h2>
+      <p>
+        Đây là phần quan trọng nhất. Shell không quan tâm game viết bằng gì. Nó chỉ cần game xuất ra
+        một object có hai hàm. Toàn bộ hợp đồng nằm trong một file ngắn:
+      </p>
+      <div class="grid2">
+        <div>
+          <pre><span class="c">// packages/sdk/src/index.ts:12-26</span>
+<span class="k">export interface</span> GameContext {
+  gameId: string;
+  user: PlayerInfo | null;      <span class="c">// null = khách</span>
+  supabase: SupabaseClient | null;
+  bus: EventBus;
+}
+
+<span class="k">export interface</span> GameModule {
+  mount(el: HTMLElement, ctx: GameContext): void;
+  unmount(el: HTMLElement): void;
+}</pre>
+          <p>
+            <a class="f" data-f="packages/sdk/src/index.ts#L12-L26"
+              >packages/sdk/src/index.ts:12-26</a
+            >
+          </p>
+        </div>
+        <div>
+          <pre><span class="c">// packages/sdk/src/events.ts:2-9</span>
+<span class="k">export interface</span> GameEvents {
+  <span class="c">// game báo điểm, shell lưu Supabase</span>
+  "score:submit": { gameId; score };
+  <span class="c">// game muốn về trang chủ</span>
+  "game:exit":    { gameId };
+  <span class="c">// khách muốn đăng nhập</span>
+  "auth:login":   { gameId };
+}</pre>
+          <p>
+            <a class="f" data-f="packages/sdk/src/events.ts#L2-L9"
+              >packages/sdk/src/events.ts:2-9</a
+            >
+            (bus cài đặt ở
+            <a class="f" data-f="packages/sdk/src/events.ts#L19-L32">events.ts:19-32</a>, có test
+            <a class="f" data-f="packages/sdk/src/events.test.ts">events.test.ts</a>)
+          </p>
+        </div>
+      </div>
+      <p>Mỗi game cài đặt hợp đồng này trong file <code>src/game.tsx</code> của nó:</p>
+      <table>
+        <tr>
+          <th>Game</th>
+          <th>File cài đặt hợp đồng</th>
+          <th>Bên trong dùng gì</th>
+        </tr>
+        <tr>
+          <td>Tic-tac-toe</td>
+          <td>
+            <a class="f" data-f="apps/game-tictactoe/src/game.tsx#L8-L18"
+              >apps/game-tictactoe/src/game.tsx:8-18</a
+            >
+          </td>
+          <td>React (<code>createRoot(el)</code>)</td>
+        </tr>
+        <tr>
+          <td>Rắn săn mồi</td>
+          <td>
+            <a class="f" data-f="apps/game-snake/src/game.tsx#L8-L18"
+              >apps/game-snake/src/game.tsx:8-18</a
+            >
+          </td>
+          <td>React</td>
+        </tr>
+        <tr>
+          <td>Đua xe</td>
+          <td>
+            <a class="f" data-f="apps/game-racing/src/game.tsx">apps/game-racing/src/game.tsx</a>
+          </td>
+          <td>React + three.js (chỉ app này và chess có three)</td>
+        </tr>
+        <tr>
+          <td>Chess</td>
+          <td>
+            <a class="f" data-f="apps/game-chess/src/game.tsx">apps/game-chess/src/game.tsx</a>
+          </td>
+          <td>React + three.js + chess.js + WebSocket</td>
+        </tr>
+      </table>
+      <p class="note">
+        Vì sao <code>unmount(el)</code> nhận lại <code>el</code>? Vì cùng một module có thể được
+        mount nhiều lần (mỗi lần vào game là một div mới), nên game nhớ “root nào gắn với div nào”
+        bằng <code>WeakMap</code>, xem
+        <a class="f" data-f="apps/game-tictactoe/src/game.tsx#L6">game.tsx:6</a>.
+      </p>
+
+      <!-- ============================================================ -->
+      <h2 id="federation">4. Module Federation và manifest.json</h2>
+      <p>
+        Module Federation (plugin <code>@module-federation/vite</code>) là cơ chế cho phép một app
+        tải module JavaScript của app khác <b>lúc đang chạy</b>, như tải một file từ URL, thay vì
+        gộp vào lúc build.
+      </p>
+      <div class="diagram">
+        <svg viewBox="0 0 1000 290" role="img" aria-labelledby="mf-title">
+          <title id="mf-title">
+            Cấu hình federation phía remote, phía shell, và manifest nối hai bên
+          </title>
+          <defs>
+            <marker
+              id="ar3"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="#5b6470" />
+            </marker>
+          </defs>
+          <rect
+            x="20"
+            y="20"
+            width="300"
+            height="250"
+            rx="12"
+            fill="#e3f4ee"
+            stroke="#13886b"
+            stroke-width="2"
+          />
+          <text x="38" y="46" font-size="15" font-weight="700" fill="#13886b">
+            Remote: game-tictactoe
+          </text>
+          <text x="38" y="66" font-size="11.5" class="mono" fill="#5b6470">
+            apps/game-tictactoe/vite.config.ts
+          </text>
+          <g font-size="12.5" class="mono" fill="#1d232b">
+            <text x="38" y="98">name: "tictactoe"</text>
+            <text x="38" y="120">filename: "remoteEntry.js"</text>
+            <text x="38" y="142">exposes: {</text>
+            <text x="54" y="160">"./game": "./src/game.tsx"</text>
+            <text x="38" y="178">}</text>
+            <text x="38" y="200">shared: react, react-dom</text>
+            <text x="54" y="218">(singleton)</text>
+            <text x="38" y="246">server.port: 5174, cors</text>
+          </g>
+
+          <rect
+            x="350"
+            y="70"
+            width="300"
+            height="160"
+            rx="12"
+            fill="#fff"
+            stroke="#8a5a00"
+            stroke-width="2"
+          />
+          <text x="368" y="96" font-size="15" font-weight="700" fill="#8a5a00">
+            manifest.json (cầu nối)
+          </text>
+          <text x="368" y="116" font-size="11.5" class="mono" fill="#5b6470">
+            apps/shell/public/manifest.json
+          </text>
+          <g font-size="12.5" class="mono" fill="#1d232b">
+            <text x="368" y="146">id: "tictactoe"</text>
+            <text x="368" y="168">remote: "tictactoe" ← trùng name</text>
+            <text x="368" y="190">entry: "https://playground-</text>
+            <text x="384" y="208">tictactoe.../remoteEntry.js"</text>
+          </g>
+
+          <rect
+            x="680"
+            y="20"
+            width="300"
+            height="250"
+            rx="12"
+            fill="#e8f0fd"
+            stroke="#2f6fde"
+            stroke-width="2"
+          />
+          <text x="698" y="46" font-size="15" font-weight="700" fill="#2f6fde">Host: shell</text>
+          <text x="698" y="66" font-size="11.5" class="mono" fill="#5b6470">
+            apps/shell/vite.config.ts
+          </text>
+          <g font-size="12.5" class="mono" fill="#1d232b">
+            <text x="698" y="98">name: "shell"</text>
+            <text x="698" y="120">remotes: {} ← để trống!</text>
+            <text x="698" y="142">shared: react, react-dom</text>
+            <text x="714" y="160">(singleton)</text>
+          </g>
+          <text x="698" y="194" font-size="11.5" class="mono" fill="#5b6470">
+            apps/shell/src/lib/games.ts
+          </text>
+          <g font-size="12.5" class="mono" fill="#1d232b">
+            <text x="698" y="216">registerRemotes(manifest)</text>
+            <text x="698" y="238">loadRemote("tictactoe/game")</text>
+          </g>
+
+          <line
+            x1="322"
+            y1="168"
+            x2="348"
+            y2="168"
+            stroke="#5b6470"
+            stroke-width="2"
+            marker-end="url(#ar3)"
+          />
+          <line
+            x1="652"
+            y1="168"
+            x2="678"
+            y2="168"
+            stroke="#5b6470"
+            stroke-width="2"
+            marker-end="url(#ar3)"
+          />
+        </svg>
+      </div>
+      <h3>Ba điều phải khớp nhau (sai một cái là game không tải được)</h3>
+      <ol>
+        <li>
+          <b>Tên remote</b>: <code>name</code> trong
+          <a class="f" data-f="apps/game-tictactoe/vite.config.ts#L15"
+            >apps/game-tictactoe/vite.config.ts:15</a
+          >
+          phải bằng <code>remote</code> trong
+          <a class="f" data-f="apps/shell/public/manifest.json#L6"
+            >apps/shell/public/manifest.json:6</a
+          >. Shell gọi <code>loadRemote(`${remote}/game`)</code> ở
+          <a class="f" data-f="apps/shell/src/lib/games.ts#L26">games.ts:26</a>, và
+          <code>/game</code> khớp với <code>exposes: {"./game"}</code> ở
+          <a class="f" data-f="apps/game-tictactoe/vite.config.ts#L18">vite.config.ts:18</a>.
+        </li>
+        <li>
+          <b>Thư viện dùng chung</b>: <code>react</code>, <code>react-dom</code> khai báo
+          <code>singleton</code> ở cả hai phía (<a
+            class="f"
+            data-f="apps/shell/vite.config.ts#L16-L19"
+            >shell/vite.config.ts:16-19</a
+          >,
+          <a class="f" data-f="apps/game-tictactoe/vite.config.ts#L19-L22"
+            >game-tictactoe/vite.config.ts:19-22</a
+          >). Nhờ vậy React chỉ tải một lần và các game React không “đánh nhau” vì hai bản React.
+        </li>
+        <li>
+          <b>Đường dẫn asset</b>: remote chạy trên trang của shell (origin khác), nên
+          <code>base</code> là URL tuyệt đối khi dev và <code>./</code> khi build (<a
+            class="f"
+            data-f="apps/game-tictactoe/vite.config.ts#L9-L10"
+            >vite.config.ts:9-10</a
+          >), kèm CORS (<a class="f" data-f="apps/game-tictactoe/vite.config.ts#L25">dòng 25</a> khi
+          dev, <a class="f" data-f="apps/game-tictactoe/public/_headers">public/_headers</a> khi
+          deploy).
+        </li>
+      </ol>
+      <p>
+        Có hai manifest:
+        <a class="f" data-f="apps/shell/public/manifest.local.json">manifest.local.json</a> (trỏ
+        <code>localhost:5174..5177</code>, dùng khi <code>pnpm dev</code>) và
+        <a class="f" data-f="apps/shell/public/manifest.json">manifest.json</a> (trỏ các Worker
+        thật). Chọn file nào nằm ở
+        <a class="f" data-f="apps/shell/src/lib/games.ts#L4-L6">games.ts:4-6</a>; biến
+        <code>VITE_MANIFEST_URL</code> cho phép đặt manifest ở chỗ khác.
+      </p>
+
+      <!-- ============================================================ -->
+      <h2 id="runtime">5. Đường đi lúc chạy: từ khi bấm vào game đến khi thoát</h2>
+      <p>Dò từng bước, mở file song song:</p>
+      <ol class="steps">
+        <li class="cf">
+          <b>Trình duyệt mở shell</b>
+          Worker <code>playground-shell</code> trả về <code>index.html</code> và JS của shell (<a
+            class="f"
+            data-f="apps/shell/wrangler.jsonc"
+            >apps/shell/wrangler.jsonc</a
+          >). React khởi động ở
+          <a class="f" data-f="apps/shell/src/main.tsx#L11-L25">apps/shell/src/main.tsx:11-25</a>,
+          khai báo 3 route: <code>/</code>, <code>/login</code>, <code>/games/:id</code>.
+        </li>
+        <li>
+          <b>Đăng nhập (nếu có)</b>
+          Shell tạo client Supabase một lần ở
+          <a class="f" data-f="apps/shell/src/lib/auth.tsx#L4">apps/shell/src/lib/auth.tsx:4</a>
+          (hàm tạo ở
+          <a class="f" data-f="packages/sdk/src/supabase.ts">packages/sdk/src/supabase.ts</a>).
+          Không có <code>.env</code> thì client là <code>null</code> và mọi người chơi là khách.
+        </li>
+        <li>
+          <b>Trang chủ đọc manifest</b>
+          <a class="f" data-f="apps/shell/src/pages/Home.tsx#L11">Home.tsx:11</a> gọi
+          <code>getGames()</code>. Hàm này fetch manifest một lần rồi
+          <code>registerRemotes()</code> cho tất cả game (<a
+            class="f"
+            data-f="apps/shell/src/lib/games.ts#L11-L23"
+            >games.ts:11-23</a
+          >). Lúc này <b>chưa tải code game nào</b>, mới chỉ biết địa chỉ.
+        </li>
+        <li>
+          <b>Người chơi bấm một game</b>
+          Link tới <code>/games/&lt;id&gt;</code> (<a
+            class="f"
+            data-f="apps/shell/src/pages/Home.tsx#L20-L27"
+            >Home.tsx:20-27</a
+          >), route này render <code>&lt;Play /&gt;</code>.
+        </li>
+        <li>
+          <b>Play chuẩn bị chỗ và kênh liên lạc</b>
+          Tạo một <code>&lt;div&gt;</code> mới và một event bus mới cho lần chơi này, rồi đăng ký
+          nghe <code>game:exit</code>, <code>auth:login</code>, <code>score:submit</code> (<a
+            class="f"
+            data-f="apps/shell/src/pages/Play.tsx#L17-L30"
+            >Play.tsx:17-30</a
+          >).
+        </li>
+        <li class="remote">
+          <b>Tải code game lúc chạy</b>
+          <code>loadGame()</code> gọi <code>loadRemote("&lt;remote&gt;/game")</code> (<a
+            class="f"
+            data-f="apps/shell/src/lib/games.ts#L25-L29"
+            >games.ts:25-29</a
+          >). Runtime federation tải <code>remoteEntry.js</code> từ Worker của game, rồi tải chunk
+          của <code>./game</code>. React không tải lại vì đã share.
+        </li>
+        <li class="remote">
+          <b>Gọi mount</b>
+          <code>mod.mount(el, { gameId, user, supabase, bus })</code> ở
+          <a class="f" data-f="apps/shell/src/pages/Play.tsx#L32-L40">Play.tsx:32-40</a>. Từ đây
+          game tự vẽ trong div, shell không đụng vào nữa.
+        </li>
+        <li class="remote">
+          <b>Game báo ngược qua bus</b>
+          Ví dụ thua thì <code>bus.emit("score:submit", ...)</code>. Shell nhận ở
+          <a class="f" data-f="apps/shell/src/pages/Play.tsx#L26-L30">Play.tsx:26-30</a> và insert
+          vào bảng <code>scores</code> của Supabase. RLS ở
+          <a class="f" data-f="supabase/schema.sql#L14-L24">supabase/schema.sql:14-24</a> đảm bảo
+          mỗi người chỉ ghi được điểm của mình.
+        </li>
+        <li>
+          <b>Thoát hoặc đổi game</b>
+          <code>game:exit</code> làm shell điều hướng về <code>/</code>. Cleanup của
+          <code>useEffect</code> gọi <code>unmount(el)</code> rồi xoá div, hoãn bằng
+          <code>setTimeout</code> vì React không cho unmount một root khác ngay trong lúc render (<a
+            class="f"
+            data-f="apps/shell/src/pages/Play.tsx#L42-L49"
+            >Play.tsx:42-49</a
+          >).
+        </li>
+      </ol>
+      <details>
+        <summary>Chạy thử ở máy để thấy tận mắt</summary>
+        <p>
+          <code>pnpm dev</code> rồi mở <code>http://localhost:5173</code>, bật DevTools tab Network.
+          Ở trang chủ chỉ thấy <code>manifest.local.json</code>. Bấm vào Tic-tac-toe mới thấy
+          request tới <code>localhost:5174/remoteEntry.js</code>. Mỗi game cũng chạy được một mình
+          (không cần shell) bằng <code>pnpm --filter @playground/game-tictactoe dev</code>, nhờ
+          <a class="f" data-f="apps/game-tictactoe/src/standalone.tsx">src/standalone.tsx</a>.
+        </p>
+      </details>
+
+      <!-- ============================================================ -->
+      <h2 id="deploy">6. Deploy: mỗi app là một Cloudflare Worker riêng</h2>
+      <p>
+        Mỗi app có file <code>wrangler.jsonc</code> riêng. Trường <code>name</code> là tên Worker và
+        quyết định URL <code>https://&lt;name&gt;.khanq-dev.workers.dev</code>.
+      </p>
+      <table>
+        <tr>
+          <th>App</th>
+          <th>Worker</th>
+          <th>Cấu hình</th>
+          <th>Loại</th>
+        </tr>
+        <tr>
+          <td><span class="tag shell">host</span> shell</td>
+          <td><code>playground-shell</code></td>
+          <td><a class="f" data-f="apps/shell/wrangler.jsonc">apps/shell/wrangler.jsonc</a></td>
+          <td>file tĩnh, SPA fallback (dòng 9)</td>
+        </tr>
+        <tr>
+          <td><span class="tag remote">remote</span> tictactoe</td>
+          <td><code>playground-tictactoe</code></td>
+          <td>
+            <a class="f" data-f="apps/game-tictactoe/wrangler.jsonc"
+              >apps/game-tictactoe/wrangler.jsonc</a
+            >
+          </td>
+          <td>file tĩnh</td>
+        </tr>
+        <tr>
+          <td><span class="tag remote">remote</span> snake</td>
+          <td><code>hunting-snake</code></td>
+          <td>
+            <a class="f" data-f="apps/game-snake/wrangler.jsonc">apps/game-snake/wrangler.jsonc</a>
+          </td>
+          <td>
+            file tĩnh (tên Worker khác id <code>snake</code>, vẫn chạy vì manifest nối hai bên)
+          </td>
+        </tr>
+        <tr>
+          <td><span class="tag remote">remote</span> racing</td>
+          <td><code>playground-racing</code></td>
+          <td>
+            <a class="f" data-f="apps/game-racing/wrangler.jsonc"
+              >apps/game-racing/wrangler.jsonc</a
+            >
+          </td>
+          <td>file tĩnh</td>
+        </tr>
+        <tr>
+          <td><span class="tag remote">remote</span> chess</td>
+          <td><code>playground-chess</code></td>
+          <td>
+            <a class="f" data-f="apps/game-chess/wrangler.jsonc">apps/game-chess/wrangler.jsonc</a>
+          </td>
+          <td>file tĩnh</td>
+        </tr>
+        <tr>
+          <td><span class="tag server">backend</span> chess-server</td>
+          <td><code>playground-chess-server</code></td>
+          <td>
+            <a class="f" data-f="apps/chess-server/wrangler.jsonc"
+              >apps/chess-server/wrangler.jsonc</a
+            >
+          </td>
+          <td>Worker có code + Durable Object</td>
+        </tr>
+      </table>
+      <p>
+        Lệnh build/deploy cho từng Worker ở bảng trong
+        <a class="f" data-f="README.md#L84-L110">README.md:84-110</a>. Nhờ vậy sửa game rắn chỉ cần
+        build và deploy lại <code>hunting-snake</code>; shell và các game khác không đổi.
+      </p>
+      <p class="note">
+        Lưu ý trung thực: <code>manifest.json</code> hiện nằm trong <code>apps/shell/public</code>,
+        nên <b>thêm game mới</b> (hoặc đổi URL game) vẫn phải deploy lại shell. Còn
+        <b>sửa code game có sẵn</b> thì không. Muốn thêm game mà không đụng shell, đặt manifest ở
+        nơi khác và trỏ <code>VITE_MANIFEST_URL</code> tới đó. Đây giống “service registry” trong
+        microservice.
+      </p>
+
+      <!-- ============================================================ -->
+      <h2 id="chess-server">7. chess-server + chess-protocol: một microservice thật</h2>
+      <p>
+        Các game khác chỉ là file tĩnh. Chess cần hai người chơi cùng một ván, nên cần một dịch vụ
+        backend giữ trạng thái ván cờ. Đây là phần giống microservice nhất trong repo: một dịch vụ
+        nhỏ, một việc, deploy riêng, nói chuyện qua giao thức được định nghĩa rõ.
+      </p>
+      <div class="diagram">
+        <svg viewBox="0 0 1000 360" role="img" aria-labelledby="cs-title">
+          <title id="cs-title">game-chess nói chuyện với chess-server qua HTTP và WebSocket</title>
+          <defs>
+            <marker
+              id="ar4"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="#5b6470" />
+            </marker>
+          </defs>
+          <rect
+            x="20"
+            y="20"
+            width="270"
+            height="320"
+            rx="12"
+            fill="#e3f4ee"
+            stroke="#13886b"
+            stroke-width="2"
+          />
+          <text x="38" y="46" font-size="15" font-weight="700" fill="#13886b">
+            game-chess (trình duyệt)
+          </text>
+          <text x="38" y="72" font-size="11.5" class="mono">src/net.ts</text>
+          <text x="38" y="92" font-size="11.5" class="mono">VITE_CHESS_SERVER_URL</text>
+          <text x="38" y="120" font-size="11.5" class="mono">src/logic.ts, src/clock.ts</text>
+          <text x="38" y="140" font-size="12.5">chess.js kiểm tra nước đi phía client</text>
+          <text x="38" y="168" font-size="11.5" class="mono">src/scene.ts, src/pieces.ts</text>
+          <text x="38" y="188" font-size="12.5">bàn cờ 3D bằng three.js</text>
+          <text x="38" y="300" font-size="12" fill="#5b6470">
+            Không đi qua event bus của shell:
+          </text>
+          <text x="38" y="318" font-size="12" fill="#5b6470">game gọi thẳng server của nó.</text>
+
+          <rect
+            x="350"
+            y="110"
+            width="300"
+            height="140"
+            rx="12"
+            fill="#fbf0d9"
+            stroke="#8a5a00"
+            stroke-width="2"
+          />
+          <text x="366" y="136" font-size="15" font-weight="700" fill="#8a5a00">
+            chess-protocol
+          </text>
+          <text x="366" y="156" font-size="11.5" class="mono">
+            packages/chess-protocol/src/index.ts
+          </text>
+          <text x="366" y="182" font-size="12" class="mono">
+            ClientMessage: hello, move, resign,
+          </text>
+          <text x="366" y="198" font-size="12" class="mono">draw:*, rematch:*, ping</text>
+          <text x="366" y="220" font-size="12" class="mono">ServerMessage: welcome, state,</text>
+          <text x="366" y="236" font-size="12" class="mono">reject, error, pong</text>
+
+          <rect
+            x="710"
+            y="20"
+            width="270"
+            height="320"
+            rx="12"
+            fill="#fbe7eb"
+            stroke="#b2384d"
+            stroke-width="2"
+          />
+          <text x="728" y="46" font-size="15" font-weight="700" fill="#b2384d">
+            chess-server (Cloudflare)
+          </text>
+          <text x="728" y="72" font-size="11.5" class="mono">src/index.ts: Worker (cửa vào)</text>
+          <text x="728" y="92" font-size="12.5">POST /rooms, GET /rooms/:id</text>
+          <text x="728" y="110" font-size="12.5">GET /rooms/:id/ws, CORS theo origin</text>
+          <rect x="726" y="128" width="238" height="96" rx="8" fill="#fff" stroke="#b2384d" />
+          <text x="740" y="150" font-size="11.5" class="mono">src/room.ts: ChessRoom</text>
+          <text x="740" y="170" font-size="12.5">Durable Object, 1 phòng = 1 instance</text>
+          <text x="740" y="188" font-size="12.5">giữ WebSocket (Hibernation),</text>
+          <text x="740" y="206" font-size="12.5">lưu SQLite, alarm cho đồng hồ</text>
+          <text x="728" y="252" font-size="11.5" class="mono">src/room-logic.ts</text>
+          <text x="728" y="272" font-size="12.5">luật phòng thuần (không I/O),</text>
+          <text x="728" y="290" font-size="12.5">dùng chess.js, có test riêng</text>
+
+          <line
+            x1="292"
+            y1="80"
+            x2="706"
+            y2="80"
+            stroke="#5b6470"
+            stroke-width="2"
+            marker-end="url(#ar4)"
+          />
+          <text x="500" y="72" font-size="12" text-anchor="middle" class="mono">
+            HTTP: tạo phòng, kiểm tra phòng
+          </text>
+          <line
+            x1="292"
+            y1="290"
+            x2="706"
+            y2="290"
+            stroke="#b2384d"
+            stroke-width="2"
+            stroke-dasharray="6 4"
+            marker-end="url(#ar4)"
+            marker-start="url(#ar4)"
+          />
+          <text x="500" y="312" font-size="12" text-anchor="middle" class="mono" fill="#b2384d">
+            WebSocket: tin nhắn JSON theo chess-protocol
+          </text>
+          <line
+            x1="500"
+            y1="252"
+            x2="500"
+            y2="280"
+            stroke="#8a5a00"
+            stroke-width="1.5"
+            stroke-dasharray="3 3"
+          />
+          <text x="508" y="268" font-size="11" fill="#8a5a00">cả hai phía import kiểu</text>
+        </svg>
+      </div>
+      <h3>Dò theo một nước đi</h3>
+      <ol>
+        <li>
+          Tạo phòng: client <code>fetch(`${SERVER_URL}/rooms`)</code> ở
+          <a class="f" data-f="apps/game-chess/src/net.ts#L95">apps/game-chess/src/net.ts:95</a> →
+          Worker kiểm tra body, sinh mã phòng ngẫu nhiên, gọi Durable Object (<a
+            class="f"
+            data-f="apps/chess-server/src/index.ts#L62-L95"
+            >chess-server/src/index.ts:62-95</a
+          >).
+        </li>
+        <li>
+          Mở WebSocket: client ở
+          <a class="f" data-f="apps/game-chess/src/net.ts#L135">net.ts:135</a> và
+          <a class="f" data-f="apps/game-chess/src/net.ts#L191-L200">net.ts:191-200</a> (gửi
+          <code>hello</code>, <code>ping</code>) → Worker chuyển request cho đúng phòng bằng
+          <code>idFromName(roomId)</code>
+          (<a class="f" data-f="apps/chess-server/src/index.ts#L97-L108">index.ts:97-108</a>) →
+          Durable Object nhận kết nối (<a class="f" data-f="apps/chess-server/src/room.ts#L66-L72"
+            >room.ts:66-72</a
+          >).
+        </li>
+        <li>
+          Gửi nước đi <code>{ type: "move", ply, uci }</code> (kiểu ở
+          <a class="f" data-f="packages/chess-protocol/src/index.ts#L91-L100"
+            >chess-protocol:91-100</a
+          >) → <code>webSocketMessage</code> có chống spam (<a
+            class="f"
+            data-f="apps/chess-server/src/room.ts#L74-L80"
+            >room.ts:74-80</a
+          >) → luật ở
+          <code>applyMove</code>
+          (<a class="f" data-f="apps/chess-server/src/room-logic.ts#L164">room-logic.ts:164</a>).
+        </li>
+        <li>
+          Server phát <code>state</code> cho cả hai người (<a
+            class="f"
+            data-f="packages/chess-protocol/src/index.ts#L105-L110"
+            >chess-protocol:105-110</a
+          >). Hết giờ hoặc phòng hết hạn do <code>alarm()</code> xử lý (<a
+            class="f"
+            data-f="apps/chess-server/src/room.ts#L144-L156"
+            >room.ts:144-156</a
+          >).
+        </li>
+      </ol>
+      <p>
+        Điểm đáng học: <b>server không tin client</b>. Client cũng chạy chess.js để vẽ nhanh, nhưng
+        server tự kiểm tra lại mọi nước đi, giới hạn kích thước tin nhắn và số tin mỗi giây (<a
+          class="f"
+          data-f="packages/chess-protocol/src/index.ts#L13-L14"
+          >chess-protocol:13-14</a
+        >), và chỉ nhận origin trong <code>ALLOWED_ORIGINS</code> (<a
+          class="f"
+          data-f="apps/chess-server/wrangler.jsonc#L12-L14"
+          >wrangler.jsonc:12-14</a
+        >, kiểm ở <a class="f" data-f="apps/chess-server/src/index.ts#L35-L38">index.ts:35-38</a>).
+        Logic thuần tách khỏi I/O nên test được không cần mạng:
+        <a class="f" data-f="apps/chess-server/src/room-logic.test.ts">room-logic.test.ts</a>.
+      </p>
+
+      <!-- ============================================================ -->
+      <h2 id="bai-hoc">8. Bài học cho microservice</h2>
+      <p>
+        Microfrontend chia <b>giao diện</b>, microservice chia <b>backend</b>, nhưng cùng tư tưởng:
+        chia hệ thống thành phần nhỏ do người khác nhau làm và deploy độc lập. Bảng dưới ánh xạ từng
+        khái niệm trong repo sang khái niệm tương ứng của microservice:
+      </p>
+      <table>
+        <tr>
+          <th>Trong repo này</th>
+          <th>Tương ứng ở microservice</th>
+          <th>Bài học</th>
+        </tr>
+        <tr>
+          <td>
+            <code>GameModule</code> (mount / unmount) trong
+            <a class="f" data-f="packages/sdk/src/index.ts#L23-L26">sdk</a>
+          </td>
+          <td>API contract (REST, gRPC, OpenAPI)</td>
+          <td>
+            Hợp đồng nhỏ và ổn định quan trọng hơn công nghệ bên trong. Đổi hợp đồng là đổi mọi bên
+            cùng lúc, nên giữ nó tối thiểu.
+          </td>
+        </tr>
+        <tr>
+          <td>Event bus <code>score:submit</code>, <code>game:exit</code></td>
+          <td>Message broker, event (Kafka, RabbitMQ, SQS)</td>
+          <td>Bên phát không cần biết ai nghe. Game không biết shell lưu điểm vào đâu.</td>
+        </tr>
+        <tr>
+          <td><code>manifest.json</code> + <code>registerRemotes()</code></td>
+          <td>Service discovery / registry (Consul, DNS)</td>
+          <td>Tìm địa chỉ dịch vụ lúc chạy thay vì viết cứng lúc build.</td>
+        </tr>
+        <tr>
+          <td>Mỗi app một <code>wrangler.jsonc</code>, một Worker</td>
+          <td>Mỗi service một container / deployment</td>
+          <td>Deploy độc lập: sửa một phần không phải build lại phần khác.</td>
+        </tr>
+        <tr>
+          <td><code>shared: react (singleton)</code></td>
+          <td>Thư viện dùng chung, phiên bản phụ thuộc</td>
+          <td>
+            Cái giá của chia nhỏ: phải đồng bộ phiên bản thứ dùng chung, nếu không sẽ lỗi lúc chạy
+            chứ không phải lúc build.
+          </td>
+        </tr>
+        <tr>
+          <td><code>packages/chess-protocol</code></td>
+          <td>Schema dùng chung (protobuf, JSON Schema)</td>
+          <td>
+            Client và server import cùng một định nghĩa kiểu, nên lệch giao thức bị phát hiện ngay
+            khi typecheck.
+          </td>
+        </tr>
+        <tr>
+          <td>Durable Object mỗi phòng một instance</td>
+          <td>Service có trạng thái, chia shard theo khoá</td>
+          <td>
+            Trạng thái của một phòng nằm đúng một chỗ, nên không phải khoá dữ liệu giữa nhiều
+            server.
+          </td>
+        </tr>
+        <tr>
+          <td>Shell lo đăng nhập, game không đụng auth</td>
+          <td>API gateway / auth service</td>
+          <td>Một chỗ lo việc cắt ngang (xác thực), các dịch vụ còn lại nhận sẵn danh tính.</td>
+        </tr>
+        <tr>
+          <td>
+            RLS trong <a class="f" data-f="supabase/schema.sql">schema.sql</a>,
+            <code>ALLOWED_ORIGINS</code>
+          </td>
+          <td>Phân quyền ở tầng dữ liệu, zero trust</td>
+          <td>Mỗi dịch vụ tự bảo vệ mình, không giả định bên gọi là tốt.</td>
+        </tr>
+        <tr>
+          <td><code>turbo --affected</code> trong CI</td>
+          <td>Pipeline riêng cho từng service</td>
+          <td>Chỉ kiểm tra và build phần thay đổi, CI nhanh khi số app tăng.</td>
+        </tr>
+      </table>
+      <h3>Khi nào <i>không</i> nên chia nhỏ?</h3>
+      <ul>
+        <li>
+          Gỡ lỗi khó hơn: một game không hiện có thể do manifest, sai tên remote, CORS, base URL hay
+          phiên bản React, chứ không chỉ do code.
+        </li>
+        <li>Thêm việc cấu hình: cổng dev, Worker, biến môi trường cho từng app.</li>
+        <li>
+          Đáng làm khi có nhiều nhóm cần deploy độc lập. Với một người, nó chủ yếu là để học; một
+          app React thường (hay một backend “monolith”) đơn giản hơn nhiều.
+        </li>
+      </ul>
+
+      <!-- ============================================================ -->
+      <h2 id="bai-tap">9. Bài tập tự dò</h2>
+      <details>
+        <summary>
+          1. Đổi <code>name</code> của remote tictactoe mà không sửa manifest. Chuyện gì xảy ra?
+        </summary>
+        <p>
+          <code>loadRemote("tictactoe/game")</code> không tìm thấy module vì remoteEntry giờ khai
+          báo tên khác. Trang Play hiện lỗi từ
+          <a class="f" data-f="apps/shell/src/pages/Play.tsx#L40">Play.tsx:40</a>. Đây là lý do “tên
+          phải khớp”.
+        </p>
+      </details>
+      <details>
+        <summary>2. Thêm sự kiện mới <code>game:pause</code> thì sửa những file nào?</summary>
+        <p>
+          Khai báo trong <code>GameEvents</code> (<a
+            class="f"
+            data-f="packages/sdk/src/events.ts#L2-L9"
+            >events.ts:2-9</a
+          >), game <code>emit</code>, shell <code>on</code> ở
+          <a class="f" data-f="apps/shell/src/pages/Play.tsx#L22-L30">Play.tsx:22-30</a>. TypeScript
+          bắt lỗi nếu payload sai kiểu, vì bus được định kiểu theo <code>GameEvents</code>.
+        </p>
+      </details>
+      <details>
+        <summary>3. Vì sao game Chess không gửi nước đi qua event bus của shell?</summary>
+        <p>
+          Bus chỉ sống trong một tab trình duyệt. Hai người chơi ở hai máy khác nhau cần một bên thứ
+          ba giữ trạng thái chung, nên game nói thẳng với chess-server. Shell không cần biết ván cờ
+          tồn tại.
+        </p>
+      </details>
+      <details>
+        <summary>4. Làm sao thêm game mới mà không deploy lại shell?</summary>
+        <p>
+          Đưa manifest ra khỏi shell (ví dụ một Worker hoặc file JSON riêng), build shell một lần
+          với
+          <code>VITE_MANIFEST_URL</code> trỏ tới đó (<a
+            class="f"
+            data-f="apps/shell/src/lib/games.ts#L4-L6"
+            >games.ts:4-6</a
+          >). Từ đó thêm game chỉ là sửa file manifest kia.
+        </p>
+      </details>
+    </main>
+    <script>
+      // Biến mọi ô file thành link GitHub tới đúng dòng trên nhánh main.
+      const BASE = "https://github.com/khanqdev/playground/blob/main/";
+      for (const a of document.querySelectorAll("a[data-f]")) {
+        a.href = BASE + a.dataset.f;
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
+    </script>
+  </body>
+</html>
