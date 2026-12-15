@@ -48,6 +48,8 @@ const FADE_MS = 150;
 const HINT_MS = 1500;
 const SHUFFLE_TOAST_MS = 1500;
 const LEVEL_TOAST_MS = 1000;
+/** Ô luôn cỡ nhỏ nhất (bàn lớn nhất 47x59 px); đổi cỡ bàn chỉ thêm/bớt hàng cột. */
+const CELL_W = 47;
 const MOBILE_QUERY = "(max-width: 639.98px)";
 
 const icon = {
@@ -133,8 +135,6 @@ export function Pikachu({ ctx }: { ctx: GameContext }) {
   const [boardKey, setBoardKey] = useState(0);
   const [previous, setPrevious] = useState<number[]>([]);
   const [rotated, setRotated] = useState(() => matchMedia(MOBILE_QUERY).matches);
-  const [cw, setCw] = useState(32);
-  const wrapRef = useRef<HTMLDivElement>(null);
 
   // Bản sao mới nhất của state cho các timeout/listener (tránh closure cũ).
   const live = { status, grid, level, score, size, swaps, hints, sound, interlude, link, selected };
@@ -208,17 +208,6 @@ export function Pikachu({ ctx }: { ctx: GameContext }) {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-
-  // Cỡ ô theo chiều rộng khả dụng (ô tối thiểu 32 px khi vừa chỗ).
-  const dCols = (rotated ? cfg.rows : cfg.cols) + 1;
-  useEffect(() => {
-    const ro = new ResizeObserver(([entry]) => {
-      const avail = Math.floor(entry.contentRect.width) - 2;
-      setCw(Math.max(24, Math.min(60, Math.floor(avail / dCols))));
-    });
-    ro.observe(wrapRef.current!);
-    return () => ro.disconnect();
-  }, [dCols]);
 
   const commitBest = useCallback((s: number) => {
     if (s > bestRef.current) {
@@ -504,11 +493,11 @@ export function Pikachu({ ctx }: { ctx: GameContext }) {
         />
       )}
 
-      <div ref={wrapRef} className="w-full">
+      <div className="w-full overflow-x-auto">
         <Board
           grid={grid}
           rotated={rotated}
-          cw={cw}
+          cw={CELL_W}
           selected={selected}
           hint={hint}
           wrong={wrong}
