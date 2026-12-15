@@ -1,4 +1,4 @@
-// 36 ảnh thú pixel art 40 x 50 (nền ô đã vẽ sẵn). Id `pieces1`...`pieces36` theo tên file gốc.
+// 36 ảnh thú pixel art 160 x 200 (gốc 40 x 50, đã khử nhiễu và phóng 4 lần bằng Scale2x; nền ô đã vẽ sẵn). Id `pieces1`...`pieces36` theo tên file gốc.
 import pieces1 from "./assets/pieces1.png";
 import pieces2 from "./assets/pieces2.png";
 import pieces3 from "./assets/pieces3.png";
